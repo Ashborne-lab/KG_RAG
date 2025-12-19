@@ -1,0 +1,58 @@
+{
+  "nodes": [
+    {
+      "id": "b2581372-ed09-4221-8b49-f1a5db502feb",
+      "label": "Gene",
+      "props": {
+        "name": "BRCA1",
+        "chromosome": "unknown",
+        "function": "unknown"
+      }
+    },
+    {
+      "id": "c098b7b8-912a-4974-8d2a-baf13922d8de",
+      "label": "Disease",
+      "props": {
+        "name": "breast cancer",
+        "type": "disease",
+        "symptoms": [],
+        "prevalence": "unknown"
+      }
+    },
+    {
+      "id": "cf1234b6-18b3-40da-95fe-84e64b224534",
+      "label": "Drug",
+      "props": {
+        "name": "Olaparib",
+        "type": "unknown",
+        "dosage": "unknown",
+        "sideEffects": [],
+        "fdaApproved": false
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "geid_240_0",
+      "label": "causes",
+      "from": "b2581372-ed09-4221-8b49-f1a5db502feb",
+      "to": "c098b7b8-912a-4974-8d2a-baf13922d8de",
+      "props": {
+        "confidence": 0.95,
+        "sourceType": "Gene",
+        "targetType": "Disease"
+      }
+    },
+    {
+      "id": "geid_240_1",
+      "label": "treats",
+      "from": "cf1234b6-18b3-40da-95fe-84e64b224534",
+      "to": "c098b7b8-912a-4974-8d2a-baf13922d8de",
+      "props": {
+        "confidence": 0.95,
+        "sourceType": "Drug",
+        "targetType": "Disease"
+      }
+    }
+  ]
+}

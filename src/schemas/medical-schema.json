@@ -1,0 +1,77 @@
+{
+  "domain": "medical",
+  "version": "1.0.0",
+  "description": "Medical/Biomedical knowledge graph schema for genes, proteins, diseases, and drugs",
+  
+  "entityTypes": [
+    {
+      "name": "Gene",
+      "requiredProps": ["name"],
+      "optionalProps": ["chromosome", "aliases", "description"]
+    },
+    {
+      "name": "Protein",
+      "requiredProps": ["name"],
+      "optionalProps": ["uniprotId", "function", "structure"]
+    },
+    {
+      "name": "Disease",
+      "requiredProps": ["name"],
+      "optionalProps": ["meshId", "symptoms", "prevalence"]
+    },
+    {
+      "name": "Drug",
+      "requiredProps": ["name"],
+      "optionalProps": ["drugbankId", "mechanism", "sideEffects"]
+    },
+    {
+      "name": "Pathway",
+      "requiredProps": ["name"],
+      "optionalProps": ["keggId", "description"]
+    }
+  ],
+  
+  "relationTypes": [
+    {
+      "name": "encodes",
+      "fromTypes": ["Gene"],
+      "toTypes": ["Protein"],
+      "bidirectional": false
+    },
+    {
+      "name": "causes",
+      "fromTypes": ["Gene", "Protein"],
+      "toTypes": ["Disease"],
+      "bidirectional": false
+    },
+    {
+      "name": "treats",
+      "fromTypes": ["Drug"],
+      "toTypes": ["Disease"],
+      "bidirectional": false
+    },
+    {
+      "name": "inhibits",
+      "fromTypes": ["Drug"],
+      "toTypes": ["Protein", "Gene"],
+      "bidirectional": false
+    },
+    {
+      "name": "interactsWith",
+      "fromTypes": ["Protein"],
+      "toTypes": ["Protein"],
+      "bidirectional": true
+    },
+    {
+      "name": "participatesIn",
+      "fromTypes": ["Protein", "Gene"],
+      "toTypes": ["Pathway"],
+      "bidirectional": false
+    }
+  ],
+  
+  "validationRules": [
+    "Genes should encode proteins, not directly cause diseases",
+    "Drugs should not cause the same disease they treat"
+  ]
+}

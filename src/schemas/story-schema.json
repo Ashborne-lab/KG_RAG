@@ -1,0 +1,72 @@
+{
+  "domain": "story",
+  "version": "1.0.0",
+  "description": "Story/narrative knowledge graph schema for characters, events, locations",
+  
+  "entityTypes": [
+    {
+      "name": "Character",
+      "requiredProps": ["name"],
+      "optionalProps": ["role", "description", "traits"]
+    },
+    {
+      "name": "Event",
+      "requiredProps": ["name", "timestamp"],
+      "optionalProps": ["description", "location"]
+    },
+    {
+      "name": "Location",
+      "requiredProps": ["name"],
+      "optionalProps": ["type", "description"]
+    },
+    {
+      "name": "Arc",
+      "requiredProps": ["name"],
+      "optionalProps": ["description", "theme"]
+    }
+  ],
+  
+  "relationTypes": [
+    {
+      "name": "loves",
+      "fromTypes": ["Character"],
+      "toTypes": ["Character"],
+      "bidirectional": false
+    },
+    {
+      "name": "hates",
+      "fromTypes": ["Character"],
+      "toTypes": ["Character"],
+      "bidirectional": false
+    },
+    {
+      "name": "causes",
+      "fromTypes": ["Event"],
+      "toTypes": ["Event"],
+      "bidirectional": false
+    },
+    {
+      "name": "occursAt",
+      "fromTypes": ["Event"],
+      "toTypes": ["Location"],
+      "bidirectional": false
+    },
+    {
+      "name": "participatesIn",
+      "fromTypes": ["Character"],
+      "toTypes": ["Event"],
+      "bidirectional": false
+    },
+    {
+      "name": "belongsTo",
+      "fromTypes": ["Event", "Character"],
+      "toTypes": ["Arc"],
+      "bidirectional": false
+    }
+  ],
+  
+  "validationRules": [
+    "Events must have valid timestamps",
+    "Characters cannot love and hate the same character simultaneously"
+  ]
+}

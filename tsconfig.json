@@ -1,0 +1,43 @@
+{
+  "compilerOptions": {
+    /* File Layout */
+    "rootDir": "./src",
+    "outDir": "./dist",
+
+    /* Language and Environment */
+    "target": "ES2022",
+    "module": "nodenext",           // ← Keep this
+    "moduleResolution": "nodenext",  // ← Keep this
+    "lib": ["ES2022"],
+
+    /* Types */
+    "types": ["node"],
+
+    /* Emit options */
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+
+    /* Strictness */
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noUncheckedSideEffectImports": true,
+
+    /* Interop */
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "verbatimModuleSyntax": true,  // ← Keep this
+    "isolatedModules": true,
+
+    /* Module/resolve niceties */
+    "resolveJsonModule": true,
+    "allowJs": false,
+
+    /* Diagnostics */
+    "skipLibCheck": true
+  },
+
+  "include": ["src", "src/examples", "tests"],
+  "exclude": ["node_modules", "dist"]
+}

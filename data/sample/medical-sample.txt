@@ -1,0 +1,10 @@
+The BRCA1 gene on chromosome 17 encodes a tumor suppressor protein.
+Mutations in BRCA1 cause breast cancer and ovarian cancer.
+PARP inhibitors like Olaparib treat breast cancer by inhibiting PARP enzyme.
+Common side effects include fatigue and nausea.
+
+TP53 gene mutations are associated with lung cancer.
+The TP53 protein regulates cell cycle.
+
+Aspirin treats inflammation by inhibiting COX-2 enzyme.
+Metformin treats Type 2 Diabetes.
