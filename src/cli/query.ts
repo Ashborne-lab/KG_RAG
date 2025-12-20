@@ -6,7 +6,7 @@ import chalk from 'chalk';
 import ora from 'ora';
 import readline from 'readline/promises';
 import { stdin as input, stdout as output } from 'process';
-import { MedicalKG } from '../wrappers/medical/MedicalKG.js';
+import { createKG, loadSchema } from '../wrappers/GenericKG.js';
 import { QueryAgent } from '../agents/QueryAgent.js';
 import { readFileSync, existsSync } from 'fs';
 
@@ -14,9 +14,10 @@ const program = new Command();
 
 program
   .name('kg-query')
-  .description('🤖 Query Knowledge Graph with natural language')
+  .description('Query Knowledge Graph with natural language')
   .version('1.0.0')
   .option('-q, --question <text>', 'Single question mode')
+  .option('-s, --schema <name>', 'Schema to use', 'medical')
   .option('--load <path>', 'Load graph from file', './data/kg-state.json')
   .parse(process.argv);
 
@@ -24,62 +25,58 @@ const options = program.opts();
 
 (async () => {
   if (options.question) {
-    await singleQuery(options.question, options.load);
+    await singleQuery(options.question, options.schema, options.load);
   } else {
-    await interactiveMode(options.load);
+    await interactiveMode(options.schema, options.load);
   }
 })();
 
-async function initializeQueryAgent(loadPath?: string): Promise<{ agent: QueryAgent; nodesCount: number; edgesCount: number }> {
+async function initializeQueryAgent(schemaName: string, loadPath?: string): Promise<{ agent: QueryAgent; nodesCount: number; edgesCount: number }> {
   const apiKey = process.env.GROQ_API_KEY;
   
   if (!apiKey) {
-    console.error(chalk.red('❌ Error: GROQ_API_KEY not found in .env file'));
-    console.log(chalk.yellow('\n💡 Get free API key at: https://console.groq.com'));
+    console.error(chalk.red('Error: GROQ_API_KEY not found in .env file'));
     process.exit(1);
   }
 
-  const kg = new MedicalKG();
+  const schema = loadSchema(schemaName);
+  const kg = createKG(schemaName);
   let nodesCount = 0;
   let edgesCount = 0;
   
   if (loadPath && existsSync(loadPath)) {
     try {
       const data = JSON.parse(readFileSync(loadPath, 'utf-8'));
-      kg.getEngine().fromJSON(data);
+      kg.fromJSON(data);
       
-      const snapshot = kg.getEngine().toJSON();
+      const snapshot = kg.toJSON();
       nodesCount = snapshot.nodes.length;
       edgesCount = snapshot.edges.length;
       
-      console.log(chalk.green(`📂 Loaded graph from: ${loadPath}`));
-      console.log(chalk.gray(`   Nodes: ${nodesCount}, Edges: ${edgesCount}\n`));
+      console.log(chalk.green(`Loaded graph from: ${loadPath}`));
+      console.log(chalk.gray(`Nodes: ${nodesCount}, Edges: ${edgesCount}\n`));
     } catch (error: any) {
-      console.warn(chalk.yellow(`⚠️  Could not load graph: ${error.message}`));
+      console.warn(chalk.yellow(`Could not load graph: ${error.message}`));
       console.log(chalk.gray('Starting with empty graph\n'));
     }
-  } else {
-    console.log(chalk.yellow('⚠️  No saved graph found.'));
-    console.log(chalk.gray(`Run 'npm run ingest file <path>' first to populate the graph.\n`));
   }
 
-  const agent = new QueryAgent(apiKey, kg);
+  const agent = new QueryAgent(apiKey, kg, schema);
   return { agent, nodesCount, edgesCount };
 }
 
-async function singleQuery(question: string, loadPath?: string) {
-  console.log(chalk.blue.bold('\n🤖 KG-RAG QUERY\n'));
+async function singleQuery(question: string, schemaName: string, loadPath?: string) {
+  console.log(chalk.blue.bold('\nKG-RAG QUERY\n'));
   console.log(chalk.gray('Question:'), question, '\n');
 
   const spinner = ora('Initializing...').start();
   
   try {
     spinner.text = 'Loading Knowledge Graph...';
-    const { agent, nodesCount, edgesCount } = await initializeQueryAgent(loadPath);
+    const { agent, nodesCount } = await initializeQueryAgent(schemaName, loadPath);
     
     if (nodesCount === 0) {
-      spinner.fail(chalk.red('❌ No data in knowledge graph!'));
-      console.log(chalk.yellow('\n💡 Run "npm run ingest file <path>" first to add data.\n'));
+      spinner.fail(chalk.red('No data in knowledge graph'));
       process.exit(1);
     }
     
@@ -90,41 +87,35 @@ async function singleQuery(question: string, loadPath?: string) {
     displayResult(result);
     
   } catch (error: any) {
-    spinner.fail(chalk.red('❌ Query failed'));
+    spinner.fail(chalk.red('Query failed'));
     console.error(chalk.red(error.message));
     process.exit(1);
   }
 }
 
-async function interactiveMode(loadPath?: string) {
-  console.log(chalk.blue.bold('\n🤖 KG-RAG INTERACTIVE QUERY INTERFACE\n'));
-  console.log(chalk.gray('═'.repeat(60)));
-  console.log();
-
+async function interactiveMode(schemaName: string, loadPath?: string) {
+  console.log(chalk.blue.bold('\nKG-RAG INTERACTIVE QUERY INTERFACE\n'));
+  
   const spinner = ora('Initializing...').start();
   
   let agent: QueryAgent;
   let nodesCount: number;
-  let edgesCount: number;
   
   try {
-    const initialized = await initializeQueryAgent(loadPath);
+    const initialized = await initializeQueryAgent(schemaName, loadPath);
     agent = initialized.agent;
     nodesCount = initialized.nodesCount;
-    edgesCount = initialized.edgesCount;
     
     if (nodesCount === 0) {
-      spinner.fail(chalk.red('❌ No data in knowledge graph!'));
-      console.log(chalk.yellow('\n💡 Run "npm run ingest file <path>" first to add data.'));
-      console.log(chalk.gray('Example: npm run ingest file data/sample/medical-sample.txt\n'));
+      spinner.fail(chalk.red('No data in knowledge graph'));
       process.exit(1);
     }
     
-    spinner.succeed(chalk.green('✅ Ready for queries!'));
+    spinner.succeed(chalk.green('Ready for queries'));
     console.log();
     
   } catch (error: any) {
-    spinner.fail(chalk.red('❌ Initialization failed'));
+    spinner.fail(chalk.red('Initialization failed'));
     console.error(chalk.red(error.message));
     process.exit(1);
   }
@@ -132,18 +123,14 @@ async function interactiveMode(loadPath?: string) {
   const rl = readline.createInterface({ input, output });
   let queryCount = 0;
   
-  console.log(chalk.blue('💡 Example queries:\n'));
-  console.log(chalk.gray('   • What treats breast cancer?'));
-  console.log(chalk.gray('   • What causes ovarian cancer?'));
-  console.log(chalk.gray('   • What are the side effects of Olaparib?'));
-  console.log(chalk.gray('   • Type "exit" to quit\n'));
+  console.log(chalk.gray('Type "exit" to quit\n'));
   
   while (true) {
     try {
-      const question = await rl.question(chalk.cyan('? Your question: '));
+      const question = await rl.question(chalk.cyan('Question: '));
       
-      if (!question || question.toLowerCase() === 'exit' || question.toLowerCase() === 'quit') {
-        console.log(chalk.yellow('\n👋 Thanks for using KG-RAG! Goodbye!\n'));
+      if (!question || question.toLowerCase() === 'exit') {
+        console.log(chalk.yellow('\nGoodbye\n'));
         rl.close();
         process.exit(0);
       }
@@ -151,21 +138,19 @@ async function interactiveMode(loadPath?: string) {
       queryCount++;
       console.log();
       
-      const spinner = ora('Processing query...').start();
+      const spinner = ora('Processing...').start();
       
       try {
         const result = await agent.query(question);
         spinner.stop();
-        
         displayResult(result, queryCount);
-        
       } catch (error: any) {
-        spinner.fail(chalk.red('❌ Query failed'));
+        spinner.fail(chalk.red('Query failed'));
         console.error(chalk.red(error.message));
       }
       
     } catch (error: any) {
-      console.error(chalk.red('\n❌ Error:'), error.message);
+      console.error(chalk.red('\nError:'), error.message);
       break;
     }
   }
@@ -174,46 +159,20 @@ async function interactiveMode(loadPath?: string) {
 }
 
 function displayResult(result: any, queryNum?: number) {
-  if (queryNum) {
-    console.log(chalk.blue.bold(`\n${'═'.repeat(60)}`));
-    console.log(chalk.blue.bold(`QUERY #${queryNum}`));
-    console.log(chalk.blue.bold('═'.repeat(60)));
-  }
+  console.log(chalk.blue('\nANSWER:\n'));
+  console.log(chalk.green(`   ${result.answer}`));
   
-  console.log(chalk.blue('\n QUESTION:\n'));
-  console.log(chalk.white(`   ${result.query}`));
+  console.log(chalk.blue('\nMETADATA:\n'));
   
-  console.log(chalk.blue('\n ANSWER:\n'));
-  
-  const words = result.answer.split(' ');
-  let line = '   ';
-  for (const word of words) {
-    if (line.length + word.length > 70) {
-      console.log(chalk.green(line));
-      line = '   ' + word + ' ';
-    } else {
-      line += word + ' ';
-    }
-  }
-  if (line.trim().length > 0) {
-    console.log(chalk.green(line));
-  }
-  
-  console.log(chalk.blue('\n METADATA:\n'));
-  
-  // Safe access with proper defaults
   const entities = result.entities || [];
-  const subgraph = result.subGraph || {};
-  const nodes = subgraph.nodes || [];
-  const edges = subgraph.edges || [];
+  const nodes = result.subGraph?.nodes || [];
+  const edges = result.subGraph?.edges || [];
   const confidence = result.confidence || 0;
-  const processingTime = result.processingTime || 0;
+  const time = result.processingTime || 0;
   
-  console.log(chalk.gray('   Entities found:'), entities.join(', ') || 'None');
-  console.log(chalk.gray('   Graph context:'), `${nodes.length} nodes, ${edges.length} edges`);
+  console.log(chalk.gray('   Entities:'), entities.join(', ') || 'None');
+  console.log(chalk.gray('   Context:'), `${nodes.length} nodes, ${edges.length} edges`);
   console.log(chalk.gray('   Confidence:'), `${(confidence * 100).toFixed(1)}%`);
-  console.log(chalk.gray('   Response time:'), `${processingTime.toFixed(2)}s`);
+  console.log(chalk.gray('   Time:'), `${time.toFixed(2)}s`);
   console.log();
 }
-
-

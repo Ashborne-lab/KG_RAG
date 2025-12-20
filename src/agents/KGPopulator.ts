@@ -1,9 +1,12 @@
 import { EntityExtractor, type ExtractedEntity } from './EntityExtractor.js';
 import { RelationshipExtractor, type ExtractedRelationship } from './RelationshipExtractor.js';
-import { MedicalKG } from '../wrappers/medical/MedicalKG.js';
+import { GenericKG } from '../wrappers/GenericKG.js';
+import type { Schema } from '../Schema.js';
 import type { Node } from '../types.js';
-
-
+import { HybridRetriever } from './HybridRetriever.js';
+import { MockVectorStore } from '../kg-rag/MockVectorStore.js';
+import type { ComprehensiveValidationResult } from './SemanticValidator.js';
+import type { GraphEngine } from '../GraphEngine.js';
 export interface PopulationStats {
   totalEntities: number;
   addedEntities: number;
@@ -16,31 +19,30 @@ export interface PopulationStats {
   processingTime: number;
 }
 
-
 export class KGPopulator {
   private entityExtractor: EntityExtractor;
   private relationshipExtractor: RelationshipExtractor;
-  private kg: MedicalKG;
-  private entityIdMap: Map<string, string>;  // Map entity text to node ID
+  private kg: GenericKG;
+  private schema: Schema;
+  private entityIdMap: Map<string, string>;
 
-  constructor(apiKey: string, kg: MedicalKG) {
-    this.entityExtractor = new EntityExtractor(apiKey);
-    this.relationshipExtractor = new RelationshipExtractor(apiKey);
+  constructor(apiKey: string, kg: GenericKG, schema: Schema) {
     this.kg = kg;
+    this.schema = schema;
+    this.entityExtractor = new EntityExtractor(apiKey, schema);
+    this.relationshipExtractor = new RelationshipExtractor(apiKey);
+  
     this.entityIdMap = new Map();
   }
 
- 
   async populateFromText(text: string): Promise<PopulationStats> {
     const startTime = Date.now();
 
-    //  Extract entities
     console.log(' Extracting entities...');
-    const entities = await this.entityExtractor.extract(text, 'medical');
+    const entities = await this.entityExtractor.extract(text);
 
-    //  Extract relationships
     console.log(' Extracting relationships...');
-    const relationships = await this.relationshipExtractor.extract(text, 'medical');
+    const relationships = await this.relationshipExtractor.extract(text, this.schema.domain);
 
     const stats: PopulationStats = {
       totalEntities: entities.length,
@@ -54,7 +56,6 @@ export class KGPopulator {
       processingTime: 0
     };
 
-    //  Add entities (nodes)
     console.log(' Adding entities to KG...');
     for (const entity of entities) {
       const nodeId = this.addEntityToKG(entity);
@@ -62,15 +63,12 @@ export class KGPopulator {
       if (nodeId) {
         stats.addedEntities++;
         stats.byType[entity.type] = (stats.byType[entity.type] || 0) + 1;
-        
-        // Map entity text to node ID for relationship linking
         this.entityIdMap.set(entity.text.toLowerCase(), nodeId);
       } else {
         stats.skippedEntities++;
       }
     }
 
-    
     console.log(' Adding relationships to KG...');
     for (const rel of relationships) {
       const added = this.addRelationshipToKG(rel);
@@ -87,9 +85,6 @@ export class KGPopulator {
     return stats;
   }
 
-  
-   //Populate KG from multiple documents
-   
   async populateFromDocuments(documents: string[]): Promise<PopulationStats> {
     const startTime = Date.now();
 
@@ -115,7 +110,6 @@ export class KGPopulator {
       aggregatedStats.addedRelationships += stats.addedRelationships;
       aggregatedStats.skippedRelationships += stats.skippedRelationships;
 
-      // Merge stats
       for (const [type, count] of Object.entries(stats.byType)) {
         aggregatedStats.byType[type] = (aggregatedStats.byType[type] || 0) + count;
       }
@@ -128,79 +122,17 @@ export class KGPopulator {
     return aggregatedStats;
   }
 
-  
   private addEntityToKG(entity: ExtractedEntity): string | null {
     try {
-      let nodeId: string | null = null;
-
-      switch (entity.type) {
-        case 'Gene':
-          nodeId = this.kg.addGene({
-            name: entity.text,
-            chromosome: String(entity.properties?.chromosome || 'unknown'),
-            function: String(entity.properties?.function || 'unknown')
-          });
-          break;
-
-        case 'Protein':
-          nodeId = this.kg.addProtein({
-            name: entity.text,
-            function: String(entity.properties?.function || 'unknown')
-          });
-          break;
-
-        case 'Disease':
-          nodeId = this.kg.addDisease({
-            name: entity.text,
-            type: 'disease',
-            symptoms: entity.properties?.symptoms ? [String(entity.properties.symptoms)] : [],
-            prevalence: String(entity.properties?.prevalence || 'unknown')
-          });
-          break;
-
-        case 'Drug':
-          nodeId = this.kg.addDrug({
-            name: entity.text,
-            type: String(entity.properties?.type || 'unknown'),
-            dosage: String(entity.properties?.dosage || 'unknown'),
-            sideEffects: entity.properties?.sideEffects ? [String(entity.properties.sideEffects)] : [],
-            fdaApproved: false
-          });
-          break;
-
-        case 'Symptom':
-          nodeId = this.kg.addDisease({
-            name: entity.text,
-            type: 'Symptom',
-            symptoms: [],
-            prevalence: 'unknown'
-          });
-          break;
-
-        case 'Treatment':
-          nodeId = this.kg.addDrug({
-            name: entity.text,
-            type: 'Treatment',
-            dosage: String(entity.properties?.dosage || 'standard'),
-            sideEffects: [],
-            fdaApproved: true
-          });
-          break;
-
-        case 'Anatomy':
-        case 'Biomarker':
-          return null;
-
-        default:
-          console.warn(`Unknown entity type: ${entity.type}`);
-          return null;
-      }
+      const nodeId = this.kg.addEntity(entity.type, {
+        name: entity.text,
+        ...entity.properties
+      });
 
       return nodeId;
 
     } catch (error: any) {
       if (error.message.includes('already exists')) {
-        // Entity exists - find its ID
         return this.findNodeIdByName(entity.text);
       }
       console.error(`Error adding entity ${entity.text}:`, error.message);
@@ -208,10 +140,8 @@ export class KGPopulator {
     }
   }
 
-
   private addRelationshipToKG(rel: ExtractedRelationship): boolean {
     try {
-      // Find source and target node IDs
       const sourceId = this.findNodeIdByName(rel.source);
       const targetId = this.findNodeIdByName(rel.target);
 
@@ -225,41 +155,37 @@ export class KGPopulator {
         return false;
       }
 
-      // Create edge
-      this.kg.getEngine().createEdge({
-        from: sourceId,
-        to: targetId,
-        label: rel.relationship,
-        props: {
+      this.kg.addRelationship(
+        rel.relationship,
+        sourceId,
+        targetId,
+        {
           confidence: rel.confidence || 0.8,
           sourceType: rel.sourceType,
           targetType: rel.targetType,
           ...rel.properties
         }
-      });
+      );
 
       console.log(`    ${rel.source} --[${rel.relationship}]--> ${rel.target}`);
       return true;
 
     } catch (error: any) {
       if (error.message.includes('already exists')) {
-        return true;  // Edge exists, that's fine
+        return true;
       }
       console.error(`Error adding relationship ${rel.source} -> ${rel.target}:`, error.message);
       return false;
     }
   }
 
-  
   private findNodeIdByName(name: string): string | null {
-    // Check cache first
     const cachedId = this.entityIdMap.get(name.toLowerCase());
     if (cachedId) {
       return cachedId;
     }
 
-    // Search in graph
-    const snapshot = this.kg.getEngine().toJSON();
+    const snapshot = this.kg.toJSON();
     const normalizedName = name.toLowerCase().trim();
 
     for (const node of snapshot.nodes) {
@@ -273,20 +199,36 @@ export class KGPopulator {
 
     return null;
   }
+  async validateGraph(skipLLM=false):Promise<ComprehensiveValidationResult>{
+    const {SemanticValidator}=await
+    import('./SemanticValidator.js');
 
-  /**
-   * Get current KG stats using toJSON()
-   */
-  getKGStats() {
-    const snapshot = this.kg.getEngine().toJSON();
+    const validator=new SemanticValidator(process.env.GROQ_API_KEY!);
+    const snapshot=this.kg.toJSON();
+    return await validator.validateAll(snapshot,this.schema,{skipLLM});
+
+  }
+
+  createHybridRetriever():HybridRetriever{
     
-  
+    const vectorStore = new MockVectorStore;
+    const snapshot=this.kg.toJSON();
+    for(const node of snapshot.nodes){
+      const text=`${node.props.name} ${JSON.stringify(node.props)}`;
+      vectorStore.addDocument(node.id,text,{type:node.label});
+
+    }
+
+    return new HybridRetriever(this.kg.getEngine(),vectorStore);
+  }
+  getKGStats() {
+    const snapshot = this.kg.toJSON();
+    
     const nodesByLabel: Record<string, number> = {};
     for (const node of snapshot.nodes) {
       nodesByLabel[node.label] = (nodesByLabel[node.label] || 0) + 1;
     }
 
-   
     const edgesByLabel: Record<string, number> = {};
     for (const edge of snapshot.edges) {
       edgesByLabel[edge.label] = (edgesByLabel[edge.label] || 0) + 1;
@@ -295,22 +237,19 @@ export class KGPopulator {
     return {
       totalNodes: snapshot.nodes.length,
       totalEdges: snapshot.edges.length,
-      nodesByLabel: nodesByLabel,
-      edgesByLabel: edgesByLabel,
-      genes: nodesByLabel['Gene'] || 0,
-      proteins: nodesByLabel['Protein'] || 0,
-      diseases: nodesByLabel['Disease'] || 0,
-      drugs: nodesByLabel['Drug'] || 0
+      nodesByLabel,
+      edgesByLabel
     };
   }
 
-  
   getNodesByLabel(label: string) {
-    const snapshot = this.kg.getEngine().toJSON();
+    const snapshot = this.kg.toJSON();
     return snapshot.nodes.filter((node: Node) => node.label === label);
   }
+  getEngine():GraphEngine{
+ return this.kg.getEngine();
+  }
 
-  
   clearCache() {
     this.entityIdMap.clear();
   }

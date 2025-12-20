@@ -194,6 +194,9 @@ export class GenericKG extends GraphEngine {
       edgesByType
     };
   }
+   getEngine(): GraphEngine {
+    return this;
+  }
 }
 
 

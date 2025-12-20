@@ -1,42 +1,114 @@
 {
   "nodes": [
     {
-      "id": "b2581372-ed09-4221-8b49-f1a5db502feb",
+      "id": "be0a45b8-c56f-4c21-b94b-55059015de18",
       "label": "Gene",
       "props": {
-        "name": "BRCA1",
-        "chromosome": "unknown",
-        "function": "unknown"
+        "name": "BRCA1"
       }
     },
     {
-      "id": "c098b7b8-912a-4974-8d2a-baf13922d8de",
+      "id": "adce99ab-61c0-4334-97b8-b3ee7f2f7085",
+      "label": "Protein",
+      "props": {
+        "name": "tumor suppressor protein"
+      }
+    },
+    {
+      "id": "a49c58b7-adda-4881-993b-4c0f66a5cf48",
       "label": "Disease",
       "props": {
-        "name": "breast cancer",
-        "type": "disease",
-        "symptoms": [],
-        "prevalence": "unknown"
+        "name": "breast cancer"
       }
     },
     {
-      "id": "cf1234b6-18b3-40da-95fe-84e64b224534",
+      "id": "1408b102-a5b0-430a-828d-2a69c43bd732",
+      "label": "Disease",
+      "props": {
+        "name": "ovarian cancer"
+      }
+    },
+    {
+      "id": "3176525f-ca99-46bf-a516-d29b18f857a0",
       "label": "Drug",
       "props": {
-        "name": "Olaparib",
-        "type": "unknown",
-        "dosage": "unknown",
-        "sideEffects": [],
-        "fdaApproved": false
+        "name": "Olaparib"
+      }
+    },
+    {
+      "id": "eb36d7da-0896-4ed2-ac71-6c3c3f0b2fb8",
+      "label": "Protein",
+      "props": {
+        "name": "PARP"
+      }
+    },
+    {
+      "id": "0ebfd30f-794a-4a8e-a6d7-b229fce97a17",
+      "label": "Gene",
+      "props": {
+        "name": "TP53"
+      }
+    },
+    {
+      "id": "b2433d87-30f0-4605-a467-1864518bb0fa",
+      "label": "Disease",
+      "props": {
+        "name": "lung cancer"
+      }
+    },
+    {
+      "id": "59af176f-59ad-4d04-93a4-3e4eed9e6a2e",
+      "label": "Protein",
+      "props": {
+        "name": "TP53 protein"
+      }
+    },
+    {
+      "id": "5248d7d1-28ae-40f8-97b5-632c0b0fdf01",
+      "label": "Drug",
+      "props": {
+        "name": "Aspirin"
+      }
+    },
+    {
+      "id": "bebfac57-b9df-4607-b64f-f57a06fa12bb",
+      "label": "Protein",
+      "props": {
+        "name": "COX-2"
+      }
+    },
+    {
+      "id": "1813300a-8af4-448a-a680-24d933ad3db4",
+      "label": "Drug",
+      "props": {
+        "name": "Metformin"
+      }
+    },
+    {
+      "id": "403df89d-bd72-46cf-bb78-fb08ab6ec937",
+      "label": "Disease",
+      "props": {
+        "name": "Type 2 Diabetes"
       }
     }
   ],
   "edges": [
     {
-      "id": "geid_240_0",
+      "id": "geid_3_0",
+      "label": "encodes",
+      "from": "be0a45b8-c56f-4c21-b94b-55059015de18",
+      "to": "adce99ab-61c0-4334-97b8-b3ee7f2f7085",
+      "props": {
+        "confidence": 0.95,
+        "sourceType": "Gene",
+        "targetType": "Protein"
+      }
+    },
+    {
+      "id": "geid_3_1",
       "label": "causes",
-      "from": "b2581372-ed09-4221-8b49-f1a5db502feb",
-      "to": "c098b7b8-912a-4974-8d2a-baf13922d8de",
+      "from": "be0a45b8-c56f-4c21-b94b-55059015de18",
+      "to": "a49c58b7-adda-4881-993b-4c0f66a5cf48",
       "props": {
         "confidence": 0.95,
         "sourceType": "Gene",
@@ -44,10 +116,43 @@
       }
     },
     {
-      "id": "geid_240_1",
+      "id": "geid_3_2",
+      "label": "causes",
+      "from": "be0a45b8-c56f-4c21-b94b-55059015de18",
+      "to": "1408b102-a5b0-430a-828d-2a69c43bd732",
+      "props": {
+        "confidence": 0.95,
+        "sourceType": "Gene",
+        "targetType": "Disease"
+      }
+    },
+    {
+      "id": "geid_3_3",
       "label": "treats",
-      "from": "cf1234b6-18b3-40da-95fe-84e64b224534",
-      "to": "c098b7b8-912a-4974-8d2a-baf13922d8de",
+      "from": "3176525f-ca99-46bf-a516-d29b18f857a0",
+      "to": "a49c58b7-adda-4881-993b-4c0f66a5cf48",
+      "props": {
+        "confidence": 0.95,
+        "sourceType": "Drug",
+        "targetType": "Disease"
+      }
+    },
+    {
+      "id": "geid_3_4",
+      "label": "inhibits",
+      "from": "5248d7d1-28ae-40f8-97b5-632c0b0fdf01",
+      "to": "bebfac57-b9df-4607-b64f-f57a06fa12bb",
+      "props": {
+        "confidence": 0.95,
+        "sourceType": "Drug",
+        "targetType": "Enzyme"
+      }
+    },
+    {
+      "id": "geid_3_5",
+      "label": "treats",
+      "from": "1813300a-8af4-448a-a680-24d933ad3db4",
+      "to": "403df89d-bd72-46cf-bb78-fb08ab6ec937",
       "props": {
         "confidence": 0.95,
         "sourceType": "Drug",

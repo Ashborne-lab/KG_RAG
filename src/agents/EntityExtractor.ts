@@ -1,6 +1,5 @@
 import Groq from "groq-sdk";
-
-export type DomainType = 'medical' | 'legal' | 'financial' | 'general';
+import type { Schema } from "../Schema.js";
 
 export interface ExtractedEntity {
   text: string;
@@ -14,16 +13,25 @@ export interface ExtractionResult {
   processingTime: number;
 }
 
+/**
+ * EntityExtractor - Schema-Driven Entity Extraction
+ * 
+ * NEW: Works with ANY schema (medical, story, BC5CDR, legal, etc.)
+ * No more hardcoded domain prompts!
+ */
 export class EntityExtractor {
   private groq: Groq;
   private model: string = 'llama-3.1-8b-instant';
+  private schema: Schema;
 
-  constructor(apiKey: string) {
+  constructor(apiKey: string, schema: Schema) {
     this.groq = new Groq({ apiKey });
+    this.schema = schema;
   }
 
-  async extract(text: string, domain: DomainType = 'general'): Promise<ExtractedEntity[]> {
-    const systemPrompt = this.getSystemPrompt(domain);
+  
+  async extract(text: string): Promise<ExtractedEntity[]> {
+    const systemPrompt = this.getSystemPrompt();
     
     try {
       const response = await this.groq.chat.completions.create({
@@ -54,7 +62,11 @@ export class EntityExtractor {
         return [];
       }
 
-      return entities.map(e => ({
+      // Filter: Only keep entities with valid types per schema
+      const validTypes = new Set(this.schema.entityTypes.map(et => et.name));
+      const validEntities = entities.filter(e => validTypes.has(e.type));
+
+      return validEntities.map(e => ({
         text: e.text,
         type: e.type,
         properties: e.properties || {},
@@ -67,11 +79,12 @@ export class EntityExtractor {
     }
   }
 
-  async extractBatch(texts: string[], domain: DomainType = 'general'): Promise<ExtractedEntity[][]> {
+  
+  async extractBatch(texts: string[]): Promise<ExtractedEntity[][]> {
     const results: ExtractedEntity[][] = [];
     
     for (const text of texts) {
-      const entities = await this.extract(text, domain);
+      const entities = await this.extract(text);
       results.push(entities);
       await this.delay(100); // Rate limiting
     }
@@ -79,71 +92,103 @@ export class EntityExtractor {
     return results;
   }
 
-  private getSystemPrompt(domain: DomainType): string {
-    const domainPrompts: Record<DomainType, string> = {
-      medical: `You are a medical entity extraction expert. Extract entities from medical text and return them as a JSON array.
+  /**
+   *  system prompt from schema 
+   */
+  private getSystemPrompt(): string {
+    const domain = this.schema.domain;
+    const entityTypes = this.schema.entityTypes
+      .map(et => {
+        const props = et.requiredProps ? ` (properties: ${et.requiredProps.join(', ')})` : '';
+        return `- ${et.name}${props}`;
+      })
+      .join('\n');
 
-Entity types to extract:
-- Gene (e.g., BRCA1, TP53)
-- Protein (e.g., PARP, p53)
-- Disease (e.g., breast cancer, diabetes)
-- Drug (e.g., Olaparib, Metformin)
-- Symptom (e.g., fatigue, nausea)
-- Treatment (e.g., chemotherapy, surgery)
-- Anatomy (e.g., heart, lung)
-- Biomarker (e.g., HbA1c, cholesterol)
+    // Base prompt structure
+    let prompt = `You are an expert entity extraction system for the ${domain} domain.
 
-Return format (JSON array only, no other text):
+Extract entities from text and return them as a JSON array.
+
+**Entity Types to Extract:**
+${entityTypes}
+
+**Instructions:**
+1. Identify all entities of the above types
+2. Extract their names/text exactly as they appear
+3. Add relevant properties if available
+4. Assign confidence scores (0.0-1.0)
+
+**Output Format (JSON array ONLY, no other text):**
 [
   {
-    "text": "BRCA1",
-    "type": "Gene",
+    "text": "entity name",
+    "type": "EntityType",
     "properties": {
-      "chromosome": "17",
-      "function": "tumor suppressor"
+      "key": "value"
     },
     "confidence": 0.95
   }
-]`,
+]
 
-      legal: `You are a legal entity extraction expert. Extract entities from legal text and return them as a JSON array.
+**Examples for ${domain} domain:**
+`;
 
-Entity types:
-- Person, Organization, Location, Date, Law, Case, Contract, Court
+    
+    const examples = this.getDomainExamples(domain);
+    prompt += examples;
 
-Return JSON array format only.`,
-
-      financial: `You are a financial entity extraction expert. Extract entities from financial text and return them as a JSON array.
-
-Entity types:
-- Company, Person, Stock, Currency, Transaction, Market
-
-Return JSON array format only.`,
-
-      general: `Extract named entities from text. Return JSON array format:
-[{"text": "entity name", "type": "entity type", "confidence": 0.8}]`
-    };
-
-    return domainPrompts[domain];
+    return prompt;
   }
 
+  
+  private getDomainExamples(domain: string): string {
+    const exampleMap: Record<string, string> = {
+      medical: `
+Example input: "BRCA1 gene mutations cause breast cancer. Olaparib treats cancer."
+Example output:
+[
+  {"text": "BRCA1", "type": "Gene", "confidence": 0.95},
+  {"text": "breast cancer", "type": "Disease", "confidence": 0.90},
+  {"text": "Olaparib", "type": "Drug", "confidence": 0.92}
+]`,
+
+      story: `
+Example input: "Harry Potter fought Voldemort at the Forbidden Forest."
+Example output:
+[
+  {"text": "Harry Potter", "type": "Character", "confidence": 0.98},
+  {"text": "Voldemort", "type": "Character", "confidence": 0.98},
+  {"text": "Forbidden Forest", "type": "Location", "confidence": 0.90}
+]`,
+
+      bc5cdr: `
+Example input: "Aspirin-induced gastric bleeding was observed."
+Example output:
+[
+  {"text": "Aspirin", "type": "Chemical", "confidence": 0.95},
+  {"text": "gastric bleeding", "type": "Disease", "confidence": 0.92}
+]`,
+
+      legal: `
+Example input: "The Supreme Court ruled on Smith v. Jones case."
+Example output:
+[
+  {"text": "Supreme Court", "type": "Court", "confidence": 0.98},
+  {"text": "Smith v. Jones", "type": "Case", "confidence": 0.95}
+]`
+    };
+
+    return exampleMap[domain] || `Extract entities as specified above.`;
+  }
+
+
+ 
   private cleanJsonResponse(content: string): string {
     let cleaned = content.trim();
     
-    // Remove markdown code blocks (`````` or ``````)
-    const codeBlockJsonStart = '```';
-    const codeBlockGeneric = '```';
-    
-    if (cleaned.startsWith(codeBlockJsonStart)) {
-      cleaned = cleaned.substring(codeBlockJsonStart.length);
-    } else if (cleaned.startsWith(codeBlockGeneric)) {
-      cleaned = cleaned.substring(codeBlockGeneric.length);
-    }
-    
-    // Remove trailing code block marker
-    if (cleaned.endsWith(codeBlockGeneric)) {
-      cleaned = cleaned.substring(0, cleaned.length - codeBlockGeneric.length);
-    }
+    // Remove markdown code blocks
+    cleaned = cleaned.replace(/```/,'');
+    cleaned = cleaned.replace(/```\s*/g, '');
     
     cleaned = cleaned.trim();
     
@@ -156,7 +201,20 @@ Return JSON array format only.`,
     return cleaned.trim();
   }
 
+  /**
+   * Rate limiting delay
+   */
   private delay(ms: number): Promise<void> {
     return new Promise(resolve => setTimeout(resolve, ms));
+  }
+
+ 
+  getSchema(): Schema {
+    return this.schema;
+  }
+
+  
+  updateSchema(newSchema: Schema): void {
+    this.schema = newSchema;
   }
 }

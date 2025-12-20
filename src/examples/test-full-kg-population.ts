@@ -1,30 +1,28 @@
 import 'dotenv/config';
-import { MedicalKG } from '../wrappers/medical/MedicalKG.js';
 import { KGPopulator } from '../agents/KGPopulator.js';
+import { createKG, loadSchema } from '../wrappers/GenericKG.js';
 
 async function testFullKGPopulation() {
-  console.log('🚀 Testing COMPLETE KG Population (Entities + Relationships)\n');
+  console.log('Testing COMPLETE KG Population\n');
 
   const apiKey = process.env.GROQ_API_KEY;
   if (!apiKey) {
-    console.error('❌ GROQ_API_KEY not found!');
+    console.error('GROQ_API_KEY not found!');
     return;
   }
 
-  // Create empty Medical KG
-  const kg = new MedicalKG();
+  const schema = loadSchema('medical');
+  const kg = createKG('medical');
   
-  console.log('📊 Initial KG State:');
-  const initialSnapshot = kg.getEngine().toJSON();
+  console.log('Initial KG State:');
+  const initialSnapshot = kg.toJSON();
   console.log(`   Nodes: ${initialSnapshot.nodes.length}`);
   console.log(`   Edges: ${initialSnapshot.edges.length}`);
   console.log();
 
-  // Create populator
-  const populator = new KGPopulator(apiKey, kg);
+  const populator = new KGPopulator(apiKey, kg, schema);
 
-  // Test: Full pipeline
-  console.log('📋 TEST: Full Text → Graph Pipeline\n');
+  console.log('TEST: Full Text to Graph Pipeline\n');
 
   const document = `
     The BRCA1 gene on chromosome 17 encodes a tumor suppressor protein.
@@ -34,12 +32,12 @@ async function testFullKGPopulation() {
   `;
 
   try {
-    console.log('🔄 Processing document with FULL pipeline...\n');
+    console.log('Processing document with FULL pipeline...\n');
     const stats = await populator.populateFromText(document);
 
-    console.log('\n✅ Population Complete!\n');
+    console.log('\nPopulation Complete!\n');
     
-    console.log('📊 STATISTICS:');
+    console.log('STATISTICS:');
     console.log(`   Entities extracted: ${stats.totalEntities}`);
     console.log(`   Entities added: ${stats.addedEntities}`);
     console.log(`   Entities skipped: ${stats.skippedEntities}`);
@@ -51,24 +49,23 @@ async function testFullKGPopulation() {
     console.log(`   Processing time: ${stats.processingTime.toFixed(2)}s`);
     console.log();
 
-    console.log('📈 Entities by Type:');
+    console.log('Entities by Type:');
     for (const [type, count] of Object.entries(stats.byType)) {
       console.log(`   ${type}: ${count}`);
     }
     console.log();
 
-    console.log('🔗 Relationships by Type:');
+    console.log('Relationships by Type:');
     for (const [type, count] of Object.entries(stats.byRelationType)) {
       console.log(`   ${type}: ${count}`);
     }
     console.log();
 
-    // Show final graph state
-    console.log('📊 FINAL KNOWLEDGE GRAPH:\n');
+    console.log('FINAL KNOWLEDGE GRAPH:\n');
     
     const finalStats = populator.getKGStats();
     console.log(`   Total Nodes: ${finalStats.totalNodes}`);
-    console.log(`   Total Edges: ${finalStats.totalEdges} 🎉`);
+    console.log(`   Total Edges: ${finalStats.totalEdges}`);
     console.log();
     
     console.log('   Nodes by Type:');
@@ -83,10 +80,9 @@ async function testFullKGPopulation() {
     }
     console.log();
 
-    // Show graph structure
-    const snapshot = kg.getEngine().toJSON();
+    const snapshot = kg.toJSON();
     
-    console.log('🔍 Sample Graph Structure:\n');
+    console.log('Sample Graph Structure:\n');
     console.log('Nodes:');
     snapshot.nodes.slice(0, 5).forEach(node => {
       console.log(`   - ${node.props.name} (${node.label})`);
@@ -102,12 +98,12 @@ async function testFullKGPopulation() {
     console.log();
 
   } catch (error: any) {
-    console.error('❌ Error:', error.message);
+    console.error('Error:', error.message);
     console.error(error.stack);
   }
 
-  console.log('🎉 COMPLETE knowledge graph construction successful!\n');
-  console.log('💡 TEXT → ENTITIES → RELATIONSHIPS → KNOWLEDGE GRAPH! 🚀\n');
+  console.log('COMPLETE knowledge graph construction successful!\n');
+  console.log('TEXT to ENTITIES to RELATIONSHIPS to KNOWLEDGE GRAPH!\n');
 }
 
 testFullKGPopulation();

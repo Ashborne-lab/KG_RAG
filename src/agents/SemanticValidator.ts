@@ -3,6 +3,7 @@ import type { GraphSnapshot } from "../types.js";
 import { MedicalValidator } from "../wrappers/medical/validators.js";
 import { StoryValidator } from "../wrappers/story/validators.js";
 import { DAGValidator } from "../wrappers/dag/validators.js";
+import type { Schema } from "../Schema.js";
 
 export interface ValidationResult {
   valid: boolean;
@@ -73,49 +74,54 @@ export class SemanticValidator {
     };
   }
 
-  /**
-   * L2: Domain-specific rule validation
-   * Uses existing domain validators
-   */
-  static validateDomainRules(
-    snapshot: GraphSnapshot,
-    domain: DomainType
-  ): ValidationResult {
-    let result: ValidationResult;
+  // L2: Domain-specific rule validation
+  
+  static ValiateDomainRules(
+    snapshot:GraphSnapshot,
+    schema:Schema
+  ):ValidationResult{
+    const errors:string[]=[];
+    const warnings :string[]=[];
 
-    switch (domain) {
-      case 'medical':
-        const medResult = MedicalValidator.validateAll(snapshot);
-        result = { ...medResult, level: 'L3-rule' as const };
-        break;
 
-      case 'story':
-        const storyResult = StoryValidator.validateAll(snapshot);
-        result = { ...storyResult, level: 'L3-rule' as const };
-        break;
-
-      case 'dag':
-        const dagResult = DAGValidator.validateAll(snapshot);
-        result = { ...dagResult, level: 'L3-rule' as const };
-        break;
-
-      case 'general':
-      default:
-        result = {
-          valid: true,
-          errors: [],
-          warnings: ['No domain-specific rules for general domain'],
-          level: 'L2'
-        };
+    const validateNodeTypes= schema.entityTypes.map(et=>et.name);
+    for (const node of snapshot.nodes){
+      if(!validateNodeTypes.includes(node.label)){
+        errors.push(`Invalid node type :${node.label}, Expected: ${validateNodeTypes.join(', ')}`);
+      }
     }
 
-    return result;
-  }
+    for(const edge of snapshot.edges){
+      const relation=schema.relationTypes.find(r=> r.name === edge.label);
+      if(!relation){
+        errors.push(`Invalid relation type:${edge.label}`);
+        continue;
+      }
 
-  /**
-   * L3: LLM-powered semantic validation (THE MAGIC!)
-   * Catches contradictions, logical violations, unknown issues
-   */
+      const sourceNode =snapshot.nodes.find(n=>n.id ===edge.from);
+      const targetNode=snapshot.nodes.find(n=>n.id=== edge.to);
+
+      if (sourceNode && !relation.fromTypes.includes(sourceNode.label)) {
+      errors.push(
+        `Invalid source type for ${edge.label}: ${sourceNode.label}. Expected: ${relation.fromTypes.join('|')}`
+      );
+    }
+       if (targetNode && !relation.toTypes.includes(targetNode.label)) {
+      errors.push(
+        `Invalid target type for ${edge.label}: ${targetNode.label}. Expected: ${relation.toTypes.join('|')}`
+      );
+    }
+    }
+    return {
+      valid:errors.length===0,
+      errors,warnings,
+      level:'L2'
+    };
+  }
+ 
+   //L3: LLM-powered semantic validation (THE MAGIC!)
+   // Catches contradictions, logical violations, unknown issues
+   
   async validateSemantics(
     snapshot: GraphSnapshot,
     domain: DomainType,
@@ -189,76 +195,70 @@ OUTPUT FORMAT (strict JSON):
     }
   }
 
-  /**
-   * COMPREHENSIVE VALIDATION - All levels combined!
-   * L1 (structure) → L2 (domain rules) → L3 (LLM semantics)
-   */
+  
+   // COMPREHENSIVE VALIDATION - All levels combined!
+   // L1 (structure) → L2 (domain rules) → L3 (LLM semantics)
+  
   async validateAll(
-    snapshot: GraphSnapshot,
-    domain: DomainType,
-    options: {
-      skipLLM?: boolean;
-      customRules?: string[];
-    } = {}
-  ): Promise<ComprehensiveValidationResult> {
+    snapshot:GraphSnapshot,
+    schema:any,
+    options:{
+      skipLLM?:boolean;
+      customRules?:string[];
+    }={}
+  ):Promise<ComprehensiveValidationResult>{
     const startTime = Date.now();
-
-    // L1: Fast structural checks
-    const structural = SemanticValidator.validateStructure(snapshot);
-    if (!structural.valid) {
-      return {
-        valid: false,
-        errors: structural.errors,
-        warnings: structural.warnings,
-        breakdown: {
+    const structural=SemanticValidator.validateStructure(snapshot);
+    if(!structural.valid){
+      return{
+        valid:false,
+        errors:structural.errors,
+        warnings:structural.warnings,
+        breakdown:{
           structural,
-          domainRules: { valid: false, errors: ['Skipped due to structural errors'], warnings: [], level: 'L2' },
-          semanticLLM: { valid: false, errors: ['Skipped due to structural errors'], warnings: [], level: 'L3-llm' }
+          domainRules:{valid:false,errors:['Skipped due to structural errors'],warnings:[],level:'L2'},
+          semanticLLM:{valid:false,errors:['Skipped due to strucutural errors'],warnings:[],level:'L3-llm'}
         },
-        processingTime: (Date.now() - startTime) / 1000
+        processingTime:(Date.now()-startTime)/1000
       };
     }
 
-    // L2: Domain-specific rules
-    const domainRules = SemanticValidator.validateDomainRules(snapshot, domain);
+    const domainRules=SemanticValidator.ValiateDomainRules(snapshot,schema);
 
-    // L3: LLM semantic validation (optional)
-    let semanticLLM: ValidationResult;
-    if (options.skipLLM) {
-      semanticLLM = {
-        valid: true,
-        errors: [],
-        warnings: ['LLM validation skipped'],
-        level: 'L3-llm'
+    let semanticLLM:ValidationResult;
+    if(options.skipLLM){
+      semanticLLM={
+        valid:true,
+        errors:[],
+        warnings:['LLM Validation skipped'],
+        level:'L3-llm'
       };
-    } else {
-      semanticLLM = await this.validateSemantics(snapshot, domain, options.customRules);
+    }else{
+      semanticLLM=await this.validateSemantics(snapshot,schema.domain,options.customRules);
     }
 
-    // Combine results
-    const allErrors = [
+    const allErrors=[
       ...structural.errors,
       ...domainRules.errors,
       ...semanticLLM.errors
     ];
-
     const allWarnings = [
-      ...structural.warnings,
-      ...domainRules.warnings,
-      ...semanticLLM.warnings
-    ];
+    ...structural.warnings,
+    ...domainRules.warnings,
+    ...semanticLLM.warnings
+  ];
+  return{
+    valid:allErrors.length===0,
+    errors:allErrors,
+    warnings:allWarnings,
+    breakdown:{
+      structural,
+      domainRules,
+      semanticLLM
+    },
+    processingTime:(Date.now()-startTime)/1000
+  };
 
-    return {
-      valid: allErrors.length === 0,
-      errors: allErrors,
-      warnings: allWarnings,
-      breakdown: {
-        structural,
-        domainRules,
-        semanticLLM
-      },
-      processingTime: (Date.now() - startTime) / 1000
-    };
   }
 
   /**
