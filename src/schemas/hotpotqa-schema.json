@@ -1,0 +1,143 @@
+{
+  "domain": "hotpotqa",
+  "version": "2.0.0",
+  "description": "HotpotQA multi-hop question answering schema - EXPANDED",
+  "entityTypes": [
+    {
+      "name": "Entity",
+      "requiredProps": ["name"],
+      "optionalProps": [
+        "type", 
+        "description", 
+        "aliases",
+        "nationality",
+        "occupation",
+        "government_position",
+        "location",
+        "founded_year",
+        "genre"
+      ]
+    },
+    {
+      "name": "Fact",
+      "requiredProps": ["text"],
+      "optionalProps": ["source", "sentence_id"]
+    }
+  ],
+  "relationTypes": [
+    {
+      "name": "related_to",
+      "fromTypes": ["Entity"],
+      "toTypes": ["Entity"],
+      "bidirectional": true
+    },
+    {
+      "name": "has_property",
+      "fromTypes": ["Entity"],
+      "toTypes": ["Entity"],
+      "bidirectional": false
+    },
+    {
+      "name": "located_in",
+      "fromTypes": ["Entity"],
+      "toTypes": ["Entity"],
+      "bidirectional": false
+    },
+    {
+      "name": "created_by",
+      "fromTypes": ["Entity"],
+      "toTypes": ["Entity"],
+      "bidirectional": false
+    },
+    {
+      "name": "created",
+      "fromTypes": ["Entity"],
+      "toTypes": ["Entity"],
+      "bidirectional": false
+    },
+    {
+      "name": "member_of",
+      "fromTypes": ["Entity"],
+      "toTypes": ["Entity"],
+      "bidirectional": false
+    },
+    {
+      "name": "started_in",
+      "fromTypes": ["Entity"],
+      "toTypes": ["Entity"],
+      "bidirectional": false
+    },
+    {
+      "name": "written_by",
+      "fromTypes": ["Entity"],
+      "toTypes": ["Entity"],
+      "bidirectional": false
+    },
+    {
+      "name": "directed_by",
+      "fromTypes": ["Entity"],
+      "toTypes": ["Entity"],
+      "bidirectional": false
+    },
+    {
+      "name": "directed",
+      "fromTypes": ["Entity"],
+      "toTypes": ["Entity"],
+      "bidirectional": false
+    },
+    {
+      "name": "starred_in",
+      "fromTypes": ["Entity"],
+      "toTypes": ["Entity"],
+      "bidirectional": false
+    },
+    {
+      "name": "portrayed",
+      "fromTypes": ["Entity"],
+      "toTypes": ["Entity"],
+      "bidirectional": false
+    },
+    {
+      "name": "based_in",
+      "fromTypes": ["Entity"],
+      "toTypes": ["Entity"],
+      "bidirectional": false
+    },
+    {
+      "name": "part_of",
+      "fromTypes": ["Entity"],
+      "toTypes": ["Entity"],
+      "bidirectional": false
+    },
+    {
+      "name": "named_after",
+      "fromTypes": ["Entity"],
+      "toTypes": ["Entity"],
+      "bidirectional": false
+    },
+    {
+      "name": "presented_by",
+      "fromTypes": ["Entity"],
+      "toTypes": ["Entity"],
+      "bidirectional": false
+    },
+    {
+      "name": "founded",
+      "fromTypes": ["Entity"],
+      "toTypes": ["Entity"],
+      "bidirectional": false
+    },
+    {
+      "name": "works_for",
+      "fromTypes": ["Entity"],
+      "toTypes": ["Entity"],
+      "bidirectional": false
+    },
+    {
+      "name": "held_position",
+      "fromTypes": ["Entity"],
+      "toTypes": ["Entity"],
+      "bidirectional": false
+    }
+  ]
+}

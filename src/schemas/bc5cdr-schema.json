@@ -1,0 +1,45 @@
+{
+  "domain": "bc5cdr",
+  "version": "1.0.0",
+  "description": "BioCreative V Chemical-Disease Relations schema",
+  "entityTypes": [
+    {
+      "name": "Chemical",
+      "requiredProps": ["name"],
+      "optionalProps": ["meshId", "mentions", "offsets"]
+    },
+    {
+      "name": "Disease",
+      "requiredProps": ["name"],
+      "optionalProps": ["meshId", "mentions", "offsets"]
+    }
+  ],
+  "relationTypes": [
+    {
+      "name": "induces",
+      "fromTypes": ["Chemical"],
+      "toTypes": ["Disease"],
+      "bidirectional": false
+    },
+    {
+      "name": "treats",
+      "fromTypes": ["Chemical"],
+      "toTypes": ["Disease"],
+      "bidirectional": false
+    },
+    {
+      "name": "associated_with",
+      "fromTypes": ["Chemical"],
+      "toTypes": ["Disease"],
+      "bidirectional": true
+    },
+    {
+  "name": "CID",
+  "fromTypes": ["Chemical"],
+  "toTypes": ["Disease"],
+  "bidirectional": false,
+  "description": "Chemical-Induced Disease relation"
+}
+
+  ]
+}

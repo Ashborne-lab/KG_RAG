@@ -217,7 +217,7 @@ fromJSON(snapshot:GraphSnapshot) : void{
       props:node.props
     });
   }
-
+  
   for(const edge of snapshot.edges){
     this.createEdge({
       id:edge.id,
@@ -230,5 +230,8 @@ fromJSON(snapshot:GraphSnapshot) : void{
 
   console.log(`Imported graph with ${snapshot.nodes.length} nodes and ${snapshot.edges.length} edges`);
 }
+clear(): void {
+  this.g.clear();
+  }
 
 }

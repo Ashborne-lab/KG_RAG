@@ -1,0 +1,40 @@
+{
+  "dataset": "BC5CDR Development Set",
+  "documentsProcessed": 50,
+  "ingestionStats": {
+    "totalEntities": 384,
+    "addedEntities": 384,
+    "totalRelationships": 807,
+    "addedRelationships": 2,
+    "processingTime": 676.0319999999999
+  },
+  "evaluation": {
+    "entityMetrics": {
+      "precision": 1,
+      "recall": 0.7581521739130435,
+      "f1": 0.8624420401854714,
+      "truePositives": 279,
+      "falsePositives": 0,
+      "falseNegatives": 89
+    },
+    "relationMetrics": {
+      "precision": 0,
+      "recall": 0,
+      "f1": 0,
+      "truePositives": 0,
+      "falsePositives": 0,
+      "falseNegatives": 79
+    },
+    "documentsProcessed": 50,
+    "totalTime": 0,
+    "detailedStats": {
+      "chemicalsExtracted": 125,
+      "diseasesExtracted": 154,
+      "relationsExtracted": 0,
+      "goldChemicals": 142,
+      "goldDiseases": 226,
+      "goldRelations": 79
+    }
+  },
+  "timestamp": "2025-12-20T08:42:57.562Z"
+}

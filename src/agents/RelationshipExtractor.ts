@@ -1,5 +1,4 @@
-import Groq from "groq-sdk";
-import type { DomainType } from "./EntityExtractor.js";
+import { GroqLLM } from '../llm/GroqLLM.js';
 import { resolve } from "node:dns";
 
 export interface ExtractedRelationship{
@@ -13,53 +12,55 @@ export interface ExtractedRelationship{
 };
 
 export class RelationshipExtractor{
-    private groq :Groq;
-    private model: string = 'llama-3.1-8b-instant';
+    private llm: GroqLLM;
+   
 
     constructor(apiKey:string){
-        this.groq=new Groq({apiKey});
+         this.llm = new GroqLLM(apiKey, 'llama-3.1-8b-instant');
     };
 
-    async extract (
-        text:string,
-        domain:DomainType='general'
-    ): Promise<ExtractedRelationship[]>{
-        const prompt  =this. buildPrompt(text,domain);
+ async extract(
+  text: string,
+  domain: string = 'general'
+): Promise<ExtractedRelationship[]> {
+  const prompt = this.buildPrompt(text, domain);
 
-        try{
-            const response = await this.groq.chat.completions.create({
-                model:this.model,
-                messages:[{
-                    role:'system',
-                    content:this.getSystemPrompt(domain)
-                 },
+  try {
+    const response = await this.llm.chat([
+      {
+        role: 'system',
+        content: this.getSystemPrompt(domain)
+      },
+      {
+        role: 'user',
+        content: prompt
+      }
+    ]);
 
-                {
-                    role:'user',
-                    content:prompt
-                }
-                
-             ],
-             temperature:0.1,
-             max_tokens:1500,
-             response_format:{type:'json_object'}
-            });
-
-            const content =response.choices[0]?.message?.content;
-            if(!content){
-                throw new Error('No Response from LLM');
-            }
-
-            const parsed = JSON.parse(content);
-            return this.validateAndClean(parsed.relationships || []);
-
-        }catch(error:any){
-            console.error('Relationship extraction error:', error.message);
-            throw error;
-        }
+    const content: string = response.content;
+    if (!content) {
+      throw new Error('No Response from LLM');
     }
 
-    private buildPrompt(text:string,domain:DomainType):string{
+    let cleaned = content.trim();
+    cleaned = cleaned.replace(/``````\n?/g, '');
+    
+    const jsonMatch = cleaned.match(/\{[\s\S]*\}/);
+    if (jsonMatch) {
+      cleaned = jsonMatch[0];
+    }
+
+    const parsed = this.repairJsonObject(cleaned);
+    return this.validateAndClean(parsed.relationships || []);
+
+  } catch (error: any) {
+    console.error('Relationship extraction error:', error.message);
+    return [];
+  }
+}
+
+
+    private buildPrompt(text:string,domain:string):string{
         const relationshipTypes=this.getRelationshipTypes(domain);
 
             return `Extract all relationships between entities in the following text.
@@ -95,8 +96,8 @@ Return JSON in this EXACT format:
 
     }
 
-    private getSystemPrompt(domain:DomainType):string{
-        const prompts: Record<DomainType,string>={
+    private getSystemPrompt(domain:string):string{
+        const prompts: Record<string,string>={
             medical: `You are a medical knowledge extraction expert specializing in relationship extraction. Extract relationships between biomedical entities with high precision. Focus on causal relationships, treatment relationships, genetic associations, and molecular interactions.`,
 
       legal: `You are a legal document analysis expert specializing in relationship extraction. Extract relationships between legal entities including citations, references, dependencies, and associations.`,
@@ -105,60 +106,42 @@ Return JSON in this EXACT format:
 
       general: `You are a general-purpose relationship extraction expert. Extract relationships between entities including associations, hierarchies, temporal relationships, and causal links.`
         }
-        return prompts[domain];
+        return prompts[domain] || prompts['general']! ;
     }
 
-    private getRelationshipTypes(domain:DomainType):string[]{
-        const types :Record<DomainType,string[]> ={
-                  medical: [
-           'causes',           // Gene causes Disease
-           'treats',           // Drug treats Disease
-           'prevents',         // Drug prevents Disease
-           'encodes',          // Gene encodes Protein
-           'interacts_with',   // Protein interacts with Protein
-           'associated_with',  // Gene associated with Disease
-           'inhibits',         // Drug inhibits Protein
-           'activates',        // Drug activates Protein
-           'symptom_of',       // Symptom symptom of Disease
-           'risk_factor',      // Gene risk factor for Disease
-           'biomarker_of',     // Protein biomarker of Disease
-           'side_effect_of'    // Symptom side effect of Drug
-         ],
-        
-         legal: [
-           'cites',
-           'references',
-           'supersedes',
-           'amends',
-           'applies_to',
-           'governed_by',
-           'party_to',
-           'ruled_by'
-         ],
-        
-         financial: [
-           'owns',
-           'invests_in',
-           'partners_with',
-           'competes_with',
-           'trades',
-           'regulates',
-           'reports_to'
-         ],
-        
-         general: [
-           'related_to',
-           'part_of',
-           'located_in',
-           'works_for',
-           'created_by',
-           'occurs_in',
-           'causes',
-           'influences'
-         ]
-        };
-        return types[domain];
-    }
+   private getRelationshipTypes(domain:string):string[]{
+    const types :Record<string,string[]> ={
+      medical: [
+        'causes', 'treats', 'prevents', 'encodes', 'interacts_with',
+        'associated_with', 'inhibits', 'activates', 'symptom_of',
+        'risk_factor', 'biomarker_of', 'side_effect_of'
+      ],
+      
+      hotpotqa: [
+        'related_to', 'directed', 'directed_by', 'created', 'created_by',
+        'written_by', 'starred_in', 'portrayed', 'based_in', 'located_in',
+        'part_of', 'member_of', 'named_after', 'presented_by',
+        'founded', 'works_for', 'held_position', 'has_property'
+      ],
+      
+      legal: [
+        'cites', 'references', 'supersedes', 'amends',
+        'applies_to', 'governed_by', 'party_to', 'ruled_by'
+      ],
+      
+      financial: [
+        'owns', 'invests_in', 'partners_with', 'competes_with',
+        'trades', 'regulates', 'reports_to'
+      ],
+      
+      general: [
+        'related_to', 'part_of', 'located_in', 'works_for',
+        'created_by', 'occurs_in', 'causes', 'influences'
+      ]
+    };
+    return types[domain] || types['general']!;
+}
+
 
     private validateAndClean(relationships:any[]):ExtractedRelationship[]{
         return relationships.filter(rel=>{
@@ -185,7 +168,7 @@ Return JSON in this EXACT format:
 
     async extractBatch(
         texts:string[],
-        domain:DomainType='general'
+        domain:string='general'
     ):Promise<ExtractedRelationship[][]>{
         const results:ExtractedRelationship[][]=[];
         for (const text of texts){
@@ -200,4 +183,41 @@ Return JSON in this EXACT format:
     private delay(ms:number):Promise<void>{
         return new Promise(resolve => setTimeout(resolve,ms));
     }
+    private repairJsonObject(jsonStr: string): any {
+  try {
+    return JSON.parse(jsonStr);
+  } catch (e) {
+    console.log('Attempting to repair truncated JSON...');
+    
+    let repaired = jsonStr.trim();
+    
+    const relationshipsMatch = repaired.match(/"relationships"\s*:\s*\[(.*)\]/s);
+    if (relationshipsMatch) {
+      let relsArray = '[' + relationshipsMatch[1] + ']';
+      
+      const lastCompleteClose = relsArray.lastIndexOf('}');
+      if (lastCompleteClose > 0) {
+        const afterLastBrace = relsArray.substring(lastCompleteClose + 1).trim();
+        if (afterLastBrace && afterLastBrace !== ']') {
+          relsArray = relsArray.substring(0, lastCompleteClose + 1) + ']';
+        }
+      }
+      
+      try {
+        const rels = JSON.parse(relsArray);
+        console.log(`Repaired! Recovered ${rels.length} relationships`);
+        return { relationships: rels };
+      } catch (e2) {
+        return { relationships: [] };
+      }
+    }
+    
+    return { relationships: [] };
+  }
+}
+
+      getCacheStats() {
+    return this.llm.getCacheStats();
+  }
+
 }

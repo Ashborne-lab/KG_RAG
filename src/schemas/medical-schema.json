@@ -1,77 +1,122 @@
 {
   "domain": "medical",
-  "version": "1.0.0",
-  "description": "Medical/Biomedical knowledge graph schema for genes, proteins, diseases, and drugs",
-  
+  "version": "2.0",
+  "description": "Medical Knowledge Graph Schema with Temporal Support",
+  "temporalConfig": {
+    "enabled": true,
+    "timeFormat": "timestamp",
+    "allowFuture": true
+  },
   "entityTypes": [
     {
       "name": "Gene",
       "requiredProps": ["name"],
-      "optionalProps": ["chromosome", "aliases", "description"]
+      "optionalProps": ["function", "location"],
+      "supportsTemporal": false
     },
     {
       "name": "Protein",
       "requiredProps": ["name"],
-      "optionalProps": ["uniprotId", "function", "structure"]
+      "optionalProps": ["function", "structure"],
+      "supportsTemporal": false
     },
     {
       "name": "Disease",
       "requiredProps": ["name"],
-      "optionalProps": ["meshId", "symptoms", "prevalence"]
+      "optionalProps": ["symptoms", "severity"],
+      "supportsTemporal": true
     },
     {
       "name": "Drug",
       "requiredProps": ["name"],
-      "optionalProps": ["drugbankId", "mechanism", "sideEffects"]
+      "optionalProps": ["dosage", "form"],
+      "supportsTemporal": false
+    },
+    {
+      "name": "Chemical",
+      "requiredProps": ["name"],
+      "optionalProps": ["formula", "dose"],
+      "supportsTemporal": true
     },
     {
       "name": "Pathway",
       "requiredProps": ["name"],
-      "optionalProps": ["keggId", "description"]
+      "optionalProps": ["components"],
+      "supportsTemporal": false
+    },
+    {
+      "name": "Patient",
+      "requiredProps": ["name"],
+      "optionalProps": ["age", "gender", "patientId"],
+      "supportsTemporal": true
+    },
+    {
+      "name": "Treatment",
+      "requiredProps": ["name"],
+      "optionalProps": ["type", "duration"],
+      "supportsTemporal": true
+    },
+    {
+      "name": "Symptom",
+      "requiredProps": ["name"],
+      "optionalProps": ["severity", "onset"],
+      "supportsTemporal": true
     }
   ],
-  
   "relationTypes": [
     {
       "name": "encodes",
       "fromTypes": ["Gene"],
       "toTypes": ["Protein"],
-      "bidirectional": false
+      "supportsTemporal": false
     },
     {
-      "name": "causes",
-      "fromTypes": ["Gene", "Protein"],
-      "toTypes": ["Disease"],
-      "bidirectional": false
+      "name": "interacts_with",
+      "fromTypes": ["Protein"],
+      "toTypes": ["Protein"],
+      "supportsTemporal": false
     },
     {
       "name": "treats",
-      "fromTypes": ["Drug"],
+      "fromTypes": ["Drug", "Chemical", "Treatment"],
+      "toTypes": ["Disease", "Symptom"],
+      "supportsTemporal": true
+    },
+    {
+      "name": "causes",
+      "fromTypes": ["Gene", "Protein", "Chemical", "Drug"],
+      "toTypes": ["Disease", "Symptom"],
+      "supportsTemporal": true
+    },
+    {
+      "name": "associated_with",
+      "fromTypes": ["Gene", "Protein", "Pathway"],
       "toTypes": ["Disease"],
-      "bidirectional": false
+      "supportsTemporal": false
     },
     {
-      "name": "inhibits",
-      "fromTypes": ["Drug"],
-      "toTypes": ["Protein", "Gene"],
-      "bidirectional": false
-    },
-    {
-      "name": "interactsWith",
-      "fromTypes": ["Protein"],
-      "toTypes": ["Protein"],
-      "bidirectional": true
-    },
-    {
-      "name": "participatesIn",
-      "fromTypes": ["Protein", "Gene"],
+      "name": "part_of",
+      "fromTypes": ["Gene", "Protein"],
       "toTypes": ["Pathway"],
-      "bidirectional": false
+      "supportsTemporal": false
+    },
+    {
+      "name": "has_condition",
+      "fromTypes": ["Patient"],
+      "toTypes": ["Disease", "Symptom"],
+      "supportsTemporal": true
+    },
+    {
+      "name": "receives_treatment",
+      "fromTypes": ["Patient"],
+      "toTypes": ["Treatment", "Drug", "Chemical"],
+      "supportsTemporal": true
+    },
+    {
+      "name": "has_symptom",
+      "fromTypes": ["Patient"],
+      "toTypes": ["Symptom"],
+      "supportsTemporal": true
     }
-  ],
-  
-  "validationRules": [
-    "Genes should encode proteins, not directly cause diseases",
-    "Drugs should not cause the same disease they treat"
   ]
 }

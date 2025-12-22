@@ -37,7 +37,13 @@ export class KGPopulator {
 
   async populateFromText(text: string): Promise<PopulationStats> {
     const startTime = Date.now();
-
+    const MAX_CHARS = 3000;
+    let processedText = text;
+  
+  if (text.length > MAX_CHARS) {
+    console.log(`  Context too long (${text.length} chars), truncating to ${MAX_CHARS}...`);
+    processedText = text.substring(0, MAX_CHARS);
+  }
     console.log(' Extracting entities...');
     const entities = await this.entityExtractor.extract(text);
 
@@ -56,18 +62,21 @@ export class KGPopulator {
       processingTime: 0
     };
 
-    console.log(' Adding entities to KG...');
-    for (const entity of entities) {
-      const nodeId = this.addEntityToKG(entity);
-      
-      if (nodeId) {
-        stats.addedEntities++;
-        stats.byType[entity.type] = (stats.byType[entity.type] || 0) + 1;
-        this.entityIdMap.set(entity.text.toLowerCase(), nodeId);
-      } else {
-        stats.skippedEntities++;
-      }
-    }
+   console.log(' Adding entities to KG...');
+for (const entity of entities) {
+  const nodeId = this.addEntityToKG(entity);
+  
+  if (nodeId) {
+    stats.addedEntities++;
+    stats.byType[entity.type] = (stats.byType[entity.type] || 0) + 1;
+    this.entityIdMap.set(entity.text.toLowerCase(), nodeId);
+    console.log(`   Added: ${entity.text} (${entity.type})`); 
+  } else {
+    stats.skippedEntities++;
+    console.log(`   Skipped: ${entity.text} (${entity.type})`); 
+  }
+}
+
 
     console.log(' Adding relationships to KG...');
     for (const rel of relationships) {
@@ -122,23 +131,36 @@ export class KGPopulator {
     return aggregatedStats;
   }
 
-  private addEntityToKG(entity: ExtractedEntity): string | null {
-    try {
-      const nodeId = this.kg.addEntity(entity.type, {
-        name: entity.text,
+private addEntityToKG(entity: ExtractedEntity): string | null {
+  try {
+    // Different property mapping for Fact vs Entity
+    let props: Record<string, unknown>;
+    
+    if (entity.type === 'Fact') {
+      props = {
+        text: entity.text,  // Facts use "text" property
         ...entity.properties
-      });
-
-      return nodeId;
-
-    } catch (error: any) {
-      if (error.message.includes('already exists')) {
-        return this.findNodeIdByName(entity.text);
-      }
-      console.error(`Error adding entity ${entity.text}:`, error.message);
-      return null;
+      };
+    } else {
+      props = {
+        name: entity.text,  // Entities use "name" property
+        ...entity.properties
+      };
     }
+    
+    const nodeId = this.kg.addEntity(entity.type, props);
+    console.log(`  ✅ Added: ${entity.text.substring(0, 50)} (${entity.type})`);
+    return nodeId;
+
+  } catch (error: any) {
+    if (error.message.includes('already exists')) {
+      return this.findNodeIdByName(entity.text);
+    }
+    console.error(`   Failed: ${entity.text.substring(0, 50)} (${entity.type}) - ${error.message}`);
+    return null;
   }
+}
+
 
   private addRelationshipToKG(rel: ExtractedRelationship): boolean {
     try {
@@ -179,26 +201,28 @@ export class KGPopulator {
     }
   }
 
-  private findNodeIdByName(name: string): string | null {
-    const cachedId = this.entityIdMap.get(name.toLowerCase());
-    if (cachedId) {
-      return cachedId;
-    }
-
-    const snapshot = this.kg.toJSON();
-    const normalizedName = name.toLowerCase().trim();
-
-    for (const node of snapshot.nodes) {
-      const nodeName = String(node.props.name || '').toLowerCase().trim();
-      
-      if (nodeName === normalizedName || nodeName.includes(normalizedName) || normalizedName.includes(nodeName)) {
-        this.entityIdMap.set(normalizedName, node.id);
-        return node.id;
-      }
-    }
-
-    return null;
+ private findNodeIdByName(name: string): string | null {
+  const cachedId = this.entityIdMap.get(name.toLowerCase());
+  if (cachedId) {
+    return cachedId;
   }
+
+  const snapshot = this.kg.toJSON();
+  const normalizedName = name.toLowerCase().trim();
+
+  for (const node of snapshot.nodes) {
+    
+    const nodeName = String(node.props.name || node.props.text || '').toLowerCase().trim();
+    
+    if (nodeName === normalizedName || nodeName.includes(normalizedName) || normalizedName.includes(nodeName)) {
+      this.entityIdMap.set(normalizedName, node.id);
+      return node.id;
+    }
+  }
+
+  return null;
+}
+
   async validateGraph(skipLLM=false):Promise<ComprehensiveValidationResult>{
     const {SemanticValidator}=await
     import('./SemanticValidator.js');
@@ -249,8 +273,15 @@ export class KGPopulator {
   getEngine():GraphEngine{
  return this.kg.getEngine();
   }
-
+   
   clearCache() {
     this.entityIdMap.clear();
   }
+   getCacheStats() {
+    return {
+      entityExtractor: this.entityExtractor.getCacheStats(),
+      relationshipExtractor: this.relationshipExtractor.getCacheStats()
+    };
+  }
+
 }

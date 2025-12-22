@@ -1,0 +1,74 @@
+{
+  "domain": "generic",
+  "version": "1.0",
+  "description": "Generic schema for general knowledge graphs",
+  "temporalConfig": {
+    "enabled": true,
+    "timeFormat": "timestamp",
+    "allowFuture": true
+  },
+  "entityTypes": [
+    {
+      "name": "Document",
+      "requiredProps": ["name"],
+      "optionalProps": ["content", "source"],
+      "supportsTemporal": false
+    },
+    {
+      "name": "Person",
+      "requiredProps": ["name"],
+      "optionalProps": ["birthDate", "nationality"],
+      "supportsTemporal": true
+    },
+    {
+      "name": "Organization",
+      "requiredProps": ["name"],
+      "optionalProps": ["founded", "location"],
+      "supportsTemporal": true
+    },
+    {
+      "name": "Place",
+      "requiredProps": ["name"],
+      "optionalProps": ["country", "coordinates"],
+      "supportsTemporal": false
+    },
+    {
+      "name": "Event",
+      "requiredProps": ["name"],
+      "optionalProps": ["date", "location"],
+      "supportsTemporal": true
+    },
+    {
+      "name": "Concept",
+      "requiredProps": ["name"],
+      "optionalProps": ["definition", "category"],
+      "supportsTemporal": false
+    }
+  ],
+  "relationTypes": [
+    {
+      "name": "related_to",
+      "fromTypes": ["Document", "Person", "Organization", "Place", "Event", "Concept"],
+      "toTypes": ["Document", "Person", "Organization", "Place", "Event", "Concept"],
+      "supportsTemporal": false
+    },
+    {
+      "name": "mentions",
+      "fromTypes": ["Document"],
+      "toTypes": ["Person", "Organization", "Place", "Event", "Concept"],
+      "supportsTemporal": false
+    },
+    {
+      "name": "located_in",
+      "fromTypes": ["Person", "Organization", "Event"],
+      "toTypes": ["Place"],
+      "supportsTemporal": false
+    },
+    {
+      "name": "part_of",
+      "fromTypes": ["Person", "Organization", "Place"],
+      "toTypes": ["Organization", "Place"],
+      "supportsTemporal": false
+    }
+  ]
+}

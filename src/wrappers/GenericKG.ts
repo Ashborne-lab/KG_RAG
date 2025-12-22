@@ -1,5 +1,5 @@
 import { GraphEngine } from '../GraphEngine.js';
-import type { Schema, EntityType, RelationType } from '../Schema.js';
+import type { Schema, EntityType, RelationType ,TemporalProperties} from '../Schema.js';
 import { SchemaValidator } from '../Schema.js';
 import type { NodeId, EdgeId, GraphSnapshot } from '../types.js';
 import { readFileSync } from 'fs';
@@ -194,9 +194,230 @@ export class GenericKG extends GraphEngine {
       edgesByType
     };
   }
+  clear(): void {
+    super.clear();
+    console.log('Graph cleared');
+  }
    getEngine(): GraphEngine {
     return this;
   }
+  getAllNodes(): Array<{ id: NodeId; label: string; props: Record<string, unknown> }> {
+  const snapshot = this.toJSON();
+  return snapshot.nodes;
+}
+
+getAllEdges(): Array<{ id: EdgeId; label: string; from: NodeId; to: NodeId; props: Record<string, unknown> }> {
+  const snapshot = this.toJSON();
+  return snapshot.edges;
+}
+addTemporalEntity(
+  type: string,
+  props: Record<string, unknown>,
+  temporal: TemporalProperties
+): NodeId {
+  // Merge temporal properties with entity properties
+  const allProps = { ...props, ...temporal };
+  
+  // Validate temporal properties
+  const validation = this.validator.validateTemporalProperties(allProps, type);
+  if (!validation.valid) {
+    throw new Error(`Temporal validation failed: ${validation.errors.join('; ')}`);
+  }
+  
+  return this.addEntity(type, allProps);
+}
+
+/**
+ * Add relationship with temporal information
+ */
+addTemporalRelationship(
+  relationType: string,
+  fromId: NodeId,
+  toId: NodeId,
+  props: Record<string, unknown>,
+  temporal: TemporalProperties
+): EdgeId {
+  // Merge temporal properties
+  const allProps = { ...props, ...temporal };
+  
+  // Validate temporal properties
+  const validation = this.validator.validateTemporalProperties(allProps, relationType);
+  if (!validation.valid) {
+    throw new Error(`Temporal validation failed: ${validation.errors.join('; ')}`);
+  }
+  
+  return this.addRelationship(relationType, fromId, toId, allProps);
+}
+
+/**
+ * Get entities that existed at a specific timestamp
+ */
+getEntitiesAtTime(timestamp: number): Array<{ id: NodeId; label: string; props: Record<string, unknown> }> {
+  const snapshot = this.toJSON();
+  return snapshot.nodes.filter(node => {
+    const props = node.props;
+    
+    // If no temporal info, assume entity exists at all times
+    if (!('timestamp' in props) && !('startDate' in props)) {
+      return true;
+    }
+    
+    // Check timestamp
+    if ('timestamp' in props) {
+      return (props.timestamp as number) <= timestamp;
+    }
+    
+    // Check date range
+    if ('startDate' in props) {
+      const start = new Date(props.startDate as string).getTime();
+      const end = 'endDate' in props 
+        ? new Date(props.endDate as string).getTime()
+        : Date.now();
+      
+      return timestamp >= start && timestamp <= end;
+    }
+    
+    return false;
+  });
+}
+
+/**
+ * Get events that happened BEFORE a timestamp
+ */
+getEventsBefore(timestamp: number, entityType?: string): Array<{ id: NodeId; label: string; props: Record<string, unknown> }> {
+  const snapshot = this.toJSON();
+  return snapshot.nodes
+    .filter(node => {
+      // Filter by type if specified
+      if (entityType && node.label !== entityType) return false;
+      
+      const props = node.props;
+      
+      if ('timestamp' in props) {
+        return (props.timestamp as number) < timestamp;
+      }
+      
+      if ('startDate' in props) {
+        const start = new Date(props.startDate as string).getTime();
+        return start < timestamp;
+      }
+      
+      return false;
+    })
+    .sort((a, b) => {
+      // Sort by timestamp (most recent first)
+      const timeA = 'timestamp' in a.props 
+        ? (a.props.timestamp as number)
+        : new Date(a.props.startDate as string).getTime();
+      const timeB = 'timestamp' in b.props
+        ? (b.props.timestamp as number)
+        : new Date(b.props.startDate as string).getTime();
+      return timeB - timeA;
+    });
+}
+
+/**
+ * Get events that happened AFTER a timestamp
+ */
+getEventsAfter(timestamp: number, entityType?: string): Array<{ id: NodeId; label: string; props: Record<string, unknown> }> {
+  const snapshot = this.toJSON();
+  return snapshot.nodes
+    .filter(node => {
+      // Filter by type if specified
+      if (entityType && node.label !== entityType) return false;
+      
+      const props = node.props;
+      
+      if ('timestamp' in props) {
+        return (props.timestamp as number) > timestamp;
+      }
+      
+      if ('startDate' in props) {
+        const start = new Date(props.startDate as string).getTime();
+        return start > timestamp;
+      }
+      
+      return false;
+    })
+    .sort((a, b) => {
+      // Sort by timestamp (earliest first)
+      const timeA = 'timestamp' in a.props
+        ? (a.props.timestamp as number)
+        : new Date(a.props.startDate as string).getTime();
+      const timeB = 'timestamp' in b.props
+        ? (b.props.timestamp as number)
+        : new Date(b.props.startDate as string).getTime();
+      return timeA - timeB;
+    });
+}
+
+/**
+ * Get timeline of events in date range
+ */
+getTimeline(
+  startTime: number,
+  endTime: number,
+  entityType?: string
+): Array<{ id: NodeId; label: string; props: Record<string, unknown>; timestamp: number }> {
+  const snapshot = this.toJSON();
+  return snapshot.nodes
+    .filter(node => {
+      if (entityType && node.label !== entityType) return false;
+      
+      const props = node.props;
+      let nodeTime: number;
+      
+      if ('timestamp' in props) {
+        nodeTime = props.timestamp as number;
+      } else if ('startDate' in props) {
+        nodeTime = new Date(props.startDate as string).getTime();
+      } else {
+        return false;
+      }
+      
+      return nodeTime >= startTime && nodeTime <= endTime;
+    })
+    .map(node => ({
+      ...node,
+      timestamp: 'timestamp' in node.props
+        ? (node.props.timestamp as number)
+        : new Date(node.props.startDate as string).getTime()
+    }))
+    .sort((a, b) => a.timestamp - b.timestamp);
+}
+
+/**
+ * Find causal relationships (A happened before B)
+ */
+findCausalSequence(
+  eventAId: NodeId,
+  eventBId: NodeId
+): { isCausal: boolean; timeDiff?: number } {
+  const nodeA = this.getNode(eventAId);
+  const nodeB = this.getNode(eventBId);
+  
+  if (!nodeA || !nodeB) {
+    return { isCausal: false };
+  }
+  
+  const timeA = 'timestamp' in nodeA.props
+    ? (nodeA.props.timestamp as number)
+    : ('startDate' in nodeA.props ? new Date(nodeA.props.startDate as string).getTime() : null);
+    
+  const timeB = 'timestamp' in nodeB.props
+    ? (nodeB.props.timestamp as number)
+    : ('startDate' in nodeB.props ? new Date(nodeB.props.startDate as string).getTime() : null);
+  
+  if (timeA === null || timeB === null) {
+    return { isCausal: false };
+  }
+  
+  return {
+    isCausal: timeA < timeB,
+    timeDiff: timeB - timeA
+  };
+}
+  
 }
 
 

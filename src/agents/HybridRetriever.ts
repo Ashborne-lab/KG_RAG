@@ -1,7 +1,9 @@
 import type { GraphSnapshot, Node, Edge, NodeId } from "../types.js";
 import type { GraphEngine } from "../GraphEngine.js";
 import { MockVectorStore, type vectorResult } from "../kg-rag/MockVectorStore.js";
-
+import { RealVectorStore ,type VectorResult } from "../kg-rag/RealVectorStore.js";
+type VectorStoreType = RealVectorStore | MockVectorStore;
+type VectorResultType = VectorResult | vectorResult;
 export interface RetrievalResult {
   nodes: Node[];
   edges: Edge[];
@@ -21,12 +23,12 @@ export interface HybridRetrievalOptions {
 
 export class HybridRetriever {
   private graphEngine: GraphEngine;
-  private vectorStore: MockVectorStore;
+  private vectorStore:VectorStoreType;
   private defaultOptions: Required<HybridRetrievalOptions>;
 
-  constructor(graphEngine: GraphEngine, vectorStore: MockVectorStore) {
+  constructor(graphEngine: GraphEngine, vectorStore: VectorStoreType) {
     this.graphEngine = graphEngine;
-    this.vectorStore = vectorStore;
+    this.vectorStore = vectorStore as any;
     this.defaultOptions = {
       maxNodes: 20,
       graphDepth: 2,
@@ -56,7 +58,7 @@ export class HybridRetriever {
 
     // Validate inputs
     if (seedNodeIds.length === 0) {
-      console.warn('⚠️  No seed nodes provided for hybrid retrieval');
+      console.warn('  No seed nodes provided for hybrid retrieval');
       return this.vectorOnlyRetrieval(query, opts);
     }
 
@@ -64,7 +66,7 @@ export class HybridRetriever {
     const graphResult = this.graphBasedRetrieval(seedNodeIds, opts);
 
     // Step 2: Vector-based retrieval (semantic similarity)
-    const vectorResult = this.vectorBasedRetrieval(query, opts);
+    const vectorResult = await this.vectorBasedRetrieval(query, opts);
 
     // Step 3: Merge and rank
     const merged = this.mergeAndRank(graphResult, vectorResult, opts);
@@ -137,40 +139,38 @@ export class HybridRetriever {
     };
   }
 
-  /**
-   * Vector-based retrieval: Semantic similarity search
-   */
-  private vectorBasedRetrieval(
-    query: string,
-    options: Required<HybridRetrievalOptions>
-  ): { nodes: Node[]; scores: Map<NodeId, number> } {
-    // Search vector store
-    const vectorResults = this.vectorStore.search(query, undefined, options.vectorK);
-    
-    const snapshot = this.graphEngine.toJSON();
-    const nodes: Node[] = [];
-    const scores = new Map<NodeId, number>();
+  //Vectr based retrieval
 
-    for (const result of vectorResults) {
-      const node = snapshot.nodes.find(n => n.id === result.nodeId);
-      if (node) {
+  private async vectorBasedRetrieval(
+    query:string,
+    options:Required<HybridRetrievalOptions>
+  ):Promise<{nodes:Node[],scores:Map<NodeId,number>}>{
+    const vectorResults =await this.vectorStore.search(query,undefined,options.vectorK);
+    const snapshot = this.graphEngine.toJSON();
+    const nodes:Node[]=[];
+    const scores=new Map<NodeId,number>();
+
+
+    for(const result of vectorResults){
+      const node =snapshot.nodes.find(n=>n.id ===result.nodeId);
+      if(node){
         nodes.push(node);
-        scores.set(node.id, result.score);
+        scores.set(node.id,result.score);
       }
     }
-
-    return { nodes, scores };
+    return {nodes,scores};
   }
+ 
 
   /**
    * Fallback: Vector-only retrieval when no seeds available
    */
-  private vectorOnlyRetrieval(
+  private async vectorOnlyRetrieval(
     query: string,
     options: Required<HybridRetrievalOptions>
-  ): RetrievalResult {
+  ):Promise< RetrievalResult> {
     const startTime = Date.now();
-    const vectorResult = this.vectorBasedRetrieval(query, options);
+    const vectorResult = await this.vectorBasedRetrieval(query, options);
 
     return {
       nodes: vectorResult.nodes,
@@ -241,14 +241,14 @@ export class HybridRetriever {
    * Explain retrieval results (for debugging/transparency)
    */
   explainResults(result: RetrievalResult): string {
-    let explanation = `🔍 RETRIEVAL METHOD: ${result.method.toUpperCase()}\n`;
-    explanation += `⏱️  Processing Time: ${result.processingTime.toFixed(3)}s\n\n`;
+    let explanation = ` RETRIEVAL METHOD: ${result.method.toUpperCase()}\n`;
+    explanation += `  Processing Time: ${result.processingTime.toFixed(3)}s\n\n`;
     
-    explanation += `📊 RESULTS:\n`;
+    explanation += ` RESULTS:\n`;
     explanation += `   Nodes: ${result.nodes.length}\n`;
     explanation += `   Edges: ${result.edges.length}\n\n`;
     
-    explanation += `🏆 TOP 5 NODES BY RELEVANCE:\n`;
+    explanation += ` TOP 5 NODES BY RELEVANCE:\n`;
     const topNodes = result.nodes.slice(0, 5);
     for (const node of topNodes) {
       const score = result.scores.get(node.id) || 0;
@@ -261,7 +261,7 @@ export class HybridRetriever {
   /**
    * Update vector store with new documents
    */
-  addToVectorStore(nodeId: NodeId, text: string, metadata: Record<string, unknown> = {}): void {
+  async addToVectorStore(nodeId: NodeId, text: string, metadata: Record<string, unknown> = {}):Promise< void> {
     this.vectorStore.addDocument(nodeId, text, metadata);
   }
 }
