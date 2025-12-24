@@ -149,56 +149,85 @@ private deduplicateEntities(entities: ExtractedEntity[]): ExtractedEntity[] {
 private getSystemPrompt(): string {
   const domain = this.schema.domain;
   const entityTypes = this.schema.entityTypes
-    .map(et => `- ${et.name}`)
+    .map(et => `- ${et.name}${et.requiredProps ? ` (required: ${et.requiredProps.join(', ')})` : ''}`)
     .join('\n');
+
+  //  Generate domain-specific instructions
+  const extractionInstructions = this.getDomainSpecificInstructions(domain);
 
   let prompt = `You are an expert entity extraction system for the ${domain} domain.
 
-Extract ALL named entities (people, places, organizations, works, etc.) and their properties.
+Extract entities based on the following types:
 
-**Entity Types:**
 ${entityTypes}
 
-**CRITICAL RULES:**
-1. Extract ONLY proper nouns (names of specific people, places, films, books, organizations)
-2. Set type to "Entity" for all
-3. Include properties: nationality, occupation, location, government_position, founded_year, genre
-4. Skip generic words, verbs, adjectives
-5. Maximum 20 entities per extraction
+${extractionInstructions}
 
 **Output Format:**
+Return a JSON array of entities (max 20):
 [
   {
-    "text": "Shirley Temple",
-    "type": "Entity",
-    "properties": {
-      "occupation": "actress",
-      "government_position": "Chief of Protocol",
-      "nationality": "American"
-    },
+    "text": "entity name",
+    "type": "EntityType",
+    "properties": {},
     "confidence": 0.95
-  },
-  {
-    "text": "Kiss and Tell",
-    "type": "Entity",
-    "properties": {
-      "type": "film",
-      "year": "1945"
-    },
-    "confidence": 0.90
   }
 ]
-
-**WRONG Extractions (DO NOT EXTRACT):**
-- Generic words: "government", "position", "film", "actress" (unless part of a proper noun)
-- Verbs: "directed", "portrayed", "held"
-- Dates alone: "1945", "January"
-- Single letters: "I", "A"
 
 Return ONLY valid JSON array, no markdown, no extra text.`;
 
   return prompt;
 }
+
+//  Domain-specific extraction rules
+private getDomainSpecificInstructions(domain: string): string {
+  const instructionMap: Record<string, string> = {
+    bc5cdr: `**Extraction Rules for BC5CDR:**
+1. Extract ALL chemicals (drugs, compounds, elements)
+2. Extract ALL diseases (medical conditions, symptoms, disorders)
+3. Use type "Chemical" for chemicals, "Disease" for diseases
+4. Include meshId if mentioned (e.g., "MESH:D001241" for Aspirin)
+5. Extract multi-word terms: "gastric bleeding", "breast cancer", "myocardial infarction"
+
+**Examples:**
+Input: "Aspirin-induced gastric bleeding was observed."
+Output:
+[
+  {"text": "Aspirin", "type": "Chemical", "confidence": 0.95},
+  {"text": "gastric bleeding", "type": "Disease", "confidence": 0.92}
+]`,
+
+    medical: `**Extraction Rules for Medical Domain:**
+1. Extract genes, proteins, drugs, diseases
+2. Use exact types from schema: ${this.schema.entityTypes.map(et => et.name).join(', ')}
+3. Include properties like mutations, dosage, severity if mentioned`,
+
+    hotpotqa: `**Extraction Rules for Knowledge QA:**
+1. Extract ONLY proper nouns (people, places, organizations, works)
+2. Skip generic words, verbs, adjectives
+3. Maximum 15 entities per extraction
+4. Use type "Entity" for all
+
+**Examples:**
+Input: "Scott Derrickson directed Doctor Strange."
+Output:
+[
+  {"text": "Scott Derrickson", "type": "Entity", "confidence": 0.98},
+  {"text": "Doctor Strange", "type": "Entity", "confidence": 0.95}
+]`,
+
+    story: `**Extraction Rules for Story Domain:**
+1. Extract characters, locations, events
+2. Use types from schema: ${this.schema.entityTypes.map(et => et.name).join(', ')}
+3. Include properties like traits, roles, relationships`
+  };
+
+  return instructionMap[domain] || `**General Extraction Rules:**
+1. Extract entities matching the types listed above
+2. Be precise and avoid generic terms
+3. Include relevant properties when mentioned`;
+}
+
 
 
 

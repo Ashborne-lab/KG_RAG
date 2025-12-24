@@ -2,39 +2,39 @@
   "dataset": "BC5CDR Development Set",
   "documentsProcessed": 50,
   "ingestionStats": {
-    "totalEntities": 384,
-    "addedEntities": 384,
-    "totalRelationships": 807,
-    "addedRelationships": 2,
-    "processingTime": 676.0319999999999
+    "totalEntities": 460,
+    "addedEntities": 460,
+    "totalRelationships": 749,
+    "addedRelationships": 11,
+    "processingTime": 793.176
   },
   "evaluation": {
     "entityMetrics": {
       "precision": 1,
-      "recall": 0.7581521739130435,
-      "f1": 0.8624420401854714,
-      "truePositives": 279,
+      "recall": 0.747016706443914,
+      "f1": 0.8551912568306012,
+      "truePositives": 313,
       "falsePositives": 0,
-      "falseNegatives": 89
+      "falseNegatives": 106
     },
     "relationMetrics": {
-      "precision": 0,
-      "recall": 0,
-      "f1": 0,
-      "truePositives": 0,
+      "precision": 1,
+      "recall": 0.06060606060606061,
+      "f1": 0.1142857142857143,
+      "truePositives": 6,
       "falsePositives": 0,
-      "falseNegatives": 79
+      "falseNegatives": 93
     },
     "documentsProcessed": 50,
     "totalTime": 0,
     "detailedStats": {
-      "chemicalsExtracted": 125,
-      "diseasesExtracted": 154,
-      "relationsExtracted": 0,
-      "goldChemicals": 142,
-      "goldDiseases": 226,
-      "goldRelations": 79
+      "chemicalsExtracted": 127,
+      "diseasesExtracted": 186,
+      "relationsExtracted": 6,
+      "goldChemicals": 162,
+      "goldDiseases": 257,
+      "goldRelations": 99
     }
   },
-  "timestamp": "2025-12-20T08:42:57.562Z"
+  "timestamp": "2025-12-24T15:50:21.370Z"
 }

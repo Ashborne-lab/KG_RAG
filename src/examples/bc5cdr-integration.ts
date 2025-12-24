@@ -13,20 +13,20 @@ async function main() {
   const apiKey = process.env.GROQ_API_KEY;
   if (!apiKey) throw new Error('GROQ_API_KEY not found');
 
-  // Load BC5CDR schema
+  
   console.log('\nLoading BC5CDR schema...');
   const schema = loadSchema('bc5cdr');
   const kg = createKG('bc5cdr');
   const populator = new KGPopulator(apiKey, kg, schema);
 
-  // Parse dataset (use dev set for faster testing, or train set for full)
+  
   const dataPath = join(process.cwd(), 'data', 'bc5cdr', 'CDR_DevelopmentSet.PubTator.txt');
   console.log(`\nParsing dataset: ${dataPath}`);
   
   const documents = BC5CDRParser.parseFile(dataPath);
   console.log(`Parsed ${documents.length} documents\n`);
 
-  // Process subset (first 50 docs for speed, or all for paper)
+  
   const subset = documents.slice(0, 50);
   console.log(`Processing ${subset.length} documents...\n`);
 
@@ -60,13 +60,13 @@ for (let i = 0; i < subset.length; i++) {
     totalStats.addedRelationships += stats.addedRelationships;
     totalStats.processingTime += stats.processingTime;
     
-    // ✅ FIX: Track ACTUAL extracted entities (not placeholder!)
+    
     const entities = new Set<string>();
     
-    // Get the actual KG snapshot to see what was added
+   
     const snapshot = kg.toJSON();
     
-    // Match extracted entities against this document's gold entities
+    
     for (const goldEntity of doc.entities) {
       const goldKey = `${goldEntity.type}:${goldEntity.text.toLowerCase()}`;
       
@@ -93,7 +93,7 @@ for (let i = 0; i < subset.length; i++) {
     
     extractedEntities.set(doc.pmid, entities);
     
-    // ✅ FIX: Track ACTUAL extracted relations
+    
     const relations = new Set<string>();
     
     // Match extracted relations against gold

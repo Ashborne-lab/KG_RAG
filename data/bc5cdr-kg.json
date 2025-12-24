@@ -1,2716 +1,3417 @@
 {
   "nodes": [
     {
-      "id": "522d0eb5-ae95-4162-a878-efede87e9b25",
-      "label": "Disease",
-      "props": {
-        "name": "tricuspid valve regurgitation"
-      }
-    },
-    {
-      "id": "339e9fce-7588-4f00-a2a9-3f6373e64f39",
-      "label": "Chemical",
-      "props": {
-        "name": "lithium carbonate"
-      }
-    },
-    {
-      "id": "f594ac8c-1c2f-4bb5-a57f-ffdc75080059",
-      "label": "Disease",
-      "props": {
-        "name": "atrial flutter"
-      }
-    },
-    {
-      "id": "f3d1963f-4718-4caf-8f89-c1177b78a3f8",
-      "label": "Disease",
-      "props": {
-        "name": "congestive heart failure"
-      }
-    },
-    {
-      "id": "8350c079-c375-4cb6-bea9-6a66b9b274b2",
-      "label": "Disease",
-      "props": {
-        "name": "cardiac disease"
-      }
-    },
-    {
-      "id": "27846073-2e30-42ff-9c08-b0276253a430",
-      "label": "Disease",
-      "props": {
-        "name": "neurologic depression"
-      }
-    },
-    {
-      "id": "478ec2bd-0c5a-44ae-8430-0ec5117efdff",
-      "label": "Disease",
-      "props": {
-        "name": "cyanosis"
-      }
-    },
-    {
-      "id": "87606b16-f2c7-4240-aa9e-b7aa631319e7",
-      "label": "Disease",
-      "props": {
-        "name": "cardiac arrhythmia"
-      }
-    },
-    {
-      "id": "e7f830a1-8547-4cb2-9c64-8c72afaeb8de",
-      "label": "Chemical",
-      "props": {
-        "name": "lithium compounds"
-      }
-    },
-    {
-      "id": "cda1165e-226f-460e-b36c-3495d1f80baf",
-      "label": "Chemical",
-      "props": {
-        "name": "Phenobarbital"
-      }
-    },
-    {
-      "id": "82a5cde5-750d-4412-a1c3-d7fdd1c2129f",
-      "label": "Disease",
-      "props": {
-        "name": "dyskinesia"
-      }
-    },
-    {
-      "id": "69825cd8-f746-4ce2-8d51-6f398b014a7d",
-      "label": "Disease",
-      "props": {
-        "name": "neurologically-impaired"
-      }
-    },
-    {
-      "id": "c2461c9e-ec14-4a7a-a304-3e7b7a9597f7",
-      "label": "Disease",
-      "props": {
-        "name": "seizures"
-      }
-    },
-    {
-      "id": "c10c0151-ec7e-449e-a79e-1728247687fd",
-      "label": "Disease",
-      "props": {
-        "name": "movement disorders"
-      }
-    },
-    {
-      "id": "020024aa-f896-4d9d-9f1e-eda3b3351212",
-      "label": "Chemical",
-      "props": {
-        "name": "anticonvulsant drugs"
-      }
-    },
-    {
-      "id": "34589794-0f37-4f8c-b82f-6e99605541ed",
-      "label": "Chemical",
-      "props": {
-        "name": "valproic acid"
-      }
-    },
-    {
-      "id": "6d8ab0f3-1bc2-4182-9f40-018f622836fd",
-      "label": "Chemical",
-      "props": {
-        "name": "VPA"
-      }
-    },
-    {
-      "id": "6ae2a168-ccbe-4b62-848f-97cd532c2d84",
-      "label": "Chemical",
-      "props": {
-        "name": "ammonia"
-      }
-    },
-    {
-      "id": "5bc35c8c-708f-4ebc-ac7b-1f71d279140b",
-      "label": "Chemical",
-      "props": {
-        "name": "NH3"
-      }
-    },
-    {
-      "id": "3d150bb2-7f97-469c-aa69-c95c33e9d4dd",
-      "label": "Disease",
-      "props": {
-        "name": "epileptic"
-      }
-    },
-    {
-      "id": "3e1bd3ef-6fe8-434d-818e-d7a9c924d50c",
-      "label": "Disease",
-      "props": {
-        "name": "obtundation"
-      }
-    },
-    {
-      "id": "64849fc1-a37f-44b0-80f5-68290cd577dd",
-      "label": "Disease",
-      "props": {
-        "name": "drowsiness"
-      }
-    },
-    {
-      "id": "41e74789-937e-4b58-ab45-d1350a2da45a",
-      "label": "Chemical",
-      "props": {
-        "name": "calcitonin"
-      }
-    },
-    {
-      "id": "394bd970-4669-4165-bc05-314163b41d25",
-      "label": "Chemical",
-      "props": {
-        "name": "haloperidol"
-      }
-    },
-    {
-      "id": "0a5e4acb-790c-4172-a609-b8fbea9f0af0",
-      "label": "Disease",
-      "props": {
-        "name": "catalepsy"
-      }
-    },
-    {
-      "id": "66e17668-3b32-4212-8319-f606f923413f",
-      "label": "Chemical",
-      "props": {
-        "name": "apomorphine"
-      }
-    },
-    {
-      "id": "e8341cbe-a6a7-45cd-bd13-d061182f876a",
-      "label": "Disease",
-      "props": {
-        "name": "hyperactivity"
-      }
-    },
-    {
-      "id": "87e94ecd-d3ee-40e6-96d3-d6fdcc758d06",
-      "label": "Chemical",
-      "props": {
-        "name": "GAD"
-      }
-    },
-    {
-      "id": "a232b2b9-0d31-4792-bb84-8f792701286c",
-      "label": "Chemical",
-      "props": {
-        "name": "DA"
-      }
-    },
-    {
-      "id": "40d2ac97-df7e-40d0-98d8-704aa25efda9",
-      "label": "Chemical",
-      "props": {
-        "name": "DOPAC"
-      }
-    },
-    {
-      "id": "d0b4da97-6649-46fd-8367-ae1465b75106",
-      "label": "Disease",
-      "props": {
-        "name": "GABAergic pathway"
-      }
-    },
-    {
-      "id": "6bc47ce1-f5bf-4392-b3c9-5645059b811c",
-      "label": "Chemical",
-      "props": {
-        "name": "isoproterenol"
-      }
-    },
-    {
-      "id": "27281dbc-bfb2-4950-8ef3-41badca972e7",
-      "label": "Disease",
-      "props": {
-        "name": "cardiac hypertrophy"
-      }
-    },
-    {
-      "id": "8e6301a9-aaac-4b62-8c58-eb98fc4f8a17",
-      "label": "Chemical",
-      "props": {
-        "name": "Wistar rats"
-      }
-    },
-    {
-      "id": "caed32ed-4608-4b8c-b075-485c754ef73b",
-      "label": "Chemical",
-      "props": {
-        "name": "hydroxyproline"
-      }
-    },
-    {
-      "id": "668efe6b-1f8e-485d-91c1-63c322c5714b",
-      "label": "Chemical",
-      "props": {
-        "name": "RNA"
-      }
-    },
-    {
-      "id": "1de2067b-522a-40dc-a249-0a149bc27d1e",
-      "label": "Chemical",
-      "props": {
-        "name": "DNA"
-      }
-    },
-    {
-      "id": "7cd8a465-9eae-4c54-b44e-39c4bad5bcaf",
-      "label": "Disease",
-      "props": {
-        "name": "cardiac mass"
-      }
-    },
-    {
-      "id": "d5dfc83e-c5e5-4e93-aec4-3ba706d4dcec",
-      "label": "Disease",
-      "props": {
-        "name": "hypertrophic growth"
-      }
-    },
-    {
-      "id": "15f9bb32-ef36-41f8-8f6d-5daabbe70bc0",
-      "label": "Chemical",
-      "props": {
-        "name": "dP/dt"
-      }
-    },
-    {
-      "id": "f229f8f3-91a8-4b23-b816-f07f28b96c9d",
-      "label": "Chemical",
-      "props": {
-        "name": "Ketanserin"
-      }
-    },
-    {
-      "id": "f9da3ac8-3280-4d50-96f5-a0650d8acc88",
-      "label": "Chemical",
-      "props": {
-        "name": "Alfentanil"
-      }
-    },
-    {
-      "id": "ffbe5c29-e808-4ae7-8940-2e63fdf090b5",
-      "label": "Chemical",
-      "props": {
-        "name": "Chlordiazepoxide"
-      }
-    },
-    {
-      "id": "2f188f17-5305-4e66-9f50-c77ada10ff2f",
-      "label": "Chemical",
-      "props": {
-        "name": "serotonin"
-      }
-    },
-    {
-      "id": "30f17ecc-848b-4485-956f-a4318393e030",
-      "label": "Disease",
-      "props": {
-        "name": "muscle rigidity"
-      }
-    },
-    {
-      "id": "387d1f42-a25a-46ac-bb27-c1107b936ca9",
-      "label": "Disease",
-      "props": {
-        "name": "CNS depression"
-      }
-    },
-    {
-      "id": "09eb6550-67cf-499f-85d5-b0c5881f8e98",
-      "label": "Disease",
-      "props": {
-        "name": "cardiovascular depression"
-      }
-    },
-    {
-      "id": "ef7fd924-1bd6-41f2-9479-971ec8e9491e",
-      "label": "Disease",
-      "props": {
-        "name": "respiratory depression"
-      }
-    },
-    {
-      "id": "8f26a0eb-b02a-4f22-bde1-808c4e1e4a5b",
-      "label": "Chemical",
-      "props": {
-        "name": "Glycopyrronium"
-      }
-    },
-    {
-      "id": "5ba987e5-3987-4761-b6f2-0d80e599cfcc",
-      "label": "Chemical",
-      "props": {
-        "name": "Edrophonium"
-      }
-    },
-    {
-      "id": "05e06530-6b9c-4afb-b1ba-b06e70bccdc8",
-      "label": "Disease",
-      "props": {
-        "name": "Bradycardias"
-      }
-    },
-    {
-      "id": "43db61b1-9b6a-4f26-b2aa-b9720bde23fc",
-      "label": "Chemical",
-      "props": {
-        "name": "fentanyl"
-      }
-    },
-    {
-      "id": "e9fc1433-f7a1-42dd-8515-cfdaceed7a18",
-      "label": "Chemical",
-      "props": {
-        "name": "locus coeruleus"
-      }
-    },
-    {
-      "id": "8dda503a-54f6-4dc6-b8ea-bac2f0544f1d",
-      "label": "Chemical",
-      "props": {
-        "name": "noradrenergic neurotransmission"
-      }
-    },
-    {
-      "id": "1254da35-e1ad-4eeb-93cf-af35a04f5d33",
-      "label": "Disease",
-      "props": {
-        "name": "muscular rigidity"
-      }
-    },
-    {
-      "id": "820c2451-31af-4bb5-9ada-0d04bb0ffa03",
-      "label": "Chemical",
-      "props": {
-        "name": "ketamine"
-      }
-    },
-    {
-      "id": "b9152842-e294-4e1b-80ae-d52df1ddb988",
-      "label": "Chemical",
-      "props": {
-        "name": "prazosin"
-      }
-    },
-    {
-      "id": "f6db58f2-b3f9-447c-acbd-43b4bc18e95f",
-      "label": "Chemical",
-      "props": {
-        "name": "gastrocnemius"
-      }
-    },
-    {
-      "id": "e9cb568e-9c9b-4c03-9b50-32e8da71d8d3",
-      "label": "Chemical",
-      "props": {
-        "name": "abdominal rectus"
-      }
-    },
-    {
-      "id": "596d57b7-e5a5-490e-8604-5a1e2c9f4d67",
-      "label": "Chemical",
-      "props": {
-        "name": "Sprague-Dawley rats"
-      }
-    },
-    {
-      "id": "6774e153-fce0-49c4-87e2-31a7142ceaa4",
-      "label": "Chemical",
-      "props": {
-        "name": "electrolytic lesions"
-      }
-    },
-    {
-      "id": "b6912aa8-8202-42d9-b0da-220a549ebae0",
-      "label": "Chemical",
-      "props": {
-        "name": "alpha-adrenoceptor blocker"
-      }
-    },
-    {
-      "id": "7a7f7d3c-95a6-44ec-bbbe-9d46394dbf89",
-      "label": "Chemical",
-      "props": {
-        "name": "coerulospinal noradrenergic fibers"
-      }
-    },
-    {
-      "id": "74c6e162-6f9e-44af-bf2e-4f4247c88eaf",
-      "label": "Chemical",
-      "props": {
-        "name": "spinal motoneurons"
-      }
-    },
-    {
-      "id": "f64674af-fb52-47be-8eac-a2cc296bd856",
-      "label": "Disease",
-      "props": {
-        "name": "cerebral sinus thrombosis"
-      }
-    },
-    {
-      "id": "3ac8bc9a-84b1-4df6-89ed-3eceaa68cc8f",
-      "label": "Disease",
-      "props": {
-        "name": "antifibrinolytic treatment"
-      }
-    },
-    {
-      "id": "127ff49d-9cc5-428b-9fc2-d01194a34352",
-      "label": "Disease",
-      "props": {
-        "name": "menorrhagia"
-      }
-    },
-    {
-      "id": "090d5ab5-a927-40f9-b2bb-40091357c2e3",
-      "label": "Chemical",
-      "props": {
-        "name": "epsilon-aminocaproic acid"
-      }
-    },
-    {
-      "id": "7bec5b59-5b37-4eb7-a884-2a84d9f8fd3e",
-      "label": "Disease",
-      "props": {
-        "name": "cerebral sinus thrombosis"
-      }
-    },
-    {
-      "id": "fdf207ef-900c-46a9-adaa-9ccfa5e457bf",
-      "label": "Chemical",
-      "props": {
-        "name": "epsilon-aminocaproic acid"
-      }
-    },
-    {
-      "id": "cdd6f487-773b-445a-80d1-a6c7168f1ede",
-      "label": "Disease",
-      "props": {
-        "name": "menorrhagia"
-      }
-    },
-    {
-      "id": "b94ddac2-b667-4532-bc65-bd69db1b1c78",
-      "label": "Chemical",
-      "props": {
-        "name": "epsilon-aminocaproic acid"
-      }
-    },
-    {
-      "id": "b09c36f1-154b-49e0-8653-7f1796e843b4",
-      "label": "Disease",
-      "props": {
-        "name": "cerebral sinus thrombosis"
-      }
-    },
-    {
-      "id": "597cf244-3752-4ede-bb80-0a2ab88a8669",
-      "label": "Chemical",
-      "props": {
-        "name": "epsilon-aminocaproic acid"
-      }
-    },
-    {
-      "id": "10f9dc43-7c4e-4dc1-905c-8a26c6fa32d1",
-      "label": "Disease",
-      "props": {
-        "name": "thromboembolic disease"
-      }
-    },
-    {
-      "id": "92229ab4-b89d-4c2b-a4ae-84ee538e7bcb",
-      "label": "Chemical",
-      "props": {
-        "name": "epsilon-aminocaproic acid"
-      }
-    },
-    {
-      "id": "b62056e4-c0a5-41ae-83de-dc76920e42db",
-      "label": "Disease",
-      "props": {
-        "name": "cerebral sinus thrombosis"
-      }
-    },
-    {
-      "id": "8d50a058-cbe4-435b-b12a-d6bd396c5ed3",
-      "label": "Chemical",
-      "props": {
-        "name": "epsilon-aminocaproic acid"
-      }
-    },
-    {
-      "id": "fd70687e-43cb-4cba-b180-4f4ad3f7e1d4",
-      "label": "Disease",
-      "props": {
-        "name": "hemorrhagic cystitis"
-      }
-    },
-    {
-      "id": "7a3697de-4ef5-4c5b-9a17-211fdc7c78aa",
-      "label": "Chemical",
-      "props": {
-        "name": "cyclophosphamide"
-      }
-    },
-    {
-      "id": "3557e730-f10c-40e8-8434-6ab9121536f2",
-      "label": "Chemical",
-      "props": {
-        "name": "mesna"
-      }
-    },
-    {
-      "id": "1f5c902a-18ce-4897-be3b-f500a6cabe22",
-      "label": "Disease",
-      "props": {
-        "name": "bone marrow transplantation"
-      }
-    },
-    {
-      "id": "c76699e7-ad81-4309-907c-ecc8a040b3a4",
-      "label": "Disease",
-      "props": {
-        "name": "bladder irrigation"
-      }
-    },
-    {
-      "id": "20787c4f-4711-4d87-8631-f026d5da95fe",
-      "label": "Disease",
-      "props": {
-        "name": "forced hydration"
-      }
-    },
-    {
-      "id": "735bc9ee-0b9b-4aea-a6c4-53cbc0b34838",
-      "label": "Chemical",
-      "props": {
-        "name": "flumazenil"
-      }
-    },
-    {
-      "id": "63dbdf9c-4b6e-4780-a4c5-e657bb46c533",
-      "label": "Chemical",
-      "props": {
-        "name": "diazepam"
-      }
-    },
-    {
-      "id": "bdb9fc18-750f-424f-994b-1dd1bf6472d8",
-      "label": "Chemical",
-      "props": {
-        "name": "benzodiazepine"
-      }
-    },
-    {
-      "id": "03fe36b1-39a9-48c0-8ef3-b551e3e56e40",
-      "label": "Chemical",
-      "props": {
-        "name": "fentanyl"
-      }
-    },
-    {
-      "id": "ed353eec-78fe-408c-8c2d-f98ec651f949",
-      "label": "Chemical",
-      "props": {
-        "name": "meperidine"
-      }
-    },
-    {
-      "id": "5e4d7fe4-7989-4feb-b4c7-4b00444be0d8",
-      "label": "Chemical",
-      "props": {
-        "name": "morphine"
-      }
-    },
-    {
-      "id": "91ffaa3a-9c6d-4cce-9a9b-bd1075ef3288",
-      "label": "Chemical",
-      "props": {
-        "name": "opioids"
-      }
-    },
-    {
-      "id": "52786da0-79ff-490a-b7d3-95d8a399a223",
-      "label": "Disease",
-      "props": {
-        "name": "nausea"
-      }
-    },
-    {
-      "id": "d8c96e64-0ca9-4315-852c-162891adb16d",
-      "label": "Disease",
-      "props": {
-        "name": "vomiting"
-      }
-    },
-    {
-      "id": "4af31baa-da25-4948-8207-b711426329b2",
-      "label": "Disease",
-      "props": {
-        "name": "injection-site pain"
-      }
-    },
-    {
-      "id": "7c7ff605-4187-4510-927e-8c4d7d2c53d2",
-      "label": "Disease",
-      "props": {
-        "name": "Hepatic adenoma"
-      }
-    },
-    {
-      "id": "a1bee0eb-4e03-4474-8559-dea373fdee4a",
-      "label": "Disease",
-      "props": {
-        "name": "focal nodular hyperplasia"
-      }
-    },
-    {
-      "id": "bb2a82e1-8ac8-48c4-9ad4-ddc9a996e3ad",
-      "label": "Chemical",
-      "props": {
-        "name": "oral contraceptives"
-      }
-    },
-    {
-      "id": "9146d96b-fc33-4ead-b157-c3b239eaeb54",
-      "label": "Chemical",
-      "props": {
-        "name": "liver-function tests"
-      }
-    },
-    {
-      "id": "0368181d-1e8e-4c8d-8383-09addc12e328",
-      "label": "Chemical",
-      "props": {
-        "name": "liver scanning"
-      }
-    },
-    {
-      "id": "0f1dad8a-4136-4f80-b448-e22fee913c08",
-      "label": "Chemical",
-      "props": {
-        "name": "hepatic angiography"
-      }
-    },
-    {
-      "id": "55f60f73-bc7e-4553-918b-6e1fcdcab7d5",
-      "label": "Disease",
-      "props": {
-        "name": "arterial thromboembolism"
-      }
-    },
-    {
-      "id": "dadf8ad1-e572-4845-9983-c605ed1452c9",
-      "label": "Chemical",
-      "props": {
-        "name": "heparin"
-      }
-    },
-    {
-      "id": "b11a1152-8eab-4095-9321-244924b9ac69",
-      "label": "Disease",
-      "props": {
-        "name": "heparin-induced thrombocytopenia"
-      }
-    },
-    {
-      "id": "670faf7e-a078-41ae-97ee-bf6b28bd0415",
-      "label": "Disease",
-      "props": {
-        "name": "heparin-induced platelet aggregation"
-      }
-    },
-    {
-      "id": "02491ac6-6cf3-4cce-8f64-f03bc4b0d9fd",
-      "label": "Chemical",
-      "props": {
-        "name": "sodium warfarin"
-      }
-    },
-    {
-      "id": "b897b756-8746-4f0f-838f-40fe4cdd90ba",
-      "label": "Chemical",
-      "props": {
-        "name": "paracetamol"
-      }
-    },
-    {
-      "id": "cf77ab0c-ff3b-44d4-92a9-7138ceef297a",
-      "label": "Disease",
-      "props": {
-        "name": "acute liver failure"
-      }
-    },
-    {
-      "id": "746a51e4-fedc-4c3f-8895-cdf0a5c2550b",
-      "label": "Disease",
-      "props": {
-        "name": "acute liver injury"
-      }
-    },
-    {
-      "id": "6496641c-3eeb-40b2-a72e-ba18d380558d",
-      "label": "Disease",
-      "props": {
-        "name": "liver disease"
-      }
-    },
-    {
-      "id": "5ce883a4-70ed-4a77-bb99-a15c71db8f11",
-      "label": "Disease",
-      "props": {
-        "name": "substance abuse"
-      }
-    },
-    {
-      "id": "3409b430-9950-486b-ba4b-450e1373d7c2",
-      "label": "Chemical",
-      "props": {
-        "name": "Serotonin 6 receptor"
-      }
-    },
-    {
-      "id": "9dfaecbf-4036-4e1b-bd67-6fb4de77d158",
-      "label": "Chemical",
-      "props": {
-        "name": "methamphetamine"
-      }
-    },
-    {
-      "id": "cb377044-201e-45c5-80a7-d7576b826638",
-      "label": "Disease",
-      "props": {
-        "name": "psychosis"
-      }
-    },
-    {
-      "id": "0f42416b-bd2f-4e69-afbb-fca7aa0f03b8",
-      "label": "Disease",
-      "props": {
-        "name": "schizophrenia"
-      }
-    },
-    {
-      "id": "69e1a6dd-1bcc-4a04-8a24-5c13d71c89e5",
-      "label": "Chemical",
-      "props": {
-        "name": "clozapine"
-      }
-    },
-    {
-      "id": "f39c5567-352e-4fc7-9b84-a7db0049f9f6",
-      "label": "Chemical",
-      "props": {
-        "name": "olanzapine"
-      }
-    },
-    {
-      "id": "1b6e6eae-01d7-4587-a49d-8aecd9c9ce2d",
-      "label": "Chemical",
-      "props": {
-        "name": "d-amphetamine"
-      }
-    },
-    {
-      "id": "9c44b3ba-79e9-4c08-8914-1dbda8917488",
-      "label": "Chemical",
-      "props": {
-        "name": "phencyclidine"
-      }
-    },
-    {
-      "id": "2a1d1e08-9157-4133-a77f-842d45fe35c6",
-      "label": "Chemical",
-      "props": {
-        "name": "HTR6"
-      }
-    },
-    {
-      "id": "52a75847-7b41-425f-ba07-82517214a9c8",
-      "label": "Disease",
-      "props": {
-        "name": "METH-induced psychosis"
-      }
-    },
-    {
-      "id": "63ec1785-263e-4dfd-bb1f-c07606e2711b",
-      "label": "Disease",
-      "props": {
-        "name": "paranoid type schizophrenia"
-      }
-    },
-    {
-      "id": "7bb22539-2e9c-43db-88d8-5433537fb604",
-      "label": "Chemical",
-      "props": {
-        "name": "bupropion"
-      }
-    },
-    {
-      "id": "890a9783-ab8d-4e3d-8a52-3a4dd23399d0",
-      "label": "Chemical",
-      "props": {
-        "name": "bupropion hydrochloride"
-      }
-    },
-    {
-      "id": "7dfe1163-395e-4be6-a65a-7576523c5d0b",
-      "label": "Disease",
-      "props": {
-        "name": "seizures"
-      }
-    },
-    {
-      "id": "3c739431-f6c7-4765-9ad5-456531877ca0",
-      "label": "Disease",
-      "props": {
-        "name": "convulsions"
-      }
-    },
-    {
-      "id": "40cf9592-9067-4942-ad76-f4544ae406fa",
-      "label": "Disease",
-      "props": {
-        "name": "Swiss albino mice"
-      }
-    },
-    {
-      "id": "b19b9684-baf8-477f-900a-ff44668acdfe",
-      "label": "Chemical",
-      "props": {
-        "name": "bupropion HCl"
-      }
-    },
-    {
-      "id": "84bb4683-2afb-4d05-8af7-824a4a7c12ff",
-      "label": "Chemical",
-      "props": {
-        "name": "dexmedetomidine"
-      }
-    },
-    {
-      "id": "81885c08-0a60-4592-82d2-a94ebe3c78bf",
-      "label": "Disease",
-      "props": {
-        "name": "pediatric MRI"
-      }
-    },
-    {
-      "id": "2c2b23bd-3f99-468f-b34f-5a295f82d0e2",
-      "label": "Disease",
-      "props": {
-        "name": "pediatric radiological imaging studies"
-      }
-    },
-    {
-      "id": "21043dca-6c78-4b18-954d-4acf5b10c384",
-      "label": "Disease",
-      "props": {
-        "name": "MRI sedation"
-      }
-    },
-    {
-      "id": "b0568788-ad07-44f7-9479-7ac00dc23cf8",
-      "label": "Chemical",
-      "props": {
-        "name": "pentobarbital"
-      }
-    },
-    {
-      "id": "5698f4e3-1046-4a40-840f-d2d02f658d8a",
-      "label": "Disease",
-      "props": {
-        "name": "bradycardia"
-      }
-    },
-    {
-      "id": "704ae47f-f85b-4572-a82c-cf81022e85f9",
-      "label": "Chemical",
-      "props": {
-        "name": "Methamphetamine"
-      }
-    },
-    {
-      "id": "875fe563-f059-4f49-a5dc-b99ff43060ff",
-      "label": "Chemical",
-      "props": {
-        "name": "MAP kinase-related pathways"
-      }
-    },
-    {
-      "id": "a18d2173-b635-454e-a977-3a5fb22aff71",
-      "label": "Chemical",
-      "props": {
-        "name": "METH"
-      }
-    },
-    {
-      "id": "26a04c3d-d4d8-4ff6-ab33-38e148d53ff9",
-      "label": "Chemical",
-      "props": {
-        "name": "MEK1"
-      }
-    },
-    {
-      "id": "c8fd89c0-633a-4f0c-b9d9-e6415ee71410",
-      "label": "Chemical",
-      "props": {
-        "name": "Erk2p"
-      }
-    },
-    {
-      "id": "a6f69245-9c5f-46eb-acfa-9be12ac42817",
-      "label": "Chemical",
-      "props": {
-        "name": "GSK3alpha"
-      }
-    },
-    {
-      "id": "f6185737-f3cb-4726-a03e-5e2ed4814745",
-      "label": "Chemical",
-      "props": {
-        "name": "14-3-3e"
-      }
-    },
-    {
-      "id": "9541ebb0-04e2-4fc4-ab23-7501f25dd4e9",
-      "label": "Chemical",
-      "props": {
-        "name": "MEK7"
-      }
-    },
-    {
-      "id": "9a2c2e63-827d-4ac6-80ca-d8d8972f1ffa",
-      "label": "Disease",
-      "props": {
-        "name": "psychiatric disorders"
-      }
-    },
-    {
-      "id": "a91632be-afcb-4ae5-a36c-3237c4429ba9",
-      "label": "Disease",
-      "props": {
-        "name": "aggressive behaviors"
-      }
-    },
-    {
-      "id": "817a9cb5-1d3e-4815-8362-6663bd785188",
-      "label": "Chemical",
-      "props": {
-        "name": "Lamotrigine"
-      }
-    },
-    {
-      "id": "4974e4cc-c95e-4eca-a4a3-eae34b305e22",
-      "label": "Chemical",
-      "props": {
-        "name": "lamotrigine"
-      }
-    },
-    {
-      "id": "a6238770-7f35-4eeb-8050-9c0e7aee3c8b",
-      "label": "Chemical",
-      "props": {
-        "name": "LTG"
-      }
-    },
-    {
-      "id": "4cd9fded-58d8-454d-b529-eb0d6f5ae208",
-      "label": "Disease",
-      "props": {
-        "name": "myoclonus"
-      }
-    },
-    {
-      "id": "d83ebc88-20b2-4a57-86a5-6dd43a90cd96",
-      "label": "Disease",
-      "props": {
-        "name": "myoclonic jerks"
-      }
-    },
-    {
-      "id": "e1d74abb-21c7-4abf-960a-d2dc763accf7",
-      "label": "Disease",
-      "props": {
-        "name": "myoclonic status"
-      }
-    },
-    {
-      "id": "97e1e168-968e-4776-a9d2-694678b7d4b2",
-      "label": "Disease",
-      "props": {
-        "name": "idiopathic generalized epilepsies"
-      }
-    },
-    {
-      "id": "2068a832-faad-4742-a385-17e2912c7ad9",
-      "label": "Disease",
-      "props": {
-        "name": "IGE"
-      }
-    },
-    {
-      "id": "140b5b60-6415-4c45-8f7c-cc0a7a691fd0",
-      "label": "Disease",
-      "props": {
-        "name": "Parkinson disease"
-      }
-    },
-    {
-      "id": "0dc85de6-9bd7-4cea-bb4a-abc744dc2e99",
-      "label": "Disease",
-      "props": {
-        "name": "levodopa-induced dyskinesia"
-      }
-    },
-    {
-      "id": "fa182c40-3a41-4ea8-9faf-5a67943a37de",
-      "label": "Disease",
-      "props": {
-        "name": "apomorphine infusion"
-      }
-    },
-    {
-      "id": "5f60942e-88a4-4cf8-89ab-d546851028fb",
-      "label": "Chemical",
-      "props": {
-        "name": "rTMS"
-      }
-    },
-    {
-      "id": "c6ac08a8-b8dc-42eb-aa0a-66f82fefd2a1",
-      "label": "Chemical",
-      "props": {
-        "name": "supplementary motor area"
-      }
-    },
-    {
-      "id": "0f35f04b-d68e-4211-85f9-8db6d65f8306",
-      "label": "Chemical",
-      "props": {
-        "name": "SMA"
-      }
-    },
-    {
-      "id": "a4dd8019-42c5-459a-acc8-dd0180170720",
-      "label": "Disease",
-      "props": {
-        "name": "dyskinesias"
-      }
-    },
-    {
-      "id": "290c82b5-9c9d-458e-9ad8-7596d0244c9b",
-      "label": "Chemical",
-      "props": {
-        "name": "1 Hz"
-      }
-    },
-    {
-      "id": "5e0e997b-c22d-4c76-9c79-a6d129f71c52",
-      "label": "Chemical",
-      "props": {
-        "name": "5-Hz"
-      }
-    },
-    {
-      "id": "619e2a6c-6c19-4538-bca3-7c7bec84309e",
-      "label": "Disease",
-      "props": {
-        "name": "amnesia"
-      }
-    },
-    {
-      "id": "d0c67581-5a59-4d78-bfc5-a37392244324",
-      "label": "Chemical",
-      "props": {
-        "name": "propofol"
-      }
-    },
-    {
-      "id": "2777446f-bd2d-42d3-84b9-1600428a252c",
-      "label": "Chemical",
-      "props": {
-        "name": "bispectral index"
-      }
-    },
-    {
-      "id": "68395f92-280f-48bb-960d-b408f2e33e79",
-      "label": "Chemical",
-      "props": {
-        "name": "BIS"
-      }
-    },
-    {
-      "id": "34f3143a-8676-4912-951f-7ff8d75ad6fd",
-      "label": "Disease",
-      "props": {
-        "name": "sedation"
-      }
-    },
-    {
-      "id": "7111fbe6-f3f6-46f2-82f7-9de0cad1f619",
-      "label": "Disease",
-      "props": {
-        "name": "procedural sedation"
-      }
-    },
-    {
-      "id": "f3147653-ffbc-468f-8504-9e75338d5b2d",
-      "label": "Disease",
-      "props": {
-        "name": "amnesia"
-      }
-    },
-    {
-      "id": "cd4f9100-f6be-43da-b853-be5289c04271",
-      "label": "Disease",
-      "props": {
-        "name": "retrograde amnesia"
-      }
-    },
-    {
-      "id": "5fbedb3e-afac-41be-b472-6b7555acd926",
-      "label": "Disease",
-      "props": {
-        "name": "hepatitis B"
-      }
-    },
-    {
-      "id": "9ab98e09-1b20-4c98-a5ad-a6b739c39f33",
-      "label": "Disease",
-      "props": {
-        "name": "rubella"
-      }
-    },
-    {
-      "id": "9e1d30ab-9d31-4ab0-954d-ab01ce9cc82f",
-      "label": "Chemical",
-      "props": {
-        "name": "hepatitis B vaccine"
-      }
-    },
-    {
-      "id": "1001719f-25e2-456c-9e77-b655205a582e",
-      "label": "Chemical",
-      "props": {
-        "name": "hepatitis B immune globulin"
-      }
-    },
-    {
-      "id": "1da34b70-efcb-40c3-b894-dfb314b24230",
-      "label": "Chemical",
-      "props": {
-        "name": "rubella vaccine"
-      }
-    },
-    {
-      "id": "363b0527-0567-4af8-b3cb-be21a6a4e3f9",
-      "label": "Chemical",
-      "props": {
-        "name": "p300"
-      }
-    },
-    {
-      "id": "b1949120-fad5-4529-8b18-467736c786a0",
-      "label": "Chemical",
-      "props": {
-        "name": "Doxorubicin"
-      }
-    },
-    {
-      "id": "ed0d3c34-65df-474c-8f92-e8b1a8efd074",
-      "label": "Disease",
-      "props": {
-        "name": "apoptosis"
-      }
-    },
-    {
-      "id": "a2fb30f4-0ad5-4381-a007-d82775eeacd3",
-      "label": "Disease",
-      "props": {
-        "name": "cardiac myocytes"
-      }
-    },
-    {
-      "id": "d96e9929-78ee-46c6-82e5-71f496171d79",
-      "label": "Chemical",
-      "props": {
-        "name": "alpha-sarcomeric actin"
-      }
-    },
-    {
-      "id": "b2b042d6-0cb1-4628-a30a-f65ad9de6308",
-      "label": "Chemical",
-      "props": {
-        "name": "bcl-2"
-      }
-    },
-    {
-      "id": "5759de24-d676-4bd4-8779-43f5a9e0409b",
-      "label": "Chemical",
-      "props": {
-        "name": "mdm-2"
-      }
-    },
-    {
-      "id": "0675ca28-ac5b-4769-93c2-a0609f757326",
-      "label": "Chemical",
-      "props": {
-        "name": "p53"
-      }
-    },
-    {
-      "id": "35db0d35-2bc5-4679-bce3-0a1328446f2b",
-      "label": "Chemical",
-      "props": {
-        "name": "doxorubicin"
-      }
-    },
-    {
-      "id": "db149aea-3dd9-4259-9574-60d2d2c0bfb8",
-      "label": "Disease",
-      "props": {
-        "name": "nephrosis"
-      }
-    },
-    {
-      "id": "16896cf3-71ed-4f6e-9ab8-820910de162a",
-      "label": "Chemical",
-      "props": {
-        "name": "mtDNA"
-      }
-    },
-    {
-      "id": "d605dbcf-2a97-4046-911f-6352f40f23f1",
-      "label": "Chemical",
-      "props": {
-        "name": "NADH dehydrogenase"
-      }
-    },
-    {
-      "id": "82aa08ed-b4b3-478f-b4a0-f0c55070fa58",
-      "label": "Chemical",
-      "props": {
-        "name": "cytochrome-c oxidase"
-      }
-    },
-    {
-      "id": "7af008fc-bc64-4af2-b0de-5766ed9f5bf0",
-      "label": "Chemical",
-      "props": {
-        "name": "citrate synthase"
-      }
-    },
-    {
-      "id": "a32a3e88-a401-4b2c-8caa-0955c1134ee0",
-      "label": "Chemical",
-      "props": {
-        "name": "COX subunit I"
-      }
-    },
-    {
-      "id": "38a14376-1866-4a67-a4a4-3d5b53617029",
-      "label": "Chemical",
-      "props": {
-        "name": "mtDNA-encoded respiratory chain subunit COX-I"
-      }
-    },
-    {
-      "id": "f6bd5029-b83e-4190-a3de-c35b9ad3689d",
-      "label": "Chemical",
-      "props": {
-        "name": "superoxide production"
-      }
-    },
-    {
-      "id": "190ae3fa-e878-41fd-b518-106ea2a2f691",
-      "label": "Disease",
-      "props": {
-        "name": "nephropathy"
-      }
-    },
-    {
-      "id": "45ea51be-2ce4-4ba5-af0e-e42384fa31f8",
-      "label": "Disease",
-      "props": {
-        "name": "glomerular lesions"
-      }
-    },
-    {
-      "id": "912aef6e-06e8-4f7a-a2db-82b2cacfe91f",
-      "label": "Disease",
-      "props": {
-        "name": "tubular lesions"
-      }
-    },
-    {
-      "id": "a1cf2363-f0a5-4009-be72-c7f1e5c2c193",
-      "label": "Chemical",
-      "props": {
-        "name": "mtDNA deletion"
-      }
-    },
-    {
-      "id": "691f5c5d-d2db-405b-a144-34337f9a5894",
-      "label": "Disease",
-      "props": {
-        "name": "renal lesions"
-      }
-    },
-    {
-      "id": "8ce2322d-9933-45f0-970f-c6a16edb9f59",
-      "label": "Disease",
-      "props": {
-        "name": "AIDS"
-      }
-    },
-    {
-      "id": "35a56120-da3c-4e93-a045-9839e344f4a9",
-      "label": "Chemical",
-      "props": {
-        "name": "amphotericin B"
-      }
-    },
-    {
-      "id": "116c3823-50c9-4690-aea9-605a9f4d1153",
-      "label": "Chemical",
-      "props": {
-        "name": "amphotercin B"
-      }
-    },
-    {
-      "id": "66a8c625-3dd1-41d6-bfa2-d7bc86653258",
-      "label": "Chemical",
-      "props": {
-        "name": "didanosine"
-      }
-    },
-    {
-      "id": "47961225-3a91-4a4e-a0f0-e795cf8207bf",
-      "label": "Chemical",
-      "props": {
-        "name": "hydroxyzine"
-      }
-    },
-    {
-      "id": "6d76d14c-e1d2-49d4-86c4-475654605fb6",
-      "label": "Chemical",
-      "props": {
-        "name": "promethazine"
-      }
-    },
-    {
-      "id": "e7ad607a-76a1-4e45-920a-fe6f145fa5fc",
-      "label": "Chemical",
-      "props": {
-        "name": "hydrocortisone"
-      }
-    },
-    {
-      "id": "0bba7179-80f8-4989-9e87-21c61ca22608",
-      "label": "Chemical",
-      "props": {
-        "name": "prochlorperazine"
-      }
-    },
-    {
-      "id": "61c9c6a5-6583-4e88-8426-30a79f4f58e9",
-      "label": "Chemical",
-      "props": {
-        "name": "phenytoin"
-      }
-    },
-    {
-      "id": "28d00b79-e9c8-455d-ae28-248dfd979249",
-      "label": "Chemical",
-      "props": {
-        "name": "lorazepam"
-      }
-    },
-    {
-      "id": "cf79eb69-e310-4fb9-a445-f1e92999c835",
-      "label": "Disease",
-      "props": {
-        "name": "cryptococcal meningitis"
-      }
-    },
-    {
-      "id": "ecc50846-23d9-4449-9ded-9a6aa050725a",
-      "label": "Disease",
-      "props": {
-        "name": "alcohol abuse"
-      }
-    },
-    {
-      "id": "bb12fbe9-3ad8-4b71-a1a6-6a4876023083",
-      "label": "Disease",
-      "props": {
-        "name": "alcohol intake"
-      }
-    },
-    {
-      "id": "a69fa064-f7b5-4dcb-849d-be335dac228c",
-      "label": "Disease",
-      "props": {
-        "name": "alcohol withdrawal"
-      }
-    },
-    {
-      "id": "e4de4337-3f41-492b-b242-6de0bcd9fd72",
-      "label": "Chemical",
-      "props": {
-        "name": "anthracycline"
-      }
-    },
-    {
-      "id": "2e00620c-82c5-496f-bbaf-830c1123e837",
-      "label": "Chemical",
-      "props": {
-        "name": "SM-5887"
-      }
-    },
-    {
-      "id": "56dc6d2d-1881-4f79-90e0-cd668b06fa08",
-      "label": "Chemical",
-      "props": {
-        "name": "doxorubicin"
-      }
-    },
-    {
-      "id": "c1bab7e8-f9be-45d8-a403-eb5f80abc949",
-      "label": "Disease",
-      "props": {
-        "name": "cardiomyopathy"
-      }
-    },
-    {
-      "id": "1c85505b-8e7b-4ad5-8e9b-754fecb2662b",
-      "label": "Disease",
-      "props": {
-        "name": "cardiotoxicity"
-      }
-    },
-    {
-      "id": "6ecda5a6-ab9a-427e-ab8e-ac6243229752",
-      "label": "Disease",
-      "props": {
-        "name": "Parkinson's disease"
-      }
-    },
-    {
-      "id": "1bd6a9e2-5280-4c7d-b9d6-c3c4ad14fb62",
-      "label": "Chemical",
-      "props": {
-        "name": "levodopa"
-      }
-    },
-    {
-      "id": "c807c2d1-34a5-46f6-8ea2-cf270fb8ca96",
-      "label": "Chemical",
-      "props": {
-        "name": "pallidotomy"
-      }
-    },
-    {
-      "id": "7019aac4-d318-40fd-8572-de34c3104612",
-      "label": "Disease",
-      "props": {
-        "name": "Parkinson's disease"
-      }
-    },
-    {
-      "id": "2723901d-2791-4bb2-aae7-57436916c7a9",
-      "label": "Disease",
-      "props": {
-        "name": "dyskinesias"
-      }
-    },
-    {
-      "id": "b59b9c90-0d6d-4e94-9188-a3c15261f2e2",
-      "label": "Disease",
-      "props": {
-        "name": "bradykinesia"
-      }
-    },
-    {
-      "id": "460b9461-3d99-4b43-8031-47a0d6d77b96",
-      "label": "Disease",
-      "props": {
-        "name": "rigidity"
-      }
-    },
-    {
-      "id": "02eb8dbd-8b88-401b-bfb1-2b5fb6adacbf",
-      "label": "Disease",
-      "props": {
-        "name": "postural stability"
-      }
-    },
-    {
-      "id": "ec0f230d-243d-451a-b243-63d16854065e",
-      "label": "Disease",
-      "props": {
-        "name": "gait"
-      }
-    },
-    {
-      "id": "d2e02056-66a1-48db-9445-2c3156e99ca4",
-      "label": "Chemical",
-      "props": {
-        "name": "Neuropeptide-Y"
-      }
-    },
-    {
-      "id": "45d3b5bc-1c75-4587-8f53-7e9a6361bdb4",
-      "label": "Chemical",
-      "props": {
-        "name": "Pilocarpine"
-      }
-    },
-    {
-      "id": "30ae10e5-ceea-4797-a653-771400835485",
-      "label": "Disease",
-      "props": {
-        "name": "Temporal lobe epilepsy"
-      }
-    },
-    {
-      "id": "6e03d185-92c6-49d7-843a-90821752034b",
-      "label": "Disease",
-      "props": {
-        "name": "Status epilepticus"
-      }
-    },
-    {
-      "id": "67de1f0d-e360-4df1-9678-681c7aebde88",
-      "label": "Disease",
-      "props": {
-        "name": "Seizure-like events"
-      }
-    },
-    {
-      "id": "ad182b2a-fcf9-42cc-b127-bb72ba0cf11f",
-      "label": "Disease",
-      "props": {
-        "name": "Hippocampal dentate gyrus"
-      }
-    },
-    {
-      "id": "552ff505-8fe9-4084-8f78-2f5bc34497ce",
-      "label": "Disease",
-      "props": {
-        "name": "Granule cells"
-      }
-    },
-    {
-      "id": "291dedcd-c0c0-42a4-848d-c120a1b75d94",
-      "label": "Disease",
-      "props": {
-        "name": "Mossy fibres"
-      }
-    },
-    {
-      "id": "014c2aed-ecba-4f42-b696-0d1fc07a73b1",
-      "label": "Disease",
-      "props": {
-        "name": "Entorhinal cortex"
-      }
-    },
-    {
-      "id": "d8e1dab6-6c6a-464f-9747-16ded7bee3b4",
-      "label": "Disease",
-      "props": {
-        "name": "Amygdala"
-      }
-    },
-    {
-      "id": "f0d75e1b-82bf-467b-bbad-1a094bda1a5b",
-      "label": "Disease",
-      "props": {
-        "name": "Sensorimotor areas"
-      }
-    },
-    {
-      "id": "9abc7900-95fa-40b4-9273-e86797895996",
-      "label": "Disease",
-      "props": {
-        "name": "Interneurons"
-      }
-    },
-    {
-      "id": "157a2432-cbdf-4077-9953-24cb312d5ded",
-      "label": "Disease",
-      "props": {
-        "name": "myopic"
-      }
-    },
-    {
-      "id": "a47cb274-6ddc-4d82-9883-36ce3a840fed",
-      "label": "Chemical",
-      "props": {
-        "name": "excimer laser"
-      }
-    },
-    {
-      "id": "3cf076d3-8ab0-4887-b88a-a5f07c9e0121",
-      "label": "Chemical",
-      "props": {
-        "name": "steroid"
-      }
-    },
-    {
-      "id": "2dd9f90f-e1b0-4248-863c-3f19fb85c9d4",
-      "label": "Disease",
-      "props": {
-        "name": "intraocular pressure"
-      }
-    },
-    {
-      "id": "e959311f-3c07-454d-afea-695962569ae9",
-      "label": "Chemical",
-      "props": {
-        "name": "corticosteroid"
-      }
-    },
-    {
-      "id": "2d0af18f-513c-4275-beda-31a43beb1e3a",
-      "label": "Chemical",
-      "props": {
-        "name": "liposomal daunorubicin"
-      }
-    },
-    {
-      "id": "f61eb1b2-7101-46b5-86ec-3f1f57885bf8",
-      "label": "Chemical",
-      "props": {
-        "name": "DaunoXome"
-      }
-    },
-    {
-      "id": "d3bb42de-c7eb-4e40-923e-e96b666c7eda",
-      "label": "Disease",
-      "props": {
-        "name": "Kaposi's sarcoma"
-      }
-    },
-    {
-      "id": "ef857aa6-f9f0-434a-b68a-ec7c6decbe4e",
-      "label": "Disease",
-      "props": {
-        "name": "AIDS"
-      }
-    },
-    {
-      "id": "5949c94d-6353-404e-a420-6fff18a329cb",
-      "label": "Disease",
-      "props": {
-        "name": "neutropenia"
-      }
-    },
-    {
-      "id": "4e8865cd-414e-4228-918e-ae2eac4911ff",
-      "label": "Chemical",
-      "props": {
-        "name": "ancrod"
-      }
-    },
-    {
-      "id": "e12e30eb-7053-43ff-9995-673ee1c2e9db",
-      "label": "Chemical",
-      "props": {
-        "name": "heparin"
-      }
-    },
-    {
-      "id": "0ffc67e6-aa4a-4a8a-bfd4-870b2000e262",
-      "label": "Disease",
-      "props": {
-        "name": "arterial thrombosis"
-      }
-    },
-    {
-      "id": "76c96d6d-9ae5-4d1f-9715-40021d99db85",
-      "label": "Disease",
-      "props": {
-        "name": "heparin-induced thrombosis"
-      }
-    },
-    {
-      "id": "c9673f37-ea9c-49e0-991e-4db77747cceb",
-      "label": "Disease",
-      "props": {
-        "name": "heparin-induced platelet aggregation"
-      }
-    },
-    {
-      "id": "7d192048-6548-44b6-bc78-dc0ce50a1c4b",
-      "label": "Disease",
-      "props": {
-        "name": "thrombosis syndrome"
-      }
-    },
-    {
-      "id": "32f6bc56-6fb7-46bf-8ee6-cda0784d8f25",
-      "label": "Chemical",
-      "props": {
-        "name": "flumazenil"
-      }
-    },
-    {
-      "id": "88e410c7-888d-42dc-afc9-f416a7cfd57b",
-      "label": "Chemical",
-      "props": {
-        "name": "benzodiazepine"
-      }
-    },
-    {
-      "id": "1cab8d5d-25ba-4e0f-bac4-5d63aab92d5c",
-      "label": "Chemical",
-      "props": {
-        "name": "tricyclic antidepressants"
-      }
-    },
-    {
-      "id": "d7a8aa40-682d-471a-978b-edcd3f0a91ce",
-      "label": "Disease",
-      "props": {
-        "name": "seizure"
-      }
-    },
-    {
-      "id": "3ba9570a-1345-4186-b7ed-06d0ffafc412",
-      "label": "Disease",
-      "props": {
-        "name": "cardiac arrhythmias"
-      }
-    },
-    {
-      "id": "5967a640-6c29-4025-a31d-e3a27d1ea8e8",
-      "label": "Disease",
-      "props": {
-        "name": "generalized tonic-clonic seizure"
-      }
-    },
-    {
-      "id": "202bbe0d-cb62-4d24-bd1f-60f44e1b538f",
-      "label": "Disease",
-      "props": {
-        "name": "neuropathy"
-      }
-    },
-    {
-      "id": "ac14c57f-fe39-44c0-88d3-ed28f4ce092b",
-      "label": "Chemical",
-      "props": {
-        "name": "isoniazid"
-      }
-    },
-    {
-      "id": "89982843-d320-45ce-bcaa-6be0212e6631",
-      "label": "Chemical",
-      "props": {
-        "name": "g ratio"
-      }
-    },
-    {
-      "id": "0a80b28a-deb8-488c-ae3b-29fcc46ae91d",
-      "label": "Chemical",
-      "props": {
-        "name": "fibre diameter"
-      }
-    },
-    {
-      "id": "406e73ab-cc2a-42be-8645-b8f9c8d69eff",
-      "label": "Chemical",
-      "props": {
-        "name": "axon diameter"
-      }
-    },
-    {
-      "id": "78a73eed-9c2e-46af-8c85-ccd4c4248b0d",
-      "label": "Chemical",
-      "props": {
-        "name": "myelin sheath"
-      }
-    },
-    {
-      "id": "619436b9-9590-4fc2-95de-4eb973541d11",
-      "label": "Chemical",
-      "props": {
-        "name": "iopentol"
-      }
-    },
-    {
-      "id": "bfae6411-9152-4198-8aa2-7da94c25d28e",
-      "label": "Chemical",
-      "props": {
-        "name": "iohexol"
-      }
-    },
-    {
-      "id": "8e34c0cc-ee79-494a-8c25-f6fff8a3aa94",
-      "label": "Chemical",
-      "props": {
-        "name": "metrizoate"
-      }
-    },
-    {
-      "id": "1fb362a8-e38b-48aa-a661-96ad0504d198",
-      "label": "Disease",
-      "props": {
-        "name": "ventricular fibrillation"
-      }
-    },
-    {
-      "id": "7c680868-dfde-4a6a-96e0-85824e903919",
-      "label": "Disease",
-      "props": {
-        "name": "aortic blood pressure"
-      }
-    },
-    {
-      "id": "475c3fd7-4872-45d0-958c-945f0be38013",
-      "label": "Disease",
-      "props": {
-        "name": "cerebral venous thrombosis"
-      }
-    },
-    {
-      "id": "466a67bf-5998-44f8-a9d4-c545268588e9",
-      "label": "Chemical",
-      "props": {
-        "name": "birth control pills"
-      }
-    },
-    {
-      "id": "08d77061-5133-4efc-a412-67d18a16bd21",
-      "label": "Chemical",
-      "props": {
-        "name": "low-dose",
-        "dose": "low"
-      }
-    },
-    {
-      "id": "20f78a72-7e1d-4d10-9525-62d86e90c6fa",
-      "label": "Chemical",
-      "props": {
-        "name": "oral contraceptive pills"
-      }
-    },
-    {
-      "id": "fa8a81d7-4190-4bb0-9526-7e14bde8688b",
-      "label": "Chemical",
-      "props": {
-        "name": "MRI"
-      }
-    },
-    {
-      "id": "26d1e1f0-1d3c-4e2e-9c07-d42408c63f08",
-      "label": "Chemical",
-      "props": {
-        "name": "arterial angiography"
-      }
-    },
-    {
-      "id": "5b1e37b3-8c21-4c46-bfba-0f7ba1973662",
-      "label": "Chemical",
-      "props": {
-        "name": "internal cerebral veins"
-      }
-    },
-    {
-      "id": "4dff108e-7c6c-4a5f-acc3-0b06fd4b9e47",
-      "label": "Chemical",
-      "props": {
-        "name": "vein of Galen"
-      }
-    },
-    {
-      "id": "434ef821-0654-4c82-a333-3c14f1904e98",
-      "label": "Chemical",
-      "props": {
-        "name": "straight sinus"
-      }
-    },
-    {
-      "id": "08288039-2aae-499a-acdf-7d06260c2b17",
+      "id": "da613df0-2900-4d9e-b452-b7e015865411",
       "label": "Chemical",
       "props": {
-        "name": "myocardial contrast echocardiography"
+        "name": "Famotidine",
+        "meshId": "D004357"
       }
     },
     {
-      "id": "ee5e9814-41e5-4536-8995-1e3be49ee54c",
-      "label": "Chemical",
-      "props": {
-        "name": "thallium-201"
-      }
-    },
-    {
-      "id": "b70d3df6-2cf5-476c-b824-1a3d78418db9",
-      "label": "Disease",
-      "props": {
-        "name": "coronary stenosis"
-      }
-    },
-    {
-      "id": "1845db1d-8965-4638-abc1-ab7ba7f30651",
+      "id": "4d8129d0-a77d-454b-81ec-bb431f7ab2be",
       "label": "Disease",
       "props": {
-        "name": "myocardial underperfusion"
+        "name": "delirium"
       }
     },
     {
-      "id": "a3af8228-5611-4ad3-89ff-1ca749a8d05f",
+      "id": "ed5ab606-16fc-4454-8f07-cb3ee6549094",
       "label": "Disease",
-      "props": {
-        "name": "dipyridamole-induced hyperemia"
-      }
-    },
-    {
-      "id": "882dd4ff-629d-45a2-a668-b643c2602f1f",
-      "label": "Chemical",
-      "props": {
-        "name": "sonicated albumin"
-      }
-    },
-    {
-      "id": "20681292-8acb-4549-83f8-7b36a938be01",
-      "label": "Chemical",
-      "props": {
-        "name": "single-photon emission tomography"
-      }
-    },
-    {
-      "id": "883b7091-f564-465c-b2c3-6197688be873",
-      "label": "Chemical",
       "props": {
-        "name": "SPECT"
+        "name": "stress ulcers"
       }
     },
     {
-      "id": "13b27e41-968c-45c8-a839-a23416380ae5",
+      "id": "ea6a65dd-11c8-4417-873f-7c6ed3afec9c",
       "label": "Chemical",
-      "props": {
-        "name": "furosemide"
-      }
-    },
-    {
-      "id": "e07b8699-57e2-4819-8b7d-3415182369bf",
-      "label": "Disease",
-      "props": {
-        "name": "radiocontrast nephropathy"
-      }
-    },
-    {
-      "id": "da723a2b-b5ef-4e96-a426-60c439498879",
-      "label": "Disease",
       "props": {
-        "name": "renal insufficiency"
+        "name": "Indomethacin"
       }
     },
     {
-      "id": "d30fe888-efa9-4cf8-8f20-28563ed65165",
+      "id": "8f0d16c0-2cd4-4666-aa4c-aa6bdde95ec6",
       "label": "Disease",
       "props": {
-        "name": "renal failure"
+        "name": "hypotension"
       }
     },
     {
-      "id": "c0bb12e4-72f8-4411-a9fa-89bff9d57ec9",
+      "id": "98f07998-2bcb-480a-a183-44e45ca04d3f",
       "label": "Chemical",
       "props": {
-        "name": "serum creatinine"
+        "name": "sodium"
       }
     },
     {
-      "id": "07fbf052-bd58-4c3f-bcad-a2e18bbbdfaf",
+      "id": "be7945f1-5923-4e94-a650-d5eff91f1f2f",
       "label": "Chemical",
-      "props": {
-        "name": "lithium"
-      }
-    },
-    {
-      "id": "0712c3cc-9ade-4dd2-ba27-0903a4d7dd35",
-      "label": "Disease",
       "props": {
-        "name": "diabetes insipidus"
+        "name": "volume"
       }
     },
     {
-      "id": "40eab683-e6ae-44a5-88a7-97f04a0d7762",
+      "id": "aafe8807-bbcf-41e4-9ff5-e5aa379ea929",
       "label": "Disease",
       "props": {
-        "name": "necropsy"
+        "name": "plasma renin activity"
       }
     },
     {
-      "id": "3c090fed-aa42-49ac-a6e1-6ad4472cf421",
+      "id": "3adc81d2-d702-4462-b753-e910e639692c",
       "label": "Disease",
       "props": {
-        "name": "distal nephron"
+        "name": "systolic blood pressure"
       }
     },
     {
-      "id": "96fe0261-ad77-4fcc-91bf-b7b17af333bd",
+      "id": "f2ce5ab5-ba4c-4ba2-8518-751cf113fde1",
       "label": "Chemical",
-      "props": {
-        "name": "oral contraceptives"
-      }
-    },
-    {
-      "id": "c1ac007b-b983-459e-a0e4-29612ac10787",
-      "label": "Chemical",
-      "props": {
-        "name": "oral contraceptive steroids"
-      }
-    },
-    {
-      "id": "b242dad9-461d-4a15-82c2-dc13bb493db0",
-      "label": "Disease",
-      "props": {
-        "name": "liver tumors"
-      }
-    },
-    {
-      "id": "ed99b618-c080-49aa-8d63-666911939078",
-      "label": "Disease",
-      "props": {
-        "name": "focal nodular hyperplasia"
-      }
-    },
-    {
-      "id": "59d06a4b-5b8d-4cb1-9c4a-4b72d42412ae",
-      "label": "Disease",
       "props": {
-        "name": "adenoma"
+        "name": "prostaglandin"
       }
     },
     {
-      "id": "d6bbc776-a1c7-490d-8819-4093677c7a3f",
+      "id": "bbb049d4-9d1d-4d2b-8817-bd482861b3e9",
       "label": "Disease",
       "props": {
-        "name": "hamartoma"
+        "name": "renin-angiotensin system"
       }
     },
     {
-      "id": "a8bc9746-c075-4d64-ab17-44bb98727538",
+      "id": "b5fbc2c0-5a36-4853-97be-49e9cf785af5",
       "label": "Disease",
-      "props": {
-        "name": "hepatoma"
-      }
-    },
-    {
-      "id": "431e2518-15c0-41da-9f73-ccd178a4173b",
-      "label": "Chemical",
       "props": {
-        "name": "everolimus"
+        "name": "scleroderma renal crisis"
       }
     },
     {
-      "id": "c75fcf99-f09c-48ea-8b68-48de007e6135",
+      "id": "d3704624-ba69-4e9b-9e85-1786249a7b41",
       "label": "Chemical",
       "props": {
         "name": "tacrolimus"
       }
     },
     {
-      "id": "3d13b4ab-0074-43e6-bb99-b7e0eebb2ff6",
+      "id": "f6c7bb67-5325-43bf-b5b4-f86858bbef1b",
       "label": "Chemical",
       "props": {
-        "name": "methotrexate"
+        "name": "prednisolone"
       }
     },
     {
-      "id": "6b9613ff-5c21-41d7-8592-0ba33136e49c",
-      "label": "Chemical",
-      "props": {
-        "name": "sirolimus"
-      }
-    },
-    {
-      "id": "cbac65ab-da02-46bd-ab24-4f54041c7df4",
+      "id": "b1aeae6a-5aa6-492c-9ffb-7e643d85de54",
       "label": "Disease",
       "props": {
-        "name": "graft-versus-host disease"
+        "name": "systemic sclerosis"
       }
     },
     {
-      "id": "e1506d56-4427-4ce8-ada1-723ce74d6b48",
+      "id": "32bd1009-21cd-4b20-b302-57f1442165c2",
       "label": "Disease",
       "props": {
-        "name": "sinusoidal obstruction syndrome"
+        "name": "renal replacement therapy"
       }
     },
     {
-      "id": "111aa5ce-57b3-4106-b264-4dbede97a11c",
+      "id": "5883d366-829d-4052-8c22-a5137e7db71c",
+      "label": "Chemical",
+      "props": {
+        "name": "corticosteroid"
+      }
+    },
+    {
+      "id": "27ce2e0c-8cb8-40ae-a3b6-2b426690f329",
       "label": "Disease",
       "props": {
-        "name": "microangiopathy"
+        "name": "thrombotic microangiopathy"
       }
     },
     {
-      "id": "c01a9802-9ddb-45fe-8297-4f5321a6cd4e",
+      "id": "e6d7c2b7-9581-48db-84f6-260b150972c2",
+      "label": "Chemical",
+      "props": {
+        "name": "cyclosporine"
+      }
+    },
+    {
+      "id": "b79598db-faa6-4831-af73-14acda20f1f9",
+      "label": "Chemical",
+      "props": {
+        "name": "corticosteroids"
+      }
+    },
+    {
+      "id": "93f89f27-7178-4ebd-a604-342f7dffe1e2",
+      "label": "Chemical",
+      "props": {
+        "name": "methamphetamine",
+        "meshId": "D001241"
+      }
+    },
+    {
+      "id": "58a2549c-cf5a-4d9f-b8fe-96569607befe",
       "label": "Disease",
       "props": {
-        "name": "myelodysplastic syndrome"
+        "name": "methamphetamine psychosis"
       }
     },
     {
-      "id": "435af5a2-bd49-458b-b7b9-a2bf5d900252",
+      "id": "f2dab2fb-0da5-4549-ad30-0e801f0f021d",
       "label": "Disease",
       "props": {
-        "name": "acute myeloid leukemia"
+        "name": "methamphetamine dependence"
       }
     },
     {
-      "id": "b3b8212f-478c-4b2c-b698-df94d4d3a499",
-      "label": "Chemical",
-      "props": {
-        "name": "Loreclezole"
-      }
-    },
-    {
-      "id": "fc62278e-d8f5-477c-9250-9e8d2d5a2e0a",
-      "label": "Chemical",
-      "props": {
-        "name": "Valproate"
-      }
-    },
-    {
-      "id": "35b1a468-a4e3-4517-838b-c4019986614f",
-      "label": "Chemical",
-      "props": {
-        "name": "Clonazepam"
-      }
-    },
-    {
-      "id": "517f6c4d-da7a-4771-b8b0-a9239b6b6598",
-      "label": "Chemical",
-      "props": {
-        "name": "Carbamazepine"
-      }
-    },
-    {
-      "id": "598fb8d6-47ac-4da3-a22d-e9b5ba5a1106",
-      "label": "Chemical",
-      "props": {
-        "name": "Bicuculline"
-      }
-    },
-    {
-      "id": "11cdb9a1-8381-4b04-94a0-127082a5093b",
-      "label": "Chemical",
-      "props": {
-        "name": "N-methyl-D-aspartic acid"
-      }
-    },
-    {
-      "id": "022430e9-5edc-4f3d-bfbb-40e8dd28973d",
-      "label": "Chemical",
-      "props": {
-        "name": "BAY k-8644"
-      }
-    },
-    {
-      "id": "522464cd-39db-4295-818a-b9db6e278279",
-      "label": "Chemical",
-      "props": {
-        "name": "Aminophylline"
-      }
-    },
-    {
-      "id": "2b57cda3-d5a8-4af8-9a87-3fd0ca89b692",
+      "id": "106e9d4a-713a-4e05-aff6-e1ab39970019",
       "label": "Disease",
       "props": {
-        "name": "Amygdala-kindled rats"
+        "name": "major depressive disorder"
       }
     },
     {
-      "id": "db2d4f2b-2412-4626-a3eb-47ec0c0f0501",
+      "id": "fd639ddf-b4ee-4afd-9106-6e01be5b2385",
+      "label": "Disease",
+      "props": {
+        "name": "bipolar disorder"
+      }
+    },
+    {
+      "id": "02e9b917-4886-4534-bb45-ef84d381a3be",
+      "label": "Disease",
+      "props": {
+        "name": "antisocial personality disorder"
+      }
+    },
+    {
+      "id": "35facd0a-0ad3-4d0d-954b-c7bc9b1a38ce",
+      "label": "Disease",
+      "props": {
+        "name": "methamphetamine-induced psychosis"
+      }
+    },
+    {
+      "id": "79c62570-1dad-4129-9cf1-eb1bc024ecf3",
+      "label": "Disease",
+      "props": {
+        "name": "psychotic symptoms"
+      }
+    },
+    {
+      "id": "94cd6047-8506-4e61-be40-5d9e36175d21",
       "label": "Chemical",
       "props": {
-        "name": "bupropion"
+        "name": "methamphetamine uses"
       }
     },
     {
-      "id": "7ed5a028-3600-4c78-9134-e38d13799d3d",
+      "id": "d6dbaeda-1123-4efb-a430-a53ecf63710b",
+      "label": "Disease",
+      "props": {
+        "name": "Parkinson's disease"
+      }
+    },
+    {
+      "id": "2d3f4789-8876-48d5-b514-a96bad1fd1f9",
+      "label": "Disease",
+      "props": {
+        "name": "levodopa-induced dyskinesias"
+      }
+    },
+    {
+      "id": "c66283a5-9c54-4161-ae1a-74ba5769692d",
+      "label": "Disease",
+      "props": {
+        "name": "cerebellar sensory processing alterations"
+      }
+    },
+    {
+      "id": "9c52391e-fe88-4c3f-9610-4f5250f110e8",
+      "label": "Disease",
+      "props": {
+        "name": "motor cortical plasticity"
+      }
+    },
+    {
+      "id": "2b7cfee4-bd78-487d-ab80-12145a1107c9",
       "label": "Chemical",
       "props": {
-        "name": "carbimazole"
+        "name": "primary motor cortex"
       }
     },
     {
-      "id": "26db3c47-aabe-4b0e-900d-174aa9540d39",
+      "id": "98b75bbb-6f83-44ee-8f96-79814c8108b3",
       "label": "Chemical",
       "props": {
-        "name": "propranolol"
+        "name": "M1"
       }
     },
     {
-      "id": "0ada673e-6cb3-4b5b-b4ea-730599b3b4a9",
-      "label": "Disease",
-      "props": {
-        "name": "hyperthyroidism"
-      }
-    },
-    {
-      "id": "2519cbdd-e00f-4dee-985b-99f04484eb50",
-      "label": "Disease",
-      "props": {
-        "name": "acute liver failure"
-      }
-    },
-    {
-      "id": "39382540-1a1a-4152-870b-85f7d8682a18",
-      "label": "Disease",
-      "props": {
-        "name": "sepsis"
-      }
-    },
-    {
-      "id": "158db1f1-cb15-4782-bb5f-a99375a5771f",
-      "label": "Disease",
-      "props": {
-        "name": "coagulopathy"
-      }
-    },
-    {
-      "id": "5317a183-4343-4e7f-a804-dce4b5bf1473",
+      "id": "8c2fdbe6-fdea-4316-9052-fb2d23d50091",
       "label": "Chemical",
       "props": {
-        "name": "hormone therapy"
+        "name": "paired associative stimulation"
       }
     },
     {
-      "id": "d93b8164-c1ee-47bf-ab29-4bb95d158242",
+      "id": "10a510dc-a48c-426d-8a01-e6010a655ed6",
+      "label": "Chemical",
+      "props": {
+        "name": "inhibitory cerebellar stimulation"
+      }
+    },
+    {
+      "id": "689f9690-4029-4eb3-b9c3-e198ce45a000",
+      "label": "Chemical",
+      "props": {
+        "name": "sensory component"
+      }
+    },
+    {
+      "id": "10fc4e68-4ce1-4e26-a25c-8b95b27d2642",
+      "label": "Chemical",
+      "props": {
+        "name": "basal ganglia signals"
+      }
+    },
+    {
+      "id": "fbc20e1f-978a-48a8-bcec-b337df277527",
+      "label": "Chemical",
+      "props": {
+        "name": "abnormal basal ganglia signals"
+      }
+    },
+    {
+      "id": "40ef4fce-3c34-4f64-a4b1-fc8290c66416",
       "label": "Disease",
       "props": {
-        "name": "cardiovascular disease"
+        "name": "abnormal involuntary movements"
       }
     },
     {
-      "id": "1c0633cc-a9f5-4b2c-ba29-c2749c53f482",
+      "id": "cf94bf23-bf87-4a03-81a9-0192facb2158",
       "label": "Disease",
       "props": {
-        "name": "osteoporosis"
+        "name": "LIDs"
       }
     },
     {
-      "id": "8d8a3ca6-256f-4ed6-9dc7-da3254109c42",
+      "id": "eebd3463-abaf-4e43-905a-a690366402a8",
+      "label": "Chemical",
+      "props": {
+        "name": "PAS"
+      }
+    },
+    {
+      "id": "fd27bdb0-584e-4b33-b39b-740b51404eb4",
+      "label": "Chemical",
+      "props": {
+        "name": "cerebellar stimulation"
+      }
+    },
+    {
+      "id": "3fc0f43a-f635-4974-9e0c-681c7d6358f5",
+      "label": "Chemical",
+      "props": {
+        "name": "P2X3"
+      }
+    },
+    {
+      "id": "3cf6d7fe-fcc9-4238-a56b-a269773e7d6c",
+      "label": "Chemical",
+      "props": {
+        "name": "NK1"
+      }
+    },
+    {
+      "id": "8651a253-86c4-4932-97db-4dc2bc561ffc",
+      "label": "Chemical",
+      "props": {
+        "name": "cyclophosphamide"
+      }
+    },
+    {
+      "id": "cd2f1bc2-116a-4f08-873d-b01eb26539ea",
+      "label": "Chemical",
+      "props": {
+        "name": "Suramin"
+      }
+    },
+    {
+      "id": "41cb6bea-e58e-4f68-9965-c61627361fef",
+      "label": "Chemical",
+      "props": {
+        "name": "GR 82334"
+      }
+    },
+    {
+      "id": "0bca163b-e259-4769-8fc0-38fa9751f388",
       "label": "Disease",
       "props": {
-        "name": "dementia"
+        "name": "cystitis"
       }
     },
     {
-      "id": "0ff1fb24-0b05-4c89-a5cf-3d9bb478de22",
+      "id": "bb0c8f98-1524-4483-b070-46f59f2cec0c",
+      "label": "Chemical",
+      "props": {
+        "name": "clopidogrel",
+        "meshId": "D000071"
+      }
+    },
+    {
+      "id": "5261559a-cdce-4acb-98fe-d105f986c1d2",
+      "label": "Disease",
+      "props": {
+        "name": "acute hepatitis"
+      }
+    },
+    {
+      "id": "76921a2d-4fe2-45ee-8a1a-66d4e5b98633",
+      "label": "Disease",
+      "props": {
+        "name": "hepatotoxicity"
+      }
+    },
+    {
+      "id": "5a08864e-f36e-4707-a3fc-af7f5d64e757",
+      "label": "Disease",
+      "props": {
+        "name": "hepatic injury"
+      }
+    },
+    {
+      "id": "6f30d5f4-7c54-42ea-ba7c-f7683ab9d586",
+      "label": "Disease",
+      "props": {
+        "name": "clopidogrel-related acute hepatitis"
+      }
+    },
+    {
+      "id": "a65957a3-9287-482d-8935-e85d14ab2523",
+      "label": "Chemical",
+      "props": {
+        "name": "Bortezomib"
+      }
+    },
+    {
+      "id": "3204a61b-e333-4525-9a84-8998b6225c4c",
+      "label": "Chemical",
+      "props": {
+        "name": "dexamethasone"
+      }
+    },
+    {
+      "id": "867b7b4e-e81a-4411-aebb-c4d82c95c062",
+      "label": "Disease",
+      "props": {
+        "name": "multiple myeloma"
+      }
+    },
+    {
+      "id": "77376817-6743-4e61-8525-379536c24a13",
+      "label": "Disease",
+      "props": {
+        "name": "relapsed/refractory multiple myeloma"
+      }
+    },
+    {
+      "id": "0918d442-7500-4e32-85bb-784ec0f9248a",
+      "label": "Disease",
+      "props": {
+        "name": "peripheral neuropathy"
+      }
+    },
+    {
+      "id": "f52d97e8-d042-4172-b7bd-6ca6f7bbdd5a",
+      "label": "Disease",
+      "props": {
+        "name": "progression-free survival"
+      }
+    },
+    {
+      "id": "565a583a-ae07-41d8-ba00-d8ba2bed3f51",
+      "label": "Disease",
+      "props": {
+        "name": "overall survival"
+      }
+    },
+    {
+      "id": "8fed861d-ef52-4ef7-833d-1d216db387b6",
+      "label": "Chemical",
+      "props": {
+        "name": "Bisphenol A",
+        "meshId": "D000001"
+      }
+    },
+    {
+      "id": "b60e3599-8d3f-4a95-8045-87f3673ec707",
+      "label": "Chemical",
+      "props": {
+        "name": "BPA",
+        "meshId": "D000001"
+      }
+    },
+    {
+      "id": "3a6ee307-448f-46f4-9bd9-252ab06af36c",
+      "label": "Disease",
+      "props": {
+        "name": "anxiety-like behavior"
+      }
+    },
+    {
+      "id": "ebddcdcf-7a32-477f-85e4-616b662aeff0",
+      "label": "Chemical",
+      "props": {
+        "name": "acetylcholinesterase",
+        "meshId": "D000001"
+      }
+    },
+    {
+      "id": "815be20b-8f26-458a-b36e-ff8789d84505",
+      "label": "Chemical",
+      "props": {
+        "name": "AChE",
+        "meshId": "D000001"
+      }
+    },
+    {
+      "id": "d6f0636f-0216-41c2-bfa7-0f637d301e8d",
+      "label": "Disease",
+      "props": {
+        "name": "pubertal exposure"
+      }
+    },
+    {
+      "id": "e1345da0-f01f-49ba-b20a-bd42f6fa9fdc",
+      "label": "Disease",
+      "props": {
+        "name": "hippocampus"
+      }
+    },
+    {
+      "id": "0a0af520-0fac-4392-ae98-99d97012ea76",
+      "label": "Disease",
+      "props": {
+        "name": "prefrontal cortex"
+      }
+    },
+    {
+      "id": "865a63d7-d42d-4f09-bb81-ddfb4fea29c1",
+      "label": "Disease",
+      "props": {
+        "name": "hypothalamus"
+      }
+    },
+    {
+      "id": "a705fa2a-77ba-40ea-9e79-68330e314e7f",
+      "label": "Disease",
+      "props": {
+        "name": "cerebellum"
+      }
+    },
+    {
+      "id": "d259e577-9d73-46f1-a0e1-c5ed294a29ae",
+      "label": "Disease",
+      "props": {
+        "name": "light/dark test"
+      }
+    },
+    {
+      "id": "2f4ac672-275b-4001-ae77-ef3e904d08d2",
+      "label": "Disease",
+      "props": {
+        "name": "elevated plus maze"
+      }
+    },
+    {
+      "id": "2c554242-8e91-4ad9-a43a-3d88c346ecba",
+      "label": "Disease",
+      "props": {
+        "name": "postnatal day"
+      }
+    },
+    {
+      "id": "ca8c00d5-ea53-4279-88aa-8809d8e39e47",
+      "label": "Disease",
+      "props": {
+        "name": "PND"
+      }
+    },
+    {
+      "id": "5835c1a6-cdd3-4354-b53f-f181175cb262",
+      "label": "Disease",
+      "props": {
+        "name": "adult male mice"
+      }
+    },
+    {
+      "id": "49b8f12c-bfd7-4dde-8543-1acdb0a72dea",
+      "label": "Chemical",
+      "props": {
+        "name": "Solidago virgaurea"
+      }
+    },
+    {
+      "id": "52a89ad7-45c2-4cdf-9f22-f4e9351ffb5c",
+      "label": "Chemical",
+      "props": {
+        "name": "isoproterenol"
+      }
+    },
+    {
+      "id": "b6b2c691-0bd8-4573-bcd2-f280d9ac8fdd",
+      "label": "Chemical",
+      "props": {
+        "name": "Captopril"
+      }
+    },
+    {
+      "id": "948825bb-adb6-4874-8df4-5e98a92d3ca9",
+      "label": "Disease",
+      "props": {
+        "name": "cardiovascular diseases"
+      }
+    },
+    {
+      "id": "c1c0b1cd-6cc2-41e5-8bda-15820c7352c9",
+      "label": "Chemical",
+      "props": {
+        "name": "lenalidomide"
+      }
+    },
+    {
+      "id": "a13b3b1f-733c-4205-9661-c0b2d769e701",
+      "label": "Chemical",
+      "props": {
+        "name": "dexamethasone"
+      }
+    },
+    {
+      "id": "98324c59-6ec7-4580-8b7c-c90515198e76",
+      "label": "Disease",
+      "props": {
+        "name": "multiple myeloma"
+      }
+    },
+    {
+      "id": "9088c0d4-ec69-41bc-ab2a-784818b054bf",
+      "label": "Chemical",
+      "props": {
+        "name": "thalidomide"
+      }
+    },
+    {
+      "id": "d4b07790-39d9-434e-abf9-4f8fe4200000",
+      "label": "Chemical",
+      "props": {
+        "name": "bortezomib"
+      }
+    },
+    {
+      "id": "87ab098f-8d9b-4245-b33a-b986770dec86",
+      "label": "Disease",
+      "props": {
+        "name": "humoral immunity"
+      }
+    },
+    {
+      "id": "f681d3f8-b51a-41d1-b5fe-60574eca9662",
+      "label": "Disease",
+      "props": {
+        "name": "myelosuppression"
+      }
+    },
+    {
+      "id": "05901811-aa22-4603-ba50-fae96a1a1fb7",
+      "label": "Disease",
+      "props": {
+        "name": "deep vein thrombosis"
+      }
+    },
+    {
+      "id": "d8f185d1-1dc6-4ea5-81af-fe9bb70c30ea",
+      "label": "Disease",
+      "props": {
+        "name": "peripheral neuropathy"
+      }
+    },
+    {
+      "id": "9b1b1f56-57c5-4cbe-9bb0-a8d155b242e5",
+      "label": "Disease",
+      "props": {
+        "name": "relapsed/refractory multiple myeloma"
+      }
+    },
+    {
+      "id": "4174ad5c-42b1-4de4-8c47-2c6c1c64d19c",
+      "label": "Disease",
+      "props": {
+        "name": "partial response"
+      }
+    },
+    {
+      "id": "e8603c13-5e8f-4331-9167-e511094a99b6",
+      "label": "Disease",
+      "props": {
+        "name": "complete response"
+      }
+    },
+    {
+      "id": "aad34654-b738-4104-8d32-51c5d3ab8abd",
+      "label": "Disease",
+      "props": {
+        "name": "stable disease"
+      }
+    },
+    {
+      "id": "2f7d2944-d490-4048-87ac-082261952646",
+      "label": "Chemical",
+      "props": {
+        "name": "ifosfamide",
+        "meshId": "D000071"
+      }
+    },
+    {
+      "id": "9d076753-0ac9-4377-9a7f-ccd36b2f59dd",
+      "label": "Chemical",
+      "props": {
+        "name": "mesna",
+        "meshId": "D008625"
+      }
+    },
+    {
+      "id": "900270f7-8078-4b96-8599-d291ead83580",
+      "label": "Chemical",
+      "props": {
+        "name": "sodium 2-sulfanylethanesulfonate",
+        "meshId": "D008625"
+      }
+    },
+    {
+      "id": "76baf27d-e3bc-4797-a22d-742621c365ff",
+      "label": "Disease",
+      "props": {
+        "name": "hemorrhagic cystitis"
+      }
+    },
+    {
+      "id": "5a6ace06-8ea3-49e6-b292-6f6cc4145263",
+      "label": "Disease",
+      "props": {
+        "name": "sister chromatid exchanges"
+      }
+    },
+    {
+      "id": "4421e550-0ebe-4089-8614-b22bc4aeff57",
+      "label": "Disease",
+      "props": {
+        "name": "sister chromatid exchanges (SCEs)"
+      }
+    },
+    {
+      "id": "aaab84cd-9bec-49e3-95c6-c0cac93a0636",
+      "label": "Disease",
+      "props": {
+        "name": "proliferation rate index"
+      }
+    },
+    {
+      "id": "fb3f0cd2-7a40-461f-ad14-990ef106e550",
+      "label": "Disease",
+      "props": {
+        "name": "mitotic index"
+      }
+    },
+    {
+      "id": "04e01ded-6312-4863-b089-c2ecea65762c",
+      "label": "Chemical",
+      "props": {
+        "name": "levodopa"
+      }
+    },
+    {
+      "id": "7397bb7d-8e30-483a-9794-cbb5724c580d",
+      "label": "Disease",
+      "props": {
+        "name": "Parkinson's disease"
+      }
+    },
+    {
+      "id": "4e4e611b-a49f-49ff-894c-46d96c1cbbe4",
+      "label": "Disease",
+      "props": {
+        "name": "levodopa-induced dyskinesia"
+      }
+    },
+    {
+      "id": "18615634-7817-4c73-856b-426d06b4ae03",
+      "label": "Disease",
+      "props": {
+        "name": "motor fluctuations"
+      }
+    },
+    {
+      "id": "28d0c937-7ed8-406a-a483-44c5f9dfb177",
+      "label": "Chemical",
+      "props": {
+        "name": "levodopa therapy"
+      }
+    },
+    {
+      "id": "d0bd5d5e-851e-43d7-a03c-c653368cfee0",
+      "label": "Chemical",
+      "props": {
+        "name": "UPDRS questionnaires"
+      }
+    },
+    {
+      "id": "229f6f05-7c7c-45bb-accc-2b2970031a74",
+      "label": "Chemical",
+      "props": {
+        "name": "levodopa dose"
+      }
+    },
+    {
+      "id": "c0c7fd42-87e6-42ce-b005-e7060185ae4e",
+      "label": "Disease",
+      "props": {
+        "name": "onset age"
+      }
+    },
+    {
+      "id": "eb01293e-15ae-4715-b192-2c177f9a1cb1",
+      "label": "Disease",
+      "props": {
+        "name": "disease duration"
+      }
+    },
+    {
+      "id": "a11d1e5c-3b6c-42b6-8662-9229285539ad",
+      "label": "Disease",
+      "props": {
+        "name": "AL amyloidosis"
+      }
+    },
+    {
+      "id": "b7426efe-e548-4338-91e4-328e41f41af9",
+      "label": "Disease",
+      "props": {
+        "name": "proteinuria"
+      }
+    },
+    {
+      "id": "b19b1657-093c-4873-a2b8-34048790f960",
+      "label": "Chemical",
+      "props": {
+        "name": "everolimus"
+      }
+    },
+    {
+      "id": "d0ee1ebd-e2ba-4e55-8c67-6c4f98524913",
+      "label": "Chemical",
+      "props": {
+        "name": "mTOR-i"
+      }
+    },
+    {
+      "id": "fa4329e3-75ba-4103-a2f2-6a3a90207686",
+      "label": "Chemical",
+      "props": {
+        "name": "tacrolimus"
+      }
+    },
+    {
+      "id": "eb5d8cb0-54ce-49cb-9dd6-b253f1ec9846",
+      "label": "Disease",
+      "props": {
+        "name": "glomerulopathy"
+      }
+    },
+    {
+      "id": "f7418b44-0e42-4173-9891-2adc2e2b9ed2",
+      "label": "Disease",
+      "props": {
+        "name": "interstitial fibrosis and tubular atrophy"
+      }
+    },
+    {
+      "id": "5beb26a5-d854-4998-9ca8-5ec204265e37",
+      "label": "Disease",
+      "props": {
+        "name": "acute or chronic rejection"
+      }
+    },
+    {
+      "id": "bf40a4b5-5b00-43fe-991f-0d25fa317898",
+      "label": "Disease",
+      "props": {
+        "name": "monoclonal gammapathy of undetermined significance"
+      }
+    },
+    {
+      "id": "4bce2587-961c-44fe-8d8e-f9c908417afd",
+      "label": "Chemical",
+      "props": {
+        "name": "tenofovir disoproxil fumarate",
+        "meshId": "D000070"
+      }
+    },
+    {
+      "id": "509c4aa1-931d-4326-bbe8-ba2c1fcac9cf",
+      "label": "Chemical",
+      "props": {
+        "name": "tenofovir",
+        "meshId": "D000070"
+      }
+    },
+    {
+      "id": "7174f422-7da5-430c-a9b5-12790f3f8b56",
+      "label": "Disease",
+      "props": {
+        "name": "kidney injury"
+      }
+    },
+    {
+      "id": "373cb850-6f5c-4c4a-af0a-343fa2cb3456",
+      "label": "Disease",
+      "props": {
+        "name": "kidney syndromes"
+      }
+    },
+    {
+      "id": "76ae1d6e-6390-4892-b206-fda993c981d5",
+      "label": "Disease",
+      "props": {
+        "name": "acute kidney injury"
+      }
+    },
+    {
+      "id": "20d2121b-5ea1-4086-ac08-87350b862f8b",
+      "label": "Disease",
+      "props": {
+        "name": "kidney tubular dysfunction"
+      }
+    },
+    {
+      "id": "8aaa1b43-2e74-433d-9e87-0f4f01699283",
+      "label": "Disease",
+      "props": {
+        "name": "Fanconi syndrome"
+      }
+    },
+    {
+      "id": "2ae0d0d8-96ae-4fc6-90b3-4ce9c6027b34",
+      "label": "Disease",
+      "props": {
+        "name": "glomerular dysfunction"
+      }
+    },
+    {
+      "id": "a88a3ad7-edf9-4ea4-a854-0b56e590134c",
+      "label": "Disease",
+      "props": {
+        "name": "HIV"
+      }
+    },
+    {
+      "id": "bb769ee7-3774-4971-8419-e84e8e9071e5",
+      "label": "Disease",
+      "props": {
+        "name": "delirium"
+      }
+    },
+    {
+      "id": "4e4187e1-392a-44e8-8284-eb8bde75a515",
+      "label": "Chemical",
+      "props": {
+        "name": "thiopentone"
+      }
+    },
+    {
+      "id": "fe16c829-6fe0-407a-a546-ddea18b28a39",
+      "label": "Chemical",
+      "props": {
+        "name": "propofol"
+      }
+    },
+    {
+      "id": "7d1fae9a-e724-4787-86b1-7f8ff3018458",
+      "label": "Disease",
+      "props": {
+        "name": "postoperative delirium"
+      }
+    },
+    {
+      "id": "c9169821-e499-470b-b25f-bb1d761651d4",
+      "label": "Disease",
+      "props": {
+        "name": "major surgery"
+      }
+    },
+    {
+      "id": "5a57205d-049d-481d-a53e-e28793fde15c",
+      "label": "Disease",
+      "props": {
+        "name": "ICU"
+      }
+    },
+    {
+      "id": "716e0211-a111-4bcc-927e-138f087d0fc1",
+      "label": "Chemical",
+      "props": {
+        "name": "methamphetamine",
+        "meshId": "METH"
+      }
+    },
+    {
+      "id": "844f4ac7-5af4-4eda-9108-6886b25dfbad",
+      "label": "Disease",
+      "props": {
+        "name": "depressive-like behaviour"
+      }
+    },
+    {
+      "id": "4ad338bb-def4-4f0b-9aec-9ad3dff9131a",
+      "label": "Disease",
+      "props": {
+        "name": "monoaminergic system"
+      }
+    },
+    {
+      "id": "3424b760-38b7-4515-9710-63170011fb05",
+      "label": "Disease",
+      "props": {
+        "name": "depressive symptoms"
+      }
+    },
+    {
+      "id": "79bb5318-8243-4957-9d24-135209d6069c",
+      "label": "Disease",
+      "props": {
+        "name": "depressive phenotype"
+      }
+    },
+    {
+      "id": "56b40442-2d92-40b7-a63d-e0f49a99f099",
+      "label": "Disease",
+      "props": {
+        "name": "monoaminergic deficits"
+      }
+    },
+    {
+      "id": "9a18eefa-a3dc-4eef-a72e-2189d6dcdd65",
+      "label": "Disease",
+      "props": {
+        "name": "depressive-like profile"
+      }
+    },
+    {
+      "id": "8a3115a8-c787-446a-a397-b1e1202b7a12",
+      "label": "Disease",
+      "props": {
+        "name": "frontostriatal dopaminergic and serotonergic neurotransmission"
+      }
+    },
+    {
+      "id": "c68037a0-d91f-4480-b307-0e54a83df6f6",
+      "label": "Disease",
+      "props": {
+        "name": "astroglial dysfunction"
+      }
+    },
+    {
+      "id": "854e2bab-e326-43c0-bac7-8afeba5da1d4",
+      "label": "Chemical",
+      "props": {
+        "name": "dopamine"
+      }
+    },
+    {
+      "id": "8d3b6b6a-c69f-4f3e-aeb1-48176a55bab1",
+      "label": "Chemical",
+      "props": {
+        "name": "DOPAC"
+      }
+    },
+    {
+      "id": "da554197-9359-4d65-ad23-f7f5d3111539",
+      "label": "Chemical",
+      "props": {
+        "name": "HVA"
+      }
+    },
+    {
+      "id": "512f22a6-8a73-4600-bd93-448faead9a61",
+      "label": "Chemical",
+      "props": {
+        "name": "tyrosine hydroxylase"
+      }
+    },
+    {
+      "id": "2d64c8fc-4e84-486f-9110-24ae6d44a2b5",
+      "label": "Chemical",
+      "props": {
+        "name": "serotonin"
+      }
+    },
+    {
+      "id": "2275d51f-d0cb-40e0-859c-fa280b03749f",
+      "label": "Chemical",
+      "props": {
+        "name": "glial fibrillary acidic protein"
+      }
+    },
+    {
+      "id": "cda7fdfb-05ff-4c69-8360-dec1fd0a6d25",
+      "label": "Chemical",
+      "props": {
+        "name": "Linezolid"
+      }
+    },
+    {
+      "id": "2b49c2cd-3ac3-4f6d-bba7-4c21bcba3185",
+      "label": "Disease",
+      "props": {
+        "name": "optic neuropathy"
+      }
+    },
+    {
+      "id": "818fa774-f022-4c17-b80a-22626b1d143e",
+      "label": "Chemical",
+      "props": {
+        "name": "Ethambutol"
+      }
+    },
+    {
+      "id": "0dd9e92c-ff49-4c61-b3d2-8ce7f2efc572",
+      "label": "Disease",
+      "props": {
+        "name": "toxic optic neuropathy"
+      }
+    },
+    {
+      "id": "ba5fa7bc-7730-4114-bc81-6c78d1683a03",
+      "label": "Disease",
+      "props": {
+        "name": "Extensively drug-resistant tuberculosis"
+      }
+    },
+    {
+      "id": "8e9ce0ff-7408-46dc-b179-aac93aaa1ea3",
+      "label": "Disease",
+      "props": {
+        "name": "XDR-TB"
+      }
+    },
+    {
+      "id": "1eea778e-0e76-4211-923f-64305d435853",
+      "label": "Chemical",
+      "props": {
+        "name": "lipid"
+      }
+    },
+    {
+      "id": "249d2a21-1624-4abd-8c61-eac1057718da",
+      "label": "Chemical",
+      "props": {
+        "name": "epinephrine"
+      }
+    },
+    {
+      "id": "4fa2cab3-53de-47eb-8a0d-e373bd51efec",
+      "label": "Chemical",
+      "props": {
+        "name": "levobupivacaine"
+      }
+    },
+    {
+      "id": "49c38bb1-004d-44ac-921a-896903521f9e",
+      "label": "Disease",
+      "props": {
+        "name": "cardiac toxicity"
+      }
+    },
+    {
+      "id": "44269692-b38a-460a-a99a-00b20750b61c",
+      "label": "Disease",
+      "props": {
+        "name": "local anaesthetic systemic toxicity"
+      }
+    },
+    {
+      "id": "52b3d981-d83d-4629-9506-2eb95fb5d84d",
+      "label": "Disease",
+      "props": {
+        "name": "ventricular tachycardia"
+      }
+    },
+    {
+      "id": "379593a1-446f-4e6a-963b-f73bd953407a",
+      "label": "Disease",
+      "props": {
+        "name": "fibrillation"
+      }
+    },
+    {
+      "id": "1d399a1f-53fa-4b39-acba-35a375ea8538",
+      "label": "Disease",
+      "props": {
+        "name": "QRS prolongation"
+      }
+    },
+    {
+      "id": "60c2cfa1-4ae6-4a56-af89-413eebb3b661",
+      "label": "Chemical",
+      "props": {
+        "name": "Intralipid"
+      }
+    },
+    {
+      "id": "ae132b73-a99f-4d1e-b18d-eeeb0300dd93",
+      "label": "Disease",
+      "props": {
+        "name": "return of spontaneous circulation"
+      }
+    },
+    {
+      "id": "b56b7f88-1276-4603-b86b-4b68957ff15b",
+      "label": "Disease",
+      "props": {
+        "name": "heparin-induced thrombocytopenia type II"
+      }
+    },
+    {
+      "id": "36be91c7-d520-44c3-8bdf-fd90eb0bec71",
+      "label": "Disease",
+      "props": {
+        "name": "thrombocytopenia"
+      }
+    },
+    {
+      "id": "a26fdf15-ebfa-409a-b2b2-3c5f67fb9e9a",
+      "label": "Chemical",
+      "props": {
+        "name": "heparin"
+      }
+    },
+    {
+      "id": "5302e944-ba56-429b-ac1c-5100764ef5b6",
+      "label": "Chemical",
+      "props": {
+        "name": "thrombopoetin"
+      }
+    },
+    {
+      "id": "f08ebd34-b74c-49c1-95fb-578523333aa7",
+      "label": "Disease",
+      "props": {
+        "name": "end-stage liver disease"
+      }
+    },
+    {
+      "id": "442a0d9f-c23d-405c-a3de-e8a3319bcd50",
+      "label": "Disease",
+      "props": {
+        "name": "liver cirrhosis"
+      }
+    },
+    {
+      "id": "b76bf006-d8fc-462b-a014-ec5ef5536ca3",
+      "label": "Chemical",
+      "props": {
+        "name": "Model of End-Stage Liver Disease"
+      }
+    },
+    {
+      "id": "f15f41e7-76ed-4563-a265-58153021a180",
+      "label": "Chemical",
+      "props": {
+        "name": "low-molecular-weight heparin"
+      }
+    },
+    {
+      "id": "2dc0fcdc-abf5-48ee-b7ec-97c44a7084ef",
+      "label": "Disease",
+      "props": {
+        "name": "Takotsubo syndrome"
+      }
+    },
+    {
+      "id": "9d50036e-36fe-404a-9ca9-2360fdc7fdc6",
+      "label": "Disease",
+      "props": {
+        "name": "apical ballooning syndrome"
+      }
+    },
+    {
+      "id": "1d71679c-a8f1-4f49-804e-00d8819965a7",
+      "label": "Chemical",
+      "props": {
+        "name": "Zolmitriptan"
+      }
+    },
+    {
+      "id": "b5158cdc-8fe8-4414-8fd7-0f6cd6689c48",
+      "label": "Disease",
+      "props": {
+        "name": "mitral valve prolapse"
+      }
+    },
+    {
+      "id": "db14101d-f44e-4a96-ba29-dd256b56580a",
+      "label": "Disease",
+      "props": {
+        "name": "migraines"
+      }
+    },
+    {
+      "id": "fcd88d86-08b3-48b4-9da4-63ca448b8bd0",
+      "label": "Disease",
+      "props": {
+        "name": "acute coronary syndrome"
+      }
+    },
+    {
+      "id": "ad480e15-c483-484e-959f-99ae1e67d242",
+      "label": "Disease",
+      "props": {
+        "name": "ST-segment elevation"
+      }
+    },
+    {
+      "id": "b0026c7b-b2c7-4c53-b121-103adcbc5f08",
+      "label": "Disease",
+      "props": {
+        "name": "T wave inversions"
+      }
+    },
+    {
+      "id": "e415392f-ce50-4e6b-84de-937a16a334f9",
+      "label": "Disease",
+      "props": {
+        "name": "pathologic Q waves"
+      }
+    },
+    {
+      "id": "ddf94b3f-1425-47f9-b0b9-5b0f593f1117",
+      "label": "Chemical",
+      "props": {
+        "name": "troponin I"
+      }
+    },
+    {
+      "id": "f965d0ae-0e70-4fcd-86da-a7388fbc861f",
+      "label": "Disease",
+      "props": {
+        "name": "coronary artery vasospasm"
+      }
+    },
+    {
+      "id": "9eb716ba-f086-45f8-9eed-fa190e17624a",
+      "label": "Disease",
+      "props": {
+        "name": "status migrainosus"
+      }
+    },
+    {
+      "id": "8f792e14-1caa-4de8-b672-1fce5888d269",
+      "label": "Disease",
+      "props": {
+        "name": "Depression"
+      }
+    },
+    {
+      "id": "9df950e1-21dd-4563-aebe-9888c4ab59df",
+      "label": "Disease",
+      "props": {
+        "name": "impulsiveness"
+      }
+    },
+    {
+      "id": "9b2734a6-00d7-46dc-98eb-a8e96ac77e30",
+      "label": "Disease",
+      "props": {
+        "name": "sleep"
+      }
+    },
+    {
+      "id": "4408114d-5c10-409f-8987-33459805a549",
+      "label": "Disease",
+      "props": {
+        "name": "memory"
+      }
+    },
+    {
+      "id": "5ebe6666-b604-4dbd-a626-b404d64738d1",
+      "label": "Chemical",
+      "props": {
+        "name": "3,4-methylenedioxymethamphetamine",
+        "meshId": "MESH:D001241"
+      }
+    },
+    {
+      "id": "a83b6fc9-7729-4502-ae84-bbb61e7dce41",
+      "label": "Chemical",
+      "props": {
+        "name": "MDMA",
+        "meshId": "MESH:D001241"
+      }
+    },
+    {
+      "id": "6cd2aafd-6396-426c-81e3-64b6af12e695",
+      "label": "Chemical",
+      "props": {
+        "name": "ecstasy",
+        "meshId": "MESH:D001241"
+      }
+    },
+    {
+      "id": "10c10d94-3094-4c58-ad8b-8fa41b551f39",
+      "label": "Chemical",
+      "props": {
+        "name": "alcohol"
+      }
+    },
+    {
+      "id": "f1cae89f-237a-4100-8a39-4029bde656ec",
+      "label": "Chemical",
+      "props": {
+        "name": "nicotine"
+      }
+    },
+    {
+      "id": "50264d54-ec93-406e-85d8-818a1871349d",
+      "label": "Chemical",
+      "props": {
+        "name": "cannabis"
+      }
+    },
+    {
+      "id": "f32d6232-a40e-490e-a49a-f7e325142960",
+      "label": "Chemical",
+      "props": {
+        "name": "HOMER1"
+      }
+    },
+    {
+      "id": "b8819f2d-098e-4fe4-8412-970ec83708b3",
+      "label": "Chemical",
+      "props": {
+        "name": "levodopa"
+      }
+    },
+    {
+      "id": "0933a254-ea32-4a64-a863-9fef30e4c18f",
+      "label": "Disease",
+      "props": {
+        "name": "Parkinson's disease"
+      }
+    },
+    {
+      "id": "abc5649e-67d8-426a-acaf-86fd30f95e42",
+      "label": "Disease",
+      "props": {
+        "name": "motor fluctuations"
+      }
+    },
+    {
+      "id": "8a99a4cc-0f35-4693-b6bd-692f3d8833f1",
+      "label": "Disease",
+      "props": {
+        "name": "dyskinesia"
+      }
+    },
+    {
+      "id": "11cd8a3d-27eb-45b7-bdff-3c431c13c600",
+      "label": "Disease",
+      "props": {
+        "name": "visual hallucinations"
+      }
+    },
+    {
+      "id": "8fe256a3-ea9d-4ecf-9ff6-346635e88a91",
+      "label": "Chemical",
+      "props": {
+        "name": "glutamate"
+      }
+    },
+    {
+      "id": "e7b34083-77f9-402b-9ce0-20531c39db6f",
+      "label": "Chemical",
+      "props": {
+        "name": "rs4704559"
+      }
+    },
+    {
+      "id": "6831c8e8-d038-4c5b-8d8b-61aa6bbb4d2d",
+      "label": "Chemical",
+      "props": {
+        "name": "rs10942891"
+      }
+    },
+    {
+      "id": "6d9fc935-3aea-47fc-abb1-b1723e4366a7",
+      "label": "Chemical",
+      "props": {
+        "name": "rs4704560"
+      }
+    },
+    {
+      "id": "73a01844-f141-4e35-acc0-e3e70791005e",
+      "label": "Chemical",
+      "props": {
+        "name": "Crocin"
+      }
+    },
+    {
+      "id": "34b80d24-9070-49d8-9a30-b02058b8ba7b",
+      "label": "Chemical",
+      "props": {
+        "name": "Diazinon"
+      }
+    },
+    {
+      "id": "276ced46-c30b-4c2c-92c1-f324c8c40f0b",
+      "label": "Disease",
+      "props": {
+        "name": "lipid dysregulation"
+      }
+    },
+    {
+      "id": "3a3d7424-e773-47c2-9f33-3b120d100f66",
+      "label": "Disease",
+      "props": {
+        "name": "ERK1/2 pathway"
+      }
+    },
+    {
+      "id": "8789acea-15f1-4f08-8aea-305c30cb896b",
+      "label": "Disease",
+      "props": {
+        "name": "subacute diazinon exposure"
+      }
+    },
+    {
+      "id": "910dff35-78d2-4957-b61f-656d08b74602",
+      "label": "Disease",
+      "props": {
+        "name": "lipid metabolism"
+      }
+    },
+    {
+      "id": "02326200-c776-40b3-be38-6cf86c037a92",
+      "label": "Disease",
+      "props": {
+        "name": "hypolipidemic effect"
+      }
+    },
+    {
+      "id": "ac1cf96a-4859-43bb-9f53-e459b7e7d88a",
+      "label": "Disease",
+      "props": {
+        "name": "Extracellular signal-regulated kinase"
+      }
+    },
+    {
+      "id": "23944dd4-8560-4a61-8678-68e64ed89cb3",
+      "label": "Disease",
+      "props": {
+        "name": "low-density lipoprotein receptor"
+      }
+    },
+    {
+      "id": "28df9180-92f3-4975-91c3-6485975a5bb2",
+      "label": "Disease",
+      "props": {
+        "name": "disturbed cholesterol homeostasis"
+      }
+    },
+    {
+      "id": "ebc95c1b-be4d-4bbc-9dd8-5308b23f622d",
+      "label": "Disease",
+      "props": {
+        "name": "ERK and LDLr expression"
+      }
+    },
+    {
+      "id": "0d39c2fd-ff16-4604-8bee-7b8db2c4d322",
+      "label": "Disease",
+      "props": {
+        "name": "diazinon-induced disturbed cholesterol homeostasis"
+      }
+    },
+    {
+      "id": "1b668727-4661-424c-8e62-482782c8b387",
+      "label": "Disease",
+      "props": {
+        "name": "hyperlipemia"
+      }
+    },
+    {
+      "id": "67c45651-27cc-4938-9032-4923adf6e3c3",
+      "label": "Disease",
+      "props": {
+        "name": "ERK pathway"
+      }
+    },
+    {
+      "id": "2454eebe-ad26-4636-af20-17862af1eae5",
+      "label": "Disease",
+      "props": {
+        "name": "LDLr expression"
+      }
+    },
+    {
+      "id": "932fc75b-5845-438a-8bce-eebf82d91ab2",
+      "label": "Chemical",
+      "props": {
+        "name": "GEM-P",
+        "meshId": ""
+      }
+    },
+    {
+      "id": "a6ae4633-8281-4568-a70b-b2d08cc9f258",
+      "label": "Disease",
+      "props": {
+        "name": "Hodgkin lymphoma",
+        "meshId": ""
+      }
+    },
+    {
+      "id": "7a67b70e-3898-4459-8f8a-44d03178b18f",
+      "label": "Chemical",
+      "props": {
+        "name": "Gemcitabine",
+        "meshId": ""
+      }
+    },
+    {
+      "id": "090139f1-26ed-4e88-95d4-d9993a505253",
+      "label": "Chemical",
+      "props": {
+        "name": "cisplatin",
+        "meshId": ""
+      }
+    },
+    {
+      "id": "b74d700f-86f2-4cb6-81d2-425a22bbf0a2",
+      "label": "Chemical",
+      "props": {
+        "name": "methylprednisolone",
+        "meshId": ""
+      }
+    },
+    {
+      "id": "04c30a28-a0e4-42c1-be1c-ffe843086662",
+      "label": "Disease",
+      "props": {
+        "name": "neutropenia",
+        "meshId": ""
+      }
+    },
+    {
+      "id": "4f30a38e-c39a-4697-892d-9c0fb4465f0e",
+      "label": "Disease",
+      "props": {
+        "name": "thrombocytopenia",
+        "meshId": ""
+      }
+    },
+    {
+      "id": "e8f3f129-4c77-4948-910c-b3f336a03155",
+      "label": "Disease",
+      "props": {
+        "name": "relapsed Hodgkin lymphoma",
+        "meshId": ""
+      }
+    },
+    {
+      "id": "9ae04b5e-1e84-45ae-9c87-5f8b606a2044",
+      "label": "Disease",
+      "props": {
+        "name": "refractory HL",
+        "meshId": ""
+      }
+    },
+    {
+      "id": "3e288d91-0971-43af-b671-e251d164a3b3",
+      "label": "Disease",
+      "props": {
+        "name": "autologous transplant",
+        "meshId": ""
+      }
+    },
+    {
+      "id": "a4d8b01b-6cee-4180-a177-f7a2bb7a763f",
+      "label": "Disease",
+      "props": {
+        "name": "progression-free survival",
+        "meshId": ""
+      }
+    },
+    {
+      "id": "b205854c-dda6-4e5a-8922-e2dfc7e5a3d1",
+      "label": "Disease",
+      "props": {
+        "name": "overall survival",
+        "meshId": ""
+      }
+    },
+    {
+      "id": "94406d46-70d6-40b6-9aca-da9ec819bc30",
+      "label": "Disease",
+      "props": {
+        "name": "haematological",
+        "meshId": ""
+      }
+    },
+    {
+      "id": "e9ba9e2d-ee56-4b10-bd41-085615def640",
+      "label": "Disease",
+      "props": {
+        "name": "HL",
+        "meshId": ""
+      }
+    },
+    {
+      "id": "e550ddcb-176f-4e52-9e16-e509bbbd5290",
+      "label": "Disease",
+      "props": {
+        "name": "salvage chemotherapy",
+        "meshId": ""
+      }
+    },
+    {
+      "id": "87812fa0-62ff-4e69-8683-7013fd043a55",
+      "label": "Chemical",
+      "props": {
+        "name": "ecstasy",
+        "meshId": "MESH:D001241"
+      }
+    },
+    {
+      "id": "a4c5b76b-aef9-4608-aa01-fcd3167899e3",
+      "label": "Disease",
+      "props": {
+        "name": "anxiety"
+      }
+    },
+    {
+      "id": "18db3b81-5938-4403-b2dd-eb05b9f53201",
+      "label": "Disease",
+      "props": {
+        "name": "depression"
+      }
+    },
+    {
+      "id": "e21e68d8-6228-45f3-87c5-04811d7b5601",
+      "label": "Chemical",
+      "props": {
+        "name": "cortisol",
+        "meshId": "MESH:D003413"
+      }
+    },
+    {
+      "id": "80d6627f-bdd4-428b-83a7-7f4a3bb73c63",
+      "label": "Disease",
+      "props": {
+        "name": "hypothalamic-pituitary-adrenal"
+      }
+    },
+    {
+      "id": "49b7fd18-5fe7-4e38-85f7-3198d6a786dd",
+      "label": "Disease",
+      "props": {
+        "name": "psychological distress"
+      }
+    },
+    {
+      "id": "0467e640-c226-4e71-ac1b-9b2460ac6461",
+      "label": "Chemical",
+      "props": {
+        "name": "MDMA",
+        "meshId": "MESH:D008555"
+      }
+    },
+    {
+      "id": "beaea13b-d03c-41c9-bfd3-e1515c3c5dc6",
+      "label": "Chemical",
+      "props": {
+        "name": "Ifosfamide",
+        "meshId": "D000071318"
+      }
+    },
+    {
+      "id": "122a88c6-4463-4340-acf0-b8d403d632aa",
+      "label": "Disease",
+      "props": {
+        "name": "encephalopathy"
+      }
+    },
+    {
+      "id": "7cad1e97-73e9-42ac-9ef8-69a6d49bb00a",
+      "label": "Disease",
+      "props": {
+        "name": "sarcomas"
+      }
+    },
+    {
+      "id": "10dc810a-acf0-49c2-88e0-d0959b1fc50c",
+      "label": "Disease",
+      "props": {
+        "name": "lymphoma"
+      }
+    },
+    {
+      "id": "352046ff-882e-44eb-b429-bd006998853d",
+      "label": "Disease",
+      "props": {
+        "name": "gynecologic cancers"
+      }
+    },
+    {
+      "id": "39f74dc3-3d00-4ddc-a2ec-a1c5967a0ae7",
+      "label": "Disease",
+      "props": {
+        "name": "testicular cancers"
+      }
+    },
+    {
+      "id": "c08d00b6-8a21-497c-97de-8307c1599959",
+      "label": "Disease",
+      "props": {
+        "name": "acute encephalopathy"
+      }
+    },
+    {
+      "id": "28c90124-e89c-46dc-b8ab-2b46c1916f80",
+      "label": "Disease",
+      "props": {
+        "name": "status epilepticus"
+      }
+    },
+    {
+      "id": "1ea1c99f-de81-43ae-b07d-d9898828d4a1",
+      "label": "Chemical",
+      "props": {
+        "name": "electroencephalogram",
+        "meshId": "D004665"
+      }
+    },
+    {
+      "id": "8d24e888-91d3-421b-be7e-c51f8e9ef23e",
+      "label": "Disease",
+      "props": {
+        "name": "contrast-induced nephropathy"
+      }
+    },
+    {
+      "id": "5f7066e3-04af-4f10-a21d-9d94de9d8179",
       "label": "Disease",
       "props": {
         "name": "cancer"
       }
     },
     {
-      "id": "3462320a-7542-45e4-a659-9992109c5995",
+      "id": "9b461c3b-120b-4189-90df-419c138ad688",
+      "label": "Chemical",
+      "props": {
+        "name": "bevacizumab"
+      }
+    },
+    {
+      "id": "a208f3b3-70c9-4f9b-9a08-bfa8c89fc1c7",
+      "label": "Chemical",
+      "props": {
+        "name": "irinotecan"
+      }
+    },
+    {
+      "id": "eb9e11af-87a1-4d6a-9b6f-2feb2630cf61",
       "label": "Disease",
       "props": {
-        "name": "gallbladder disease"
+        "name": "hypertension"
       }
     },
     {
-      "id": "6f63777c-c792-4c54-bef7-54c0301ffa8d",
-      "label": "Chemical",
-      "props": {
-        "name": "oestrogens"
-      }
-    },
-    {
-      "id": "57b1dcbd-31ca-4319-8ad1-7fe226a2b986",
-      "label": "Chemical",
-      "props": {
-        "name": "progestogens"
-      }
-    },
-    {
-      "id": "a4547998-8920-4d47-b6aa-47e97662cef5",
+      "id": "ec66f54a-4d18-4b46-8a53-9675f4b92c54",
       "label": "Disease",
       "props": {
-        "name": "venous thrombo-embolism"
+        "name": "chemotherapy"
       }
     },
     {
-      "id": "6fc59f94-ff48-46af-abef-f2a783e3961b",
+      "id": "abbe148d-4baa-4178-9169-9bfb61f475bb",
+      "label": "Chemical",
+      "props": {
+        "name": "contrast-enhanced computed tomography"
+      }
+    },
+    {
+      "id": "79822547-3e38-4b9e-998c-5d9c7441c09f",
+      "label": "Chemical",
+      "props": {
+        "name": "serum creatinine"
+      }
+    },
+    {
+      "id": "370eb46b-7c46-4234-bc4c-852118f17923",
+      "label": "Chemical",
+      "props": {
+        "name": "CT"
+      }
+    },
+    {
+      "id": "bdffe07f-738e-4c0c-88c0-e22e7875524e",
+      "label": "Chemical",
+      "props": {
+        "name": "desvenlafaxine",
+        "meshId": "D000071351"
+      }
+    },
+    {
+      "id": "e1f7cc2c-ebb6-418f-a3a3-8a264be8ef08",
       "label": "Disease",
       "props": {
-        "name": "coronary event"
+        "name": "SIADH",
+        "meshId": "D000071351"
       }
     },
     {
-      "id": "bc69c048-4fc0-4f46-880c-340412a22f14",
+      "id": "5a8e21c9-bf6a-4618-85e0-ee352d8b0588",
       "label": "Disease",
       "props": {
-        "name": "stroke"
+        "name": "hyponatremia"
       }
     },
     {
-      "id": "31645eda-bb67-4662-b606-f5db35a0cd8c",
+      "id": "917ebfa3-a3f6-48be-b7c6-25904dabceda",
+      "label": "Chemical",
+      "props": {
+        "name": "mirtazapine",
+        "meshId": "D000071351"
+      }
+    },
+    {
+      "id": "c858a472-6fe2-421b-a446-879fd97866da",
       "label": "Disease",
       "props": {
-        "name": "breast cancer"
+        "name": "anxiety"
       }
     },
     {
-      "id": "8fa25e4b-c23a-49a8-be5b-3701e245d42c",
-      "label": "Disease",
-      "props": {
-        "name": "colon cancer"
-      }
-    },
-    {
-      "id": "6ff4fe36-50f3-466e-8aae-f4da50979a9f",
-      "label": "Disease",
-      "props": {
-        "name": "menopausal symptoms"
-      }
-    },
-    {
-      "id": "21d266f5-61e4-4b30-a819-a609cfa3bd44",
-      "label": "Chemical",
-      "props": {
-        "name": "mannitol"
-      }
-    },
-    {
-      "id": "ef640191-3548-4271-8834-65597faf3677",
-      "label": "Chemical",
-      "props": {
-        "name": "mannitol"
-      }
-    },
-    {
-      "id": "080afdc5-6f50-458c-b2a9-fba59b8e62f4",
-      "label": "Chemical",
-      "props": {
-        "name": "mannitol"
-      }
-    },
-    {
-      "id": "b9f72dba-6660-4dbe-9cc9-4a7cb612231e",
-      "label": "Chemical",
-      "props": {
-        "name": "mannitol"
-      }
-    },
-    {
-      "id": "e384015e-90b6-4e6a-8e5f-0497d6497218",
-      "label": "Chemical",
-      "props": {
-        "name": "mannitol"
-      }
-    },
-    {
-      "id": "6723de42-47de-4a2f-81ac-a2dad122e92b",
-      "label": "Chemical",
-      "props": {
-        "name": "mannitol"
-      }
-    },
-    {
-      "id": "9c2ba2fe-93c5-4951-b667-ebd6c1c1899e",
-      "label": "Chemical",
-      "props": {
-        "name": "mannitol"
-      }
-    },
-    {
-      "id": "7f5b16fe-0630-4eac-a0ad-99d5254dc91d",
-      "label": "Chemical",
-      "props": {
-        "name": "mannitol"
-      }
-    },
-    {
-      "id": "64e072b7-0c81-44af-ad00-8bf99c397d35",
-      "label": "Chemical",
-      "props": {
-        "name": "mannitol"
-      }
-    },
-    {
-      "id": "439f7a8a-a5d4-4c0f-86cc-e69265140e35",
-      "label": "Chemical",
-      "props": {
-        "name": "mannitol"
-      }
-    },
-    {
-      "id": "8ed378d3-37e1-4af6-a6f2-0ff9a4a343f4",
-      "label": "Disease",
-      "props": {
-        "name": "gliomas"
-      }
-    },
-    {
-      "id": "5143dedd-9f13-4bb7-bdef-f23dabcc6d44",
-      "label": "Disease",
-      "props": {
-        "name": "glioma"
-      }
-    },
-    {
-      "id": "86ea40f7-581e-4b11-8189-853d522fb64f",
-      "label": "Disease",
-      "props": {
-        "name": "glioma"
-      }
-    },
-    {
-      "id": "707f2c34-3f02-414a-8704-615eb30d298b",
-      "label": "Disease",
-      "props": {
-        "name": "brain metastases"
-      }
-    },
-    {
-      "id": "d7b9e1ae-e27e-4fea-8d19-a61862529e67",
-      "label": "Disease",
-      "props": {
-        "name": "brain metastases"
-      }
-    },
-    {
-      "id": "ca972939-15f9-4741-9f96-325cba326f49",
-      "label": "Disease",
-      "props": {
-        "name": "meningioma"
-      }
-    },
-    {
-      "id": "4e8c7030-fe2d-4ffe-a338-779a6214e393",
-      "label": "Disease",
-      "props": {
-        "name": "meningioma"
-      }
-    },
-    {
-      "id": "c231b3ae-ef0d-4051-9d5e-13baf4ee3f12",
-      "label": "Disease",
-      "props": {
-        "name": "meningioma"
-      }
-    },
-    {
-      "id": "927a1971-b601-4ee9-8dd3-3dc2fb9f1f75",
-      "label": "Disease",
-      "props": {
-        "name": "rebound phenomenon"
-      }
-    },
-    {
-      "id": "bd0502fb-316f-4c94-9e5d-bdbbf4a9ccf5",
-      "label": "Disease",
-      "props": {
-        "name": "rebound phenomenon"
-      }
-    },
-    {
-      "id": "48fbc673-3964-41ff-8928-4f848477c8f6",
-      "label": "Chemical",
-      "props": {
-        "name": "lidocaine"
-      }
-    },
-    {
-      "id": "9232626b-7bac-4a20-b889-c80bd8066cac",
-      "label": "Chemical",
-      "props": {
-        "name": "succinylcholine"
-      }
-    },
-    {
-      "id": "fe8ca825-191f-42fd-9ced-d83c317c287d",
-      "label": "Disease",
-      "props": {
-        "name": "myalgia"
-      }
-    },
-    {
-      "id": "70f7e660-0e47-466a-87fa-ac6fee174554",
-      "label": "Chemical",
-      "props": {
-        "name": "rocuronium"
-      }
-    },
-    {
-      "id": "24714135-bcdc-4f52-adbe-661350c7cacd",
-      "label": "Chemical",
-      "props": {
-        "name": "morphine"
-      }
-    },
-    {
-      "id": "4b31d7fb-9296-4d39-bef0-c63508120571",
-      "label": "Chemical",
-      "props": {
-        "name": "thiopental"
-      }
-    },
-    {
-      "id": "76c390c5-10d3-4012-9e34-0a2c8a8425db",
-      "label": "Chemical",
-      "props": {
-        "name": "levofloxacin"
-      }
-    },
-    {
-      "id": "ecaa2777-b774-4f1c-917b-7926f27fd898",
-      "label": "Disease",
-      "props": {
-        "name": "acute bacterial sinusitis"
-      }
-    },
-    {
-      "id": "c985d01c-302f-45ea-98a3-9f740f5acc8d",
-      "label": "Chemical",
-      "props": {
-        "name": "Haemophilus influenzae"
-      }
-    },
-    {
-      "id": "f114c419-946f-4dbe-97ac-002f0a4280a6",
-      "label": "Chemical",
-      "props": {
-        "name": "Streptococcus pneumoniae"
-      }
-    },
-    {
-      "id": "c9750bed-4ad6-4271-9a2c-63f3ee74b64a",
-      "label": "Chemical",
-      "props": {
-        "name": "Staphylococcus aureus"
-      }
-    },
-    {
-      "id": "374c17c1-24d7-4084-82c5-f4479a03d76d",
-      "label": "Chemical",
-      "props": {
-        "name": "Moraxella catarrhalis"
-      }
-    },
-    {
-      "id": "37ecda33-1bd2-4f31-aab5-391d5dfe3af2",
-      "label": "Chemical",
-      "props": {
-        "name": "prostacyclin analogue"
-      }
-    },
-    {
-      "id": "229cd0e0-4e81-47aa-9412-90a1aa8b9277",
-      "label": "Chemical",
-      "props": {
-        "name": "beraprost"
-      }
-    },
-    {
-      "id": "473fe0c8-fa2f-4b3e-963f-8b19f33b3507",
-      "label": "Chemical",
-      "props": {
-        "name": "cilostazol"
-      }
-    },
-    {
-      "id": "6300bee0-d450-48fd-8f62-e8a53970f57e",
-      "label": "Chemical",
-      "props": {
-        "name": "phosphodiesterase inhibitor"
-      }
-    },
-    {
-      "id": "7b23984e-353c-4659-818c-ecbd8baab34e",
-      "label": "Disease",
-      "props": {
-        "name": "platelet aggregation"
-      }
-    },
-    {
-      "id": "38861ed2-1736-40d0-83c7-ea7d75a8a087",
-      "label": "Disease",
-      "props": {
-        "name": "intraplatelet cAMP"
-      }
-    },
-    {
-      "id": "7d78ec2e-71e4-4422-bb7a-62f3b9708fc5",
-      "label": "Chemical",
-      "props": {
-        "name": "cyclic adenosine 3',5'-monophosphate"
-      }
-    },
-    {
-      "id": "c0aa5e24-5760-434d-80e8-c83557b16f5b",
-      "label": "Chemical",
-      "props": {
-        "name": "BPT"
-      }
-    },
-    {
-      "id": "6d89e2e8-a8d5-4699-8717-2290d6d5c128",
-      "label": "Chemical",
-      "props": {
-        "name": "CLZ"
-      }
-    },
-    {
-      "id": "24682769-a987-4969-9c47-356f52ef4960",
-      "label": "Disease",
-      "props": {
-        "name": "headache"
-      }
-    },
-    {
-      "id": "96857d6a-34d0-491e-8dc3-6bcd9005bf75",
-      "label": "Disease",
-      "props": {
-        "name": "facial flush"
-      }
-    },
-    {
-      "id": "0d66f493-f5be-4c4d-83c5-9de1a079fad5",
+      "id": "d0dcfb2a-bdca-4dcf-9625-83c52568fe2f",
       "label": "Disease",
       "props": {
         "name": "nausea"
+      }
+    },
+    {
+      "id": "66b85eb3-5a46-4ca7-950b-6f173278ff62",
+      "label": "Disease",
+      "props": {
+        "name": "confusion"
+      }
+    },
+    {
+      "id": "0b2b2348-626f-4c2a-8fea-86a2e806c46b",
+      "label": "Chemical",
+      "props": {
+        "name": "doxorubicin",
+        "meshId": "D000070"
+      }
+    },
+    {
+      "id": "f9c06def-61d1-4326-b31b-fdf984e13d48",
+      "label": "Disease",
+      "props": {
+        "name": "oxidative stress"
+      }
+    },
+    {
+      "id": "9c939a98-57bd-43a8-a0d7-6f06c3c28ba5",
+      "label": "Disease",
+      "props": {
+        "name": "cardiotoxicity"
+      }
+    },
+    {
+      "id": "b2499e16-38f2-46a3-bf6c-04d62d2b3dc3",
+      "label": "Disease",
+      "props": {
+        "name": "DNA damage"
+      }
+    },
+    {
+      "id": "e36994bb-8f1f-4425-9183-5da243f6b224",
+      "label": "Disease",
+      "props": {
+        "name": "necrosis"
+      }
+    },
+    {
+      "id": "2246d7a4-2487-48f6-914a-d167be121eb0",
+      "label": "Disease",
+      "props": {
+        "name": "oxidized pyrimidines"
+      }
+    },
+    {
+      "id": "edb41b2c-3411-46c9-9278-a06f84b0e8c5",
+      "label": "Disease",
+      "props": {
+        "name": "cardiac disarrangement"
+      }
+    },
+    {
+      "id": "782f1f47-29b9-4a25-aa2e-59dcedd85b2e",
+      "label": "Disease",
+      "props": {
+        "name": "DNA SBs"
+      }
+    },
+    {
+      "id": "cced4396-08e6-4a8b-b92a-0b419aff5fe5",
+      "label": "Disease",
+      "props": {
+        "name": "TAP"
+      }
+    },
+    {
+      "id": "abb25488-d779-4e59-a799-e83282e62aa9",
+      "label": "Disease",
+      "props": {
+        "name": "body weight"
+      }
+    },
+    {
+      "id": "deb5756b-a0c0-4615-b604-d436a5e6bd31",
+      "label": "Chemical",
+      "props": {
+        "name": "DOX",
+        "meshId": "D000070"
+      }
+    },
+    {
+      "id": "88f6415c-56f7-49dd-8327-42962425be4a",
+      "label": "Chemical",
+      "props": {
+        "name": "Tacrolimus",
+        "meshId": "D000070318"
+      }
+    },
+    {
+      "id": "2d09d935-7e16-459a-9826-7b8127a39253",
+      "label": "Disease",
+      "props": {
+        "name": "seizure"
+      }
+    },
+    {
+      "id": "0d481f44-5a4a-43a5-b3dc-a9d2870e1793",
+      "label": "Disease",
+      "props": {
+        "name": "pediatric liver transplantation"
+      }
+    },
+    {
+      "id": "6333876f-0a85-4c56-ade1-6930780a22e1",
+      "label": "Chemical",
+      "props": {
+        "name": "Child-Pugh score"
+      }
+    },
+    {
+      "id": "40d40672-e8d4-4449-9f47-4423805dbf87",
+      "label": "Chemical",
+      "props": {
+        "name": "PELD"
+      }
+    },
+    {
+      "id": "dec56a44-7eb3-4353-b78d-686c91d9eb7b",
+      "label": "Chemical",
+      "props": {
+        "name": "Tbil"
+      }
+    },
+    {
+      "id": "5f50fa9d-74af-46a6-8ca7-449433616881",
+      "label": "Chemical",
+      "props": {
+        "name": "TAC level"
+      }
+    },
+    {
+      "id": "3b77acd2-4600-4ab1-b33c-3b73c1b516b8",
+      "label": "Disease",
+      "props": {
+        "name": "generalized tonic-clonic seizures"
+      }
+    },
+    {
+      "id": "50ec5e10-17d2-4e9c-8d65-e3a136f7de92",
+      "label": "Chemical",
+      "props": {
+        "name": "apigenin",
+        "meshId": ""
+      }
+    },
+    {
+      "id": "3a98d2c2-d4d5-4dcc-860d-c6a5efe1f30d",
+      "label": "Chemical",
+      "props": {
+        "name": "scopolamine",
+        "meshId": ""
+      }
+    },
+    {
+      "id": "ee6562c4-1207-48b7-b08d-85bf92f6c86c",
+      "label": "Disease",
+      "props": {
+        "name": "passive avoidance conditioning"
+      }
+    },
+    {
+      "id": "1a6a6918-f37d-4e17-8b7a-a02862712615",
+      "label": "Disease",
+      "props": {
+        "name": "amnesia"
+      }
+    },
+    {
+      "id": "49c5f6df-1011-4b94-8409-fc556877923e",
+      "label": "Disease",
+      "props": {
+        "name": "fear memory"
+      }
+    },
+    {
+      "id": "766f5d86-e636-44a8-aa90-17f47d5917c9",
+      "label": "Disease",
+      "props": {
+        "name": "muscarinic cholinergic system"
+      }
+    },
+    {
+      "id": "f3038ca5-3354-44ef-8413-0bea58a0e3d1",
+      "label": "Chemical",
+      "props": {
+        "name": "Cholecystokinin-octapeptide",
+        "meshId": ""
+      }
+    },
+    {
+      "id": "0dc6056a-5ad7-4d5d-b9e3-cd6af18ba79d",
+      "label": "Chemical",
+      "props": {
+        "name": "morphine",
+        "meshId": ""
+      }
+    },
+    {
+      "id": "7b55155a-32dd-4b34-9939-b7d47d2cd9f2",
+      "label": "Disease",
+      "props": {
+        "name": "hippocampal long-term potentiation impairment"
+      }
+    },
+    {
+      "id": "af413013-560a-40e8-b164-03b66a9ad19b",
+      "label": "Chemical",
+      "props": {
+        "name": "CCK-8",
+        "meshId": ""
+      }
+    },
+    {
+      "id": "5d362287-2559-48ed-881c-d4f452e19bcc",
+      "label": "Disease",
+      "props": {
+        "name": "amnesia"
+      }
+    },
+    {
+      "id": "060bbc6c-c475-4e45-a05d-75fb2889244f",
+      "label": "Disease",
+      "props": {
+        "name": "long-term potentiation"
+      }
+    },
+    {
+      "id": "d1347fbd-d7ed-4a32-98e8-c42caba3ebfd",
+      "label": "Chemical",
+      "props": {
+        "name": "CCK2 receptor antagonist L-365,260",
+        "meshId": ""
+      }
+    },
+    {
+      "id": "5332b930-5819-4437-8329-4bbf6ce766a3",
+      "label": "Chemical",
+      "props": {
+        "name": "CCK1 receptor antagonist L-364,718",
+        "meshId": ""
+      }
+    },
+    {
+      "id": "b059e407-df76-492a-b1c3-ff27c04ce7f4",
+      "label": "Chemical",
+      "props": {
+        "name": "Streptozotocin",
+        "meshId": "MESH:D000070158"
+      }
+    },
+    {
+      "id": "c6718974-577d-40c3-87ec-620e93b2b40e",
+      "label": "Disease",
+      "props": {
+        "name": "Glial activation"
+      }
+    },
+    {
+      "id": "4430150f-b45c-4731-aadd-8e515ce5ab24",
+      "label": "Disease",
+      "props": {
+        "name": "Post-synaptic neurotoxicity"
+      }
+    },
+    {
+      "id": "252eca7b-3b66-4856-97bc-8630f162aa0d",
+      "label": "Disease",
+      "props": {
+        "name": "Memory impairment"
+      }
+    },
+    {
+      "id": "a9f7fe8d-055d-4a2e-bb6c-5764b59beb6b",
+      "label": "Disease",
+      "props": {
+        "name": "Morris water maze test"
+      }
+    },
+    {
+      "id": "7f12d148-15e2-4c6c-829f-125682fe3fca",
+      "label": "Chemical",
+      "props": {
+        "name": "GFAP",
+        "meshId": "MESH:D006813"
+      }
+    },
+    {
+      "id": "1d9fd53a-026c-4d13-b3e8-bf6c8c900e90",
+      "label": "Chemical",
+      "props": {
+        "name": "CD11b",
+        "meshId": "MESH:D002445"
+      }
+    },
+    {
+      "id": "e928cafa-2023-4409-b8eb-3b18a31abf8b",
+      "label": "Chemical",
+      "props": {
+        "name": "TNF-a",
+        "meshId": "MESH:D013673"
+      }
+    },
+    {
+      "id": "766bdd3a-7b83-4ed4-a637-c76807975866",
+      "label": "Chemical",
+      "props": {
+        "name": "ROS"
+      }
+    },
+    {
+      "id": "60b8db0a-08cb-4336-b33c-c9df72979e1b",
+      "label": "Chemical",
+      "props": {
+        "name": "Nitrite"
+      }
+    },
+    {
+      "id": "82142981-213b-4dc6-872e-e682e1fa090d",
+      "label": "Chemical",
+      "props": {
+        "name": "Ca(2+)"
+      }
+    },
+    {
+      "id": "77006780-fab1-41e9-a717-c5c7d41eaadf",
+      "label": "Disease",
+      "props": {
+        "name": "Mitochondrial activity"
+      }
+    },
+    {
+      "id": "036e26bc-0076-464f-bea8-fd64255569ca",
+      "label": "Chemical",
+      "props": {
+        "name": "Caspase-3",
+        "meshId": "MESH:D002333"
+      }
+    },
+    {
+      "id": "e963bc07-a1ef-4c97-8159-64ef20edcf8c",
+      "label": "Chemical",
+      "props": {
+        "name": "Memantine",
+        "meshId": "MESH:D008528"
+      }
+    },
+    {
+      "id": "dbb1a43a-4968-4136-a462-5a62169a7ddf",
+      "label": "Chemical",
+      "props": {
+        "name": "Ibuprofen",
+        "meshId": "MESH:D006978"
+      }
+    },
+    {
+      "id": "ffaf0f85-b810-4dfb-b14c-77aa8c4a1870",
+      "label": "Chemical",
+      "props": {
+        "name": "isotonic sodium chloride"
+      }
+    },
+    {
+      "id": "f8d3ce31-8c60-4607-9b81-befa946ef16f",
+      "label": "Chemical",
+      "props": {
+        "name": "diltiazem"
+      }
+    },
+    {
+      "id": "ea9e982d-08e1-4e30-8f85-704835b728b3",
+      "label": "Disease",
+      "props": {
+        "name": "contrast-induced nephropathy"
+      }
+    },
+    {
+      "id": "1362a0b4-9b19-40b9-9d38-367d799dd281",
+      "label": "Chemical",
+      "props": {
+        "name": "sodium bicarbonate"
+      }
+    },
+    {
+      "id": "bc454b49-5dc0-4ac0-b059-c9e243c593e3",
+      "label": "Disease",
+      "props": {
+        "name": "acute renal failure"
+      }
+    },
+    {
+      "id": "64a69aa5-1601-4e8d-bb10-abae1d6efa2e",
+      "label": "Chemical",
+      "props": {
+        "name": "iodinated contrast agent"
+      }
+    },
+    {
+      "id": "80c444c6-94c2-43e4-8c54-d542088457db",
+      "label": "Disease",
+      "props": {
+        "name": "percutaneous coronary angiography"
+      }
+    },
+    {
+      "id": "5c133f03-5f31-45d3-bffa-476333ebe0b9",
+      "label": "Chemical",
+      "props": {
+        "name": "dextrose"
+      }
+    },
+    {
+      "id": "30c97246-64bd-4efc-8345-980864963a1c",
+      "label": "Disease",
+      "props": {
+        "name": "blood urea nitrogen"
+      }
+    },
+    {
+      "id": "9a8ac2b8-1436-4859-a4ee-23d76ac825d3",
+      "label": "Disease",
+      "props": {
+        "name": "creatinine"
+      }
+    },
+    {
+      "id": "b558c733-3537-4beb-8272-bec8edf16aea",
+      "label": "Chemical",
+      "props": {
+        "name": "methotrexate",
+        "meshId": "METHOTREXATE"
+      }
+    },
+    {
+      "id": "9542b66b-cb8a-4e6f-a700-a1ee87047504",
+      "label": "Disease",
+      "props": {
+        "name": "leukoencephalopathy"
+      }
+    },
+    {
+      "id": "c559b8d8-7ab6-4174-be39-eaea85b72d08",
+      "label": "Disease",
+      "props": {
+        "name": "acute lymphoblastic leukemia"
+      }
+    },
+    {
+      "id": "424cae18-e875-4925-bb12-2cac2a21bcc5",
+      "label": "Disease",
+      "props": {
+        "name": "leukemia"
+      }
+    },
+    {
+      "id": "6fc47ff9-2d28-4188-977a-448095c9e76a",
+      "label": "Chemical",
+      "props": {
+        "name": "MTX",
+        "meshId": "METHOTREXATE"
+      }
+    },
+    {
+      "id": "468a1c59-ec10-462b-a283-ce4391ea52d8",
+      "label": "Disease",
+      "props": {
+        "name": "neurocognitive"
+      }
+    },
+    {
+      "id": "ed551656-8931-41dc-977d-266fdd589231",
+      "label": "Disease",
+      "props": {
+        "name": "neuroradiologic"
+      }
+    },
+    {
+      "id": "2e3ce553-3fe0-494c-98ff-59171cd3f5c8",
+      "label": "Chemical",
+      "props": {
+        "name": "Tranexamic acid",
+        "meshId": "D000070351"
+      }
+    },
+    {
+      "id": "1abaa498-f245-4253-83e3-415a7392a0e8",
+      "label": "Disease",
+      "props": {
+        "name": "renal failure"
+      }
+    },
+    {
+      "id": "90deba74-463b-44b8-89dd-a22c59811d2d",
+      "label": "Chemical",
+      "props": {
+        "name": "bupivacaine"
+      }
+    },
+    {
+      "id": "d7648f2d-4a37-4ae9-afbe-6ef198a41667",
+      "label": "Chemical",
+      "props": {
+        "name": "propofol"
+      }
+    },
+    {
+      "id": "3cfe6f49-5b7f-4092-b677-f333ec321162",
+      "label": "Disease",
+      "props": {
+        "name": "cardiovascular depression"
+      }
+    },
+    {
+      "id": "4abadbfc-5a7e-4a82-adbc-943420396ab3",
+      "label": "Disease",
+      "props": {
+        "name": "cardiotoxicity"
+      }
+    },
+    {
+      "id": "b043aa7a-46d2-4bea-937a-c3f5f708e684",
+      "label": "Disease",
+      "props": {
+        "name": "dysrhythmia"
+      }
+    },
+    {
+      "id": "f6c31973-a143-47ba-af10-107901b7a0f3",
+      "label": "Disease",
+      "props": {
+        "name": "asystole"
+      }
+    },
+    {
+      "id": "8c8007dc-f2ec-4af8-924e-8ed607d2e28f",
+      "label": "Chemical",
+      "props": {
+        "name": "ketamine"
+      }
+    },
+    {
+      "id": "dd93d3ac-0e2c-49fd-b071-8b6ac7001731",
+      "label": "Chemical",
+      "props": {
+        "name": "intralipid"
+      }
+    },
+    {
+      "id": "a1a0944e-b92f-4cc5-ba53-364f79a56959",
+      "label": "Chemical",
+      "props": {
+        "name": "medialipid"
+      }
+    },
+    {
+      "id": "b0c9b4b3-f5e3-4967-afc5-bff23573870f",
+      "label": "Chemical",
+      "props": {
+        "name": "saline"
+      }
+    },
+    {
+      "id": "c1e16f4e-f122-4177-a369-accbce09909d",
+      "label": "Disease",
+      "props": {
+        "name": "heart rate"
+      }
+    },
+    {
+      "id": "a6e8cbf6-3c89-4d9d-b036-982907979ed5",
+      "label": "Disease",
+      "props": {
+        "name": "mean arterial pressure"
+      }
+    },
+    {
+      "id": "2f1161dd-907e-4956-913e-5e9ad716a3b5",
+      "label": "Chemical",
+      "props": {
+        "name": "Fluvastatin",
+        "meshId": "D000070"
+      }
+    },
+    {
+      "id": "da81e178-6fde-4fe8-8136-2072d6c5d3d5",
+      "label": "Chemical",
+      "props": {
+        "name": "statins"
+      }
+    },
+    {
+      "id": "76c397fc-1be4-4f66-b82e-222634c914e6",
+      "label": "Disease",
+      "props": {
+        "name": "liver injury"
+      }
+    },
+    {
+      "id": "68cb1c54-1837-40f9-b4ce-d5566cc665a2",
+      "label": "Disease",
+      "props": {
+        "name": "nausea"
+      }
+    },
+    {
+      "id": "f22aafdf-7185-4bbd-9ef1-74d0b71a9748",
+      "label": "Disease",
+      "props": {
+        "name": "anorexia"
+      }
+    },
+    {
+      "id": "8fa25229-e4a7-46d0-807c-e54706e4d9f6",
+      "label": "Disease",
+      "props": {
+        "name": "upper abdominal pain"
+      }
+    },
+    {
+      "id": "ddfcd7df-1a5a-44ac-964a-557441ce1f23",
+      "label": "Disease",
+      "props": {
+        "name": "liver damage"
+      }
+    },
+    {
+      "id": "799f05ff-bbfd-404c-ba08-1f358f4d4615",
+      "label": "Disease",
+      "props": {
+        "name": "hepatic damage"
+      }
+    },
+    {
+      "id": "7bee4ba4-de9f-441b-b6c8-2d3c65d83b9b",
+      "label": "Chemical",
+      "props": {
+        "name": "fluconazole",
+        "meshId": "D000071"
+      }
+    },
+    {
+      "id": "15b900c6-1fd6-4e98-9b43-5aefbb4c872a",
+      "label": "Disease",
+      "props": {
+        "name": "agranulocytosis"
+      }
+    },
+    {
+      "id": "ad1868d8-b34a-4dd7-aac6-6672bf39f6ba",
+      "label": "Disease",
+      "props": {
+        "name": "thrombocytopenia"
+      }
+    },
+    {
+      "id": "34dbbb97-01a6-4251-bd42-20435bc59b38",
+      "label": "Disease",
+      "props": {
+        "name": "blood dyscrasias"
+      }
+    },
+    {
+      "id": "62a73e5c-97f5-4fa2-8c4b-568bcba86f96",
+      "label": "Chemical",
+      "props": {
+        "name": "epirubicine",
+        "meshId": "MESH:D004949"
+      }
+    },
+    {
+      "id": "4640e74e-b426-489b-9903-00c5b1f9669f",
+      "label": "Chemical",
+      "props": {
+        "name": "epirubicin",
+        "meshId": "MESH:D004949"
+      }
+    },
+    {
+      "id": "81924bfa-04ad-43e4-84b5-9dffca6a6081",
+      "label": "Disease",
+      "props": {
+        "name": "cardiotoxicity"
+      }
+    },
+    {
+      "id": "45530f24-2351-4c9e-8f63-63a07d2aed74",
+      "label": "Disease",
+      "props": {
+        "name": "cardiac dysfunction"
+      }
+    },
+    {
+      "id": "35d84e0f-d32a-437e-9ff6-24cfabb7a862",
+      "label": "Disease",
+      "props": {
+        "name": "heart failure"
+      }
+    },
+    {
+      "id": "2fe3e9f7-ea0c-401a-8243-05a179483952",
+      "label": "Disease",
+      "props": {
+        "name": "non-Hodgkin lymphoma"
+      }
+    },
+    {
+      "id": "6d8779ca-7754-423e-9a87-14924633c807",
+      "label": "Chemical",
+      "props": {
+        "name": "cardiac troponin T",
+        "meshId": "MESH:D002313"
+      }
+    },
+    {
+      "id": "52ec9924-82c7-4788-a6cf-503477cea16f",
+      "label": "Chemical",
+      "props": {
+        "name": "cTnT",
+        "meshId": "MESH:D002313"
+      }
+    },
+    {
+      "id": "58d1b1e4-e008-4ac5-87e9-6a4984dc6f2d",
+      "label": "Chemical",
+      "props": {
+        "name": "anthracycline",
+        "meshId": "MESH:D000714"
+      }
+    },
+    {
+      "id": "4e33083d-3310-4a1b-b850-4432f4207db6",
+      "label": "Chemical",
+      "props": {
+        "name": "etomidate"
+      }
+    },
+    {
+      "id": "8ee05391-f7a8-4534-a7bc-4687ddac763c",
+      "label": "Chemical",
+      "props": {
+        "name": "fentanyl"
+      }
+    },
+    {
+      "id": "026a794c-88a4-40d3-84be-b8a8f5ce684c",
+      "label": "Chemical",
+      "props": {
+        "name": "midazolam"
+      }
+    },
+    {
+      "id": "f4e71116-920f-4306-b668-46b360a28b17",
+      "label": "Disease",
+      "props": {
+        "name": "myoclonus"
+      }
+    },
+    {
+      "id": "56e3ce15-94b1-4576-98f6-7c7ecad56680",
+      "label": "Disease",
+      "props": {
+        "name": "myoclonic movements"
+      }
+    },
+    {
+      "id": "9c19193b-177b-4bf9-8755-90feea8157b4",
+      "label": "Disease",
+      "props": {
+        "name": "anesthesia"
+      }
+    },
+    {
+      "id": "c398dda7-b202-441f-a010-b9de7ff5500b",
+      "label": "Disease",
+      "props": {
+        "name": "pain"
+      }
+    },
+    {
+      "id": "c7563dd0-ece3-4571-a906-b8f07b72376a",
+      "label": "Disease",
+      "props": {
+        "name": "myocardial infarction"
+      }
+    },
+    {
+      "id": "bb28dad8-c253-41ca-b988-7c30cc6ca59d",
+      "label": "Chemical",
+      "props": {
+        "name": "yellow phosphorus",
+        "meshId": "D001241"
+      }
+    },
+    {
+      "id": "ee28ddcb-a68b-44e9-bfd3-5d7b59c91ad1",
+      "label": "Disease",
+      "props": {
+        "name": "cholestatic presentation"
+      }
+    },
+    {
+      "id": "8e60709f-371f-4fca-90ec-431796dfeb5e",
+      "label": "Disease",
+      "props": {
+        "name": "yellow phosphorus poisoning"
+      }
+    },
+    {
+      "id": "a976edf1-6984-4695-86c4-27e37012dc1b",
+      "label": "Disease",
+      "props": {
+        "name": "hepatotoxicity"
+      }
+    },
+    {
+      "id": "6e27272e-cfc9-4028-9920-ba71ba2d8705",
+      "label": "Disease",
+      "props": {
+        "name": "acute hepatitis"
+      }
+    },
+    {
+      "id": "76af1f22-072c-4097-8bb5-742052d86f95",
+      "label": "Disease",
+      "props": {
+        "name": "acute liver failure"
+      }
+    },
+    {
+      "id": "b46f0519-8f6a-4061-9158-6c4a6efcd014",
+      "label": "Chemical",
+      "props": {
+        "name": "pesticide pastes"
+      }
+    },
+    {
+      "id": "c80ee3cc-9b78-4368-8c36-16933485ea08",
+      "label": "Chemical",
+      "props": {
+        "name": "fireworks"
+      }
+    },
+    {
+      "id": "6c21d0bc-1e78-42b8-a183-400f9a3faed3",
+      "label": "Disease",
+      "props": {
+        "name": "choleasis"
+      }
+    },
+    {
+      "id": "84e8fb17-3a14-4cf6-bffa-7f5c6295c567",
+      "label": "Disease",
+      "props": {
+        "name": "Vasovagal syncope"
+      }
+    },
+    {
+      "id": "6e1161c2-0f3d-409f-8ef2-7fa7962ada59",
+      "label": "Disease",
+      "props": {
+        "name": "severe bradycardia"
+      }
+    },
+    {
+      "id": "d8bd669f-ab2f-45c3-9483-b60f6c68cf3a",
+      "label": "Chemical",
+      "props": {
+        "name": "dexmedetomidine"
+      }
+    },
+    {
+      "id": "40afc220-daf0-4d9f-bf92-67bb65b8df80",
+      "label": "Disease",
+      "props": {
+        "name": "syncope"
+      }
+    },
+    {
+      "id": "bafece79-5669-4585-a8f5-25ffbff5db91",
+      "label": "Disease",
+      "props": {
+        "name": "bradycardia"
+      }
+    },
+    {
+      "id": "51ed2b51-576b-4b56-b0a6-a73a3d0fcd07",
+      "label": "Disease",
+      "props": {
+        "name": "voiding cystourethrogram"
+      }
+    },
+    {
+      "id": "3a426674-7bba-4246-b64a-a2aa06a82cce",
+      "label": "Disease",
+      "props": {
+        "name": "VCUG"
+      }
+    },
+    {
+      "id": "5bff9536-2579-46d1-85ce-b19e49792767",
+      "label": "Disease",
+      "props": {
+        "name": "telemetric observation"
+      }
+    },
+    {
+      "id": "890c82d5-2074-4f4c-8e94-d9086adadc2d",
+      "label": "Disease",
+      "props": {
+        "name": "cardiac workup"
+      }
+    },
+    {
+      "id": "3822048c-5cdd-4c5f-a7f5-23c163950de5",
+      "label": "Chemical",
+      "props": {
+        "name": "quetiapine"
+      }
+    },
+    {
+      "id": "843ed70a-b31f-4a1a-86ba-2c44999a4e77",
+      "label": "Disease",
+      "props": {
+        "name": "schizo-affective disorder"
+      }
+    },
+    {
+      "id": "45671b25-38d2-4b30-8a64-d43ca87afd51",
+      "label": "Chemical",
+      "props": {
+        "name": "zuclopenthixol"
+      }
+    },
+    {
+      "id": "4e9bc69a-a26d-4bcc-8554-8f6d0555802d",
+      "label": "Chemical",
+      "props": {
+        "name": "lithium"
+      }
+    },
+    {
+      "id": "217bf40e-be5f-4031-b613-06cf8ecb6eee",
+      "label": "Disease",
+      "props": {
+        "name": "antisocial disorder"
+      }
+    },
+    {
+      "id": "a3429ed9-5c3f-4362-a0d9-fa062c21eeb2",
+      "label": "Disease",
+      "props": {
+        "name": "substance abuse disorder"
+      }
+    },
+    {
+      "id": "168db1f5-5cf4-4a1f-8fef-b6c92a17ce4d",
+      "label": "Disease",
+      "props": {
+        "name": "manic shift"
+      }
+    },
+    {
+      "id": "d9a7bd6f-1d84-4a14-8779-57ba3ad79df2",
+      "label": "Disease",
+      "props": {
+        "name": "akathisia"
+      }
+    },
+    {
+      "id": "de1fad92-2621-4b38-8cc8-c08bf1688dbf",
+      "label": "Chemical",
+      "props": {
+        "name": "dexamethasone",
+        "meshId": "D001241"
+      }
+    },
+    {
+      "id": "e972624c-8015-453a-85a6-552a52f752bd",
+      "label": "Chemical",
+      "props": {
+        "name": "lactoferrin"
+      }
+    },
+    {
+      "id": "f20662c8-0912-4bf5-8174-9f7385a7edc9",
+      "label": "Disease",
+      "props": {
+        "name": "hypertension"
+      }
+    },
+    {
+      "id": "e8e95219-d10d-48ab-ae4d-067b0010ad7c",
+      "label": "Disease",
+      "props": {
+        "name": "oxidative stress"
+      }
+    },
+    {
+      "id": "85d07519-ba86-46df-885e-55403fe311bc",
+      "label": "Chemical",
+      "props": {
+        "name": "hydrogen peroxide"
+      }
+    },
+    {
+      "id": "5929d528-b5f1-4caf-921d-bd93ccd95da6",
+      "label": "Chemical",
+      "props": {
+        "name": "ferric reducing antioxidant power"
+      }
+    },
+    {
+      "id": "219b9565-a019-41a9-a4a4-298f7495931c",
+      "label": "Disease",
+      "props": {
+        "name": "glucocorticoid activity"
+      }
+    },
+    {
+      "id": "df1ef6a0-fb5d-47a7-87e4-6550b03176bb",
+      "label": "Disease",
+      "props": {
+        "name": "antioxidant capacity"
+      }
+    },
+    {
+      "id": "8dbcb77e-2d8f-4c99-8668-7ef7b77681fc",
+      "label": "Disease",
+      "props": {
+        "name": "antioxidant effects"
+      }
+    },
+    {
+      "id": "2fbe5279-8bf6-4e7f-a719-87ca03a2c6d9",
+      "label": "Disease",
+      "props": {
+        "name": "antihypertensive properties"
+      }
+    },
+    {
+      "id": "1bbd7a2f-0f2e-48d3-999c-8219531adcd4",
+      "label": "Disease",
+      "props": {
+        "name": "antihypertensive action"
+      }
+    },
+    {
+      "id": "af6bd770-0cf5-4d99-8c2e-5220655d19dc",
+      "label": "Disease",
+      "props": {
+        "name": "blood pressure"
+      }
+    },
+    {
+      "id": "fc103669-2398-484b-93c4-4bc881181aa7",
+      "label": "Disease",
+      "props": {
+        "name": "body weight loss"
+      }
+    },
+    {
+      "id": "5482656f-ce97-4dd4-8d3f-92cb5e827da2",
+      "label": "Disease",
+      "props": {
+        "name": "production of ROS"
+      }
+    },
+    {
+      "id": "b3089806-92f9-4995-b9d3-73c75a363622",
+      "label": "Chemical",
+      "props": {
+        "name": "Wistar rats"
+      }
+    },
+    {
+      "id": "914152e3-3758-47c4-8f57-a4a504a05da0",
+      "label": "Chemical",
+      "props": {
+        "name": "tranexamic acid"
+      }
+    },
+    {
+      "id": "2d868340-a758-42c4-80ed-4e2037f7fd11",
+      "label": "Disease",
+      "props": {
+        "name": "convulsive seizures"
+      }
+    },
+    {
+      "id": "46d575f8-5ec2-4769-9bb6-f7b3d6634222",
+      "label": "Disease",
+      "props": {
+        "name": "cardiac surgery"
+      }
+    },
+    {
+      "id": "5976b15b-b043-49b6-8a06-e884f4ed37f5",
+      "label": "Chemical",
+      "props": {
+        "name": "cardiopulmonary bypass"
+      }
+    },
+    {
+      "id": "33bb30ac-63dd-4dd1-b086-f5fb97009fc8",
+      "label": "Chemical",
+      "props": {
+        "name": "electroencephalography"
+      }
+    },
+    {
+      "id": "593511fb-712a-4123-bfdc-1030cb4700eb",
+      "label": "Disease",
+      "props": {
+        "name": "congestive heart failure"
+      }
+    },
+    {
+      "id": "ee4557e9-8739-42a1-bdf2-3d67e66906f1",
+      "label": "Chemical",
+      "props": {
+        "name": "deep hypothermic circulatory arrest"
+      }
+    },
+    {
+      "id": "09d6149b-41c8-4833-9072-48733afc4fd0",
+      "label": "Chemical",
+      "props": {
+        "name": "aortic cross-clamp"
+      }
+    },
+    {
+      "id": "41a66ac1-b14e-44b6-a77d-5954d3eea564",
+      "label": "Disease",
+      "props": {
+        "name": "convulsive seizure"
+      }
+    },
+    {
+      "id": "11aeca5d-b673-40d9-9160-e45f0db9bc29",
+      "label": "Disease",
+      "props": {
+        "name": "epileptiform findings"
+      }
+    },
+    {
+      "id": "4e9db005-9648-4942-94f8-19f9b8c7c54f",
+      "label": "Disease",
+      "props": {
+        "name": "cardiovascular disease"
+      }
+    },
+    {
+      "id": "4d3e4a57-450b-4254-86e2-e2ef5750481b",
+      "label": "Chemical",
+      "props": {
+        "name": "calcification of ascending aorta"
+      }
+    },
+    {
+      "id": "68876cff-ce7f-458b-83b9-0e8c2c649ef1",
+      "label": "Chemical",
+      "props": {
+        "name": "female sex"
+      }
+    },
+    {
+      "id": "da396416-3d8f-4791-acd0-76fe18a63fad",
+      "label": "Chemical",
+      "props": {
+        "name": "redo cardiac surgery"
+      }
+    },
+    {
+      "id": "84a83a05-bb96-4c23-b3a7-fb92380fbc17",
+      "label": "Chemical",
+      "props": {
+        "name": "age"
+      }
+    },
+    {
+      "id": "2ad7545c-a90d-47c4-99f3-0378ed4c42f6",
+      "label": "Chemical",
+      "props": {
+        "name": "ecstasy"
+      }
+    },
+    {
+      "id": "d9d15f76-ffa3-4e09-b4cc-319938ce0e51",
+      "label": "Disease",
+      "props": {
+        "name": "memory consolidation"
+      }
+    },
+    {
+      "id": "7e5de419-a8a6-4bc9-a8d1-fd00de207eb8",
+      "label": "Disease",
+      "props": {
+        "name": "memory recall"
+      }
+    },
+    {
+      "id": "4ab62d42-d692-46c4-9ecd-77b8548a2fa5",
+      "label": "Disease",
+      "props": {
+        "name": "proactive interference memory"
+      }
+    },
+    {
+      "id": "ee5f87a1-f692-4a44-bb39-f8261cb70294",
+      "label": "Disease",
+      "props": {
+        "name": "long-term memory"
+      }
+    },
+    {
+      "id": "262eb927-aec2-49e4-bfa1-3f2996825ad1",
+      "label": "Disease",
+      "props": {
+        "name": "encoding"
+      }
+    },
+    {
+      "id": "98610aba-739d-45a9-89a0-d2a878bd4c01",
+      "label": "Disease",
+      "props": {
+        "name": "working memory"
+      }
+    },
+    {
+      "id": "4ef5e3ae-efa4-4d9a-987b-45b56a8c58e0",
+      "label": "Disease",
+      "props": {
+        "name": "complex planning"
+      }
+    },
+    {
+      "id": "f6538039-7bfc-43b1-b443-8079e14a67ff",
+      "label": "Chemical",
+      "props": {
+        "name": "frontostriatal"
+      }
+    },
+    {
+      "id": "32fbe8b2-c981-4d90-bd72-a2ea36f8f6b0",
+      "label": "Chemical",
+      "props": {
+        "name": "hippocampal"
+      }
+    },
+    {
+      "id": "0f62b882-db0a-474c-8ad0-f30a8aa3c23d",
+      "label": "Chemical",
+      "props": {
+        "name": "fronto-temporal"
+      }
+    },
+    {
+      "id": "d908e7d0-d4db-413d-b7ca-9f285560a370",
+      "label": "Chemical",
+      "props": {
+        "name": "valproate",
+        "meshId": "D000070351"
+      }
+    },
+    {
+      "id": "8e01755d-a154-4681-a3c2-7bbfd898ce31",
+      "label": "Disease",
+      "props": {
+        "name": "encephalopathy"
+      }
+    },
+    {
+      "id": "93e80bda-1c89-40ac-8f85-b6736f1bc318",
+      "label": "Disease",
+      "props": {
+        "name": "hemiplegic migraine"
+      }
+    },
+    {
+      "id": "785a6d2e-cba4-471d-9d41-b340f87a8e7a",
+      "label": "Chemical",
+      "props": {
+        "name": "N-methyl-D-aspartate"
+      }
+    },
+    {
+      "id": "04e76cf8-62f0-4a7a-88da-b36e3bce268b",
+      "label": "Disease",
+      "props": {
+        "name": "NMDA receptor-associated encephalitis"
+      }
+    },
+    {
+      "id": "19c6c604-68d8-4930-a222-3b54c3a1c8c2",
+      "label": "Chemical",
+      "props": {
+        "name": "pethidine",
+        "meshId": "D000070351"
+      }
+    },
+    {
+      "id": "5967099d-ecf0-4780-bca9-3ffda806989f",
+      "label": "Disease",
+      "props": {
+        "name": "cerebellar dysfunction"
+      }
+    },
+    {
+      "id": "c3d947f9-3aa6-431f-9b41-bcd53fcf7060",
+      "label": "Disease",
+      "props": {
+        "name": "oculomotor dysfunction"
+      }
+    },
+    {
+      "id": "cadf1163-3a32-4d61-9f49-9a657b8d6967",
+      "label": "Disease",
+      "props": {
+        "name": "nausea"
+      }
+    },
+    {
+      "id": "5d4d9b3b-ec8e-44a0-a031-68b95559cddd",
+      "label": "Disease",
+      "props": {
+        "name": "vomiting"
+      }
+    },
+    {
+      "id": "f6bc47f8-70a9-4aa2-9d6c-192aba00371a",
+      "label": "Disease",
+      "props": {
+        "name": "hypotension"
+      }
+    },
+    {
+      "id": "9f100b6a-5770-4cd9-a70e-69edd8619edb",
+      "label": "Disease",
+      "props": {
+        "name": "irritability"
+      }
+    },
+    {
+      "id": "2a43d138-b675-4331-a70e-13ae743334a7",
+      "label": "Disease",
+      "props": {
+        "name": "seizure attack"
+      }
+    },
+    {
+      "id": "0019fa4c-a258-4ca2-b6bb-8b3a2bdbfd3f",
+      "label": "Disease",
+      "props": {
+        "name": "dysmetria"
+      }
+    },
+    {
+      "id": "1b55e2e8-31ff-44ef-8d64-0ed402e228d2",
+      "label": "Disease",
+      "props": {
+        "name": "dysarthria"
+      }
+    },
+    {
+      "id": "a73e48cb-04e7-4abf-b03a-370ebc83fc1b",
+      "label": "Chemical",
+      "props": {
+        "name": "nor-pethidine",
+        "meshId": "D000070352"
+      }
+    },
+    {
+      "id": "975ee97c-7ca5-4406-a55a-01cd3e8a691d",
+      "label": "Chemical",
+      "props": {
+        "name": "opioid"
       }
     }
   ],
   "edges": [
     {
-      "id": "geid_199_0",
+      "id": "geid_244_0",
       "label": "induces",
-      "from": "b1949120-fad5-4529-8b18-467736c786a0",
-      "to": "ed0d3c34-65df-474c-8f92-e8b1a8efd074",
+      "from": "716e0211-a111-4bcc-927e-138f087d0fc1",
+      "to": "79bb5318-8243-4957-9d24-135209d6069c",
       "props": {
         "confidence": 0.95,
-        "sourceType": "chemical",
-        "targetType": "phenomenon"
+        "sourceType": "Chemical",
+        "targetType": "Condition"
       }
     },
     {
-      "id": "geid_199_1",
-      "label": "treats",
-      "from": "2d0af18f-513c-4275-beda-31a43beb1e3a",
-      "to": "d3bb42de-c7eb-4e40-923e-e96b666c7eda",
+      "id": "geid_244_1",
+      "label": "induces",
+      "from": "716e0211-a111-4bcc-927e-138f087d0fc1",
+      "to": "56b40442-2d92-40b7-a63d-e0f49a99f099",
+      "props": {
+        "confidence": 0.95,
+        "sourceType": "Chemical",
+        "targetType": "Condition"
+      }
+    },
+    {
+      "id": "geid_244_2",
+      "label": "associated_with",
+      "from": "0b2b2348-626f-4c2a-8fea-86a2e806c46b",
+      "to": "edb41b2c-3411-46c9-9278-a06f84b0e8c5",
+      "props": {
+        "confidence": 0.85,
+        "sourceType": "Chemical",
+        "targetType": "Condition"
+      }
+    },
+    {
+      "id": "geid_244_3",
+      "label": "associated_with",
+      "from": "0b2b2348-626f-4c2a-8fea-86a2e806c46b",
+      "to": "e36994bb-8f1f-4425-9183-5da243f6b224",
+      "props": {
+        "confidence": 0.85,
+        "sourceType": "Chemical",
+        "targetType": "Condition"
+      }
+    },
+    {
+      "id": "geid_244_4",
+      "label": "associated_with",
+      "from": "0b2b2348-626f-4c2a-8fea-86a2e806c46b",
+      "to": "b2499e16-38f2-46a3-bf6c-04d62d2b3dc3",
+      "props": {
+        "confidence": 0.85,
+        "sourceType": "Chemical",
+        "targetType": "Condition"
+      }
+    },
+    {
+      "id": "geid_244_5",
+      "label": "induces",
+      "from": "90deba74-463b-44b8-89dd-a22c59811d2d",
+      "to": "4abadbfc-5a7e-4a82-adbc-943420396ab3",
       "props": {
         "confidence": 0.95,
         "sourceType": "Drug",
-        "targetType": "Disease"
+        "targetType": "Condition"
+      }
+    },
+    {
+      "id": "geid_244_6",
+      "label": "induces",
+      "from": "90deba74-463b-44b8-89dd-a22c59811d2d",
+      "to": "b043aa7a-46d2-4bea-937a-c3f5f708e684",
+      "props": {
+        "confidence": 0.9,
+        "sourceType": "Drug",
+        "targetType": "Condition"
+      }
+    },
+    {
+      "id": "geid_244_7",
+      "label": "induces",
+      "from": "90deba74-463b-44b8-89dd-a22c59811d2d",
+      "to": "f6c31973-a143-47ba-af10-107901b7a0f3",
+      "props": {
+        "confidence": 0.9,
+        "sourceType": "Drug",
+        "targetType": "Condition"
+      }
+    },
+    {
+      "id": "geid_244_8",
+      "label": "associated_with",
+      "from": "7bee4ba4-de9f-441b-b6c8-2d3c65d83b9b",
+      "to": "15b900c6-1fd6-4e98-9b43-5aefbb4c872a",
+      "props": {
+        "confidence": 0.9,
+        "sourceType": "Drug",
+        "targetType": "Condition"
+      }
+    },
+    {
+      "id": "geid_244_9",
+      "label": "associated_with",
+      "from": "7bee4ba4-de9f-441b-b6c8-2d3c65d83b9b",
+      "to": "ad1868d8-b34a-4dd7-aac6-6672bf39f6ba",
+      "props": {
+        "confidence": 0.9,
+        "sourceType": "Drug",
+        "targetType": "Condition"
+      }
+    },
+    {
+      "id": "geid_244_10",
+      "label": "treats",
+      "from": "e972624c-8015-453a-85a6-552a52f752bd",
+      "to": "f20662c8-0912-4bf5-8174-9f7385a7edc9",
+      "props": {
+        "confidence": 0.85,
+        "sourceType": "Substance",
+        "targetType": "Condition"
       }
     }
   ]

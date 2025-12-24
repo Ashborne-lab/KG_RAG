@@ -3,13 +3,12 @@ import { join } from 'path';
 import { GroqLLM } from '../llm/GroqLLM.js';
 import { HotpotQAParser } from '../datasets/HotpotQAParser.js';
 
-// Entity-centric retrieval (inspired by Shavarani & Sarkar 2024)
+
 function extractEntities(text: string): string[] {
-  // Proper noun patterns
   const patterns = [
-    /\b[A-Z][a-z]+(?:\s[A-Z][a-z]+)*\b/g,  // Multi-word names
-    /\b[A-Z]{2,}\b/g,  // Acronyms
-    /\b(?:19|20)\d{2}\b/g,  // Years
+    /\b[A-Z][a-z]+(?:\s[A-Z][a-z]+)*\b/g,
+    /\b[A-Z]{2,}\b/g,
+    /\b(?:19|20)\d{2}\b/g,
   ];
   
   const entities = new Set<string>();
@@ -21,43 +20,31 @@ function extractEntities(text: string): string[] {
   return Array.from(entities);
 }
 
-  //Normalize answers for fair comparison
- // Handles: name order, suffixes, spacing, case
- 
+
 function normalizeAnswer(answer: string): string {
   let normalized = answer.toLowerCase().trim();
   
-  // Remove common prefixes/articles (NEW!)
   normalized = normalized.replace(/^(the|a|an|from|to|in|on|at|during|between)\s+/gi, '');
-  
-  // Remove common company/title suffixes
   normalized = normalized.replace(/,?\s*(inc\.|llc|corp\.|ltd\.|co\.|plc|gmbh)\.?$/i, '');
   normalized = normalized.replace(/\s+(dsc|jr\.|sr\.|phd|md|iii|ii|iv)\.?$/i, '');
-  
-  // Remove common prefixes
   normalized = normalized.replace(/^(mr\.|mrs\.|ms\.|dr\.|prof\.|sir|dame)\s+/gi, '');
-  
-  // Remove punctuation except hyphens (NEW!)
   normalized = normalized.replace(/[.,;:!?'"()[\]{}]/g, '');
   
-  // Handle name order: "LastName, FirstName" → "FirstName LastName" (NEW!)
   const commaPattern = /^([a-z\s]+),\s*([a-z\s]+)$/i;
   const match = normalized.match(commaPattern);
   if (match) {
     normalized = `${match[2]} ${match[1]}`;
   }
   
-  // Handle year ranges: normalize separators (NEW!)
   normalized = normalized.replace(/(\d{4})\s*[-–—]\s*(\d{4})/g, '$1 to $2');
   
-  // Handle full vs informal names
   const nameMap: Record<string, string> = {
     'william jefferson clinton': 'bill clinton',
     'robert erskine childers dsc': 'robert erskine childers',
     'adeline virginia woolf': 'virginia woolf',
     'levni yilmaz': 'lev yilmaz',
-    'united states senator': 'us senator',  // NEW!
-    'united states': 'us'  // NEW!
+    'united states senator': 'us senator',
+    'united states': 'us'
   };
   
   const mappedName = nameMap[normalized];
@@ -65,28 +52,18 @@ function normalizeAnswer(answer: string): string {
     normalized = mappedName;
   }
   
-  // Normalize whitespace
   normalized = normalized.replace(/\s+/g, ' ').trim();
-  
   return normalized;
 }
 
 
-
-/**
- * Check if two answers match (order-independent for lists)
- */
 function answersMatch(systemAnswer: string, goldAnswer: string): boolean {
   const sysNorm = normalizeAnswer(systemAnswer);
   const goldNorm = normalizeAnswer(goldAnswer);
   
-  // Exact match after normalization
   if (sysNorm === goldNorm) return true;
-  
-  // Substring match
   if (sysNorm.includes(goldNorm) || goldNorm.includes(sysNorm)) return true;
   
-  // Check if it's a list (comma-separated) - order doesn't matter
   if (goldAnswer.includes(',') || goldAnswer.includes(' and ')) {
     const goldItems = goldNorm
       .split(/,|\sand\s/)
@@ -100,7 +77,6 @@ function answersMatch(systemAnswer: string, goldAnswer: string): boolean {
       .filter(s => s.length > 0)
       .sort();
     
-    // Check if all gold items are in system answer
     const allFound = goldItems.every(item => 
       sysItems.some(sysItem => 
         sysItem.includes(item) || item.includes(sysItem)
@@ -112,9 +88,8 @@ function answersMatch(systemAnswer: string, goldAnswer: string): boolean {
   
   return false;
 }
-/**
- * Token-level matching for short answers (order-independent)
- */
+
+
 function tokenLevelMatch(systemAnswer: string, goldAnswer: string): boolean {
   const sysNorm = normalizeAnswer(systemAnswer);
   const goldNorm = normalizeAnswer(goldAnswer);
@@ -122,7 +97,6 @@ function tokenLevelMatch(systemAnswer: string, goldAnswer: string): boolean {
   const sysTokens = new Set(sysNorm.split(/\s+/).filter(t => t.length > 0));
   const goldTokens = goldNorm.split(/\s+/).filter(t => t.length > 0);
   
-  // For short answers (1-4 tokens), check if all gold tokens present
   if (goldTokens.length <= 4) {
     const allPresent = goldTokens.every(goldToken => 
       Array.from(sysTokens).some(sysToken => 
@@ -136,7 +110,6 @@ function tokenLevelMatch(systemAnswer: string, goldAnswer: string): boolean {
 }
 
 
-// Sentence-level filtering with entity matching
 function filterRelevantSentences(
   context: string,
   questionEntities: string[],
@@ -150,11 +123,10 @@ function filterRelevantSentences(
     
     for (const entity of questionEntities) {
       if (lowerSent.includes(entity.toLowerCase())) {
-        score += 2;  // Boost for question entities
+        score += 2;
       }
     }
     
-    // Extract entities from sentence
     const sentEntities = extractEntities(sentence);
     score += sentEntities.length * 0.5;
     
@@ -168,16 +140,32 @@ function filterRelevantSentences(
     .join(' ');
 }
 
+
+interface BatchResult {
+  total: number;
+  correct: number;
+  exactMatch: number;
+  bridgeQuestions: {
+    total: number;
+    correct: number;
+  };
+  comparisonQuestions: {
+    total: number;
+    correct: number;
+  };
+}
+
+
 async function runBatch(
   llm: GroqLLM,
   questions: any[],
   batchName: string
-): Promise<{ total: number; correct: number; exactMatch: number }> {
+): Promise<BatchResult> {
   console.log(`\n${'='.repeat(60)}`);
   console.log(`TESTING BATCH: ${batchName}`);
   console.log('='.repeat(60));
   
-  const results = {
+  const results: BatchResult = {
     total: questions.length,
     correct: 0,
     exactMatch: 0,
@@ -219,17 +207,14 @@ async function runBatch(
     let exactMatch = false;
     let partialMatch = false;
 
-    // Use new normalization-aware matching
     if (answersMatch(systemAnswer, goldAnswer)) {
       partialMatch = true;
     }
 
-    // Try token-level matching
     if (!partialMatch && tokenLevelMatch(systemAnswer, goldAnswer)) {
       partialMatch = true;
     }
 
-    // Extract entities from both answers
     if (!partialMatch) {
       const goldEntities = extractEntities(goldAnswer);
       for (const entity of goldEntities) {
@@ -240,7 +225,6 @@ async function runBatch(
       }
     }
 
-    // Extract and compare numbers
     if (!partialMatch) {
       const goldNumbers = goldAnswer.match(/\d+[\d,]*/g) || [];
       const answerNumbers = systemAnswer.match(/\d+[\d,]*/g) || [];
@@ -258,7 +242,6 @@ async function runBatch(
       }
     }
 
-    // Year/date range matching
     if (!partialMatch) {
       const goldYears = goldAnswer.match(/\b(19|20)\d{2}\b/g) || [];
       const answerYears = systemAnswer.match(/\b(19|20)\d{2}\b/g) || [];
@@ -271,7 +254,6 @@ async function runBatch(
       }
     }
 
-    // Yes/No questions
     if (!partialMatch && q.type === 'comparison' && 
         (goldAnswer.toLowerCase() === 'yes' || goldAnswer.toLowerCase() === 'no')) {
       const answerLower = systemAnswer.toLowerCase();
@@ -285,7 +267,6 @@ async function runBatch(
       }
     }
 
-    // Check exact match
     if (normalizeAnswer(systemAnswer) === normalizeAnswer(goldAnswer)) {
       exactMatch = true;
     }
@@ -317,8 +298,9 @@ async function runBatch(
   return results;
 }
 
+
 async function main() {
-  console.log('🧠 ENTITY-CENTRIC RAG - HOTPOTQA (MULTI-BATCH)\n');
+  console.log('🧠 ENTITY-CENTRIC RAG - HOTPOTQA\n');
   console.log('='.repeat(60));
   
   const groqKey = process.env.GROQ_API_KEY!;
@@ -327,47 +309,44 @@ async function main() {
   const dataPath = join(process.cwd(), 'data', 'hotpotqa', 'hotpot_dev_distractor_v1.json');
   const questions = HotpotQAParser.parseFile(dataPath);
   
-  // Test multiple batches for robust evaluation
-  const batches = [
-    { name: 'Batch 1 (0-20)', data: questions.slice(0, 20) },
-    { name: 'Batch 2 (20-40)', data: questions.slice(20, 40) },
-    { name: 'Batch 3 (50-70)', data: questions.slice(50, 70) },
-    { name: 'Batch 4 (100-120)', data: questions.slice(100, 120) },
-    { name: 'Batch 5 (150-170)', data: questions.slice(150, 170) }
-  ];
+  const START_INDEX = 0;
+  const BATCH_SIZE = 50;
+  
+  const batch = {
+    name: `Test Batch (${START_INDEX}-${START_INDEX + BATCH_SIZE})`,
+    data: questions.slice(START_INDEX, START_INDEX + BATCH_SIZE)
+  };
 
-  const allResults: number[] = [];
-  let totalCorrect = 0;
-  let totalQuestions = 0;
-
-  for (const batch of batches) {
-    const result = await runBatch(llm, batch.data, batch.name);
-    const accuracy = (result.correct / result.total) * 100;
-    allResults.push(accuracy);
-    totalCorrect += result.correct;
-    totalQuestions += result.total;
-  }
-
-  // Calculate statistics
-  const avgAccuracy = allResults.reduce((a, b) => a + b, 0) / allResults.length;
-  const variance = allResults.reduce((sum, acc) => sum + Math.pow(acc - avgAccuracy, 2), 0) / allResults.length;
-  const stdDev = Math.sqrt(variance);
+  const result = await runBatch(llm, batch.data, batch.name);
 
   console.log('\n\n' + '='.repeat(60));
-  console.log('📊 FINAL RESULTS (MULTI-BATCH EVALUATION)\n');
-  console.log(`Total Questions: ${totalQuestions}`);
-  console.log(`Total Correct: ${totalCorrect}`);
-  console.log(`Overall Accuracy: ${((totalCorrect / totalQuestions) * 100).toFixed(1)}%\n`);
-  console.log(`Average Accuracy: ${avgAccuracy.toFixed(1)}%`);
-  console.log(`Standard Deviation: ±${stdDev.toFixed(1)}%\n`);
-  console.log('Per-Batch Results:');
-  batches.forEach((batch, i) => {
-    console.log(`  ${batch.name}: ${allResults[i]!.toFixed(1)}%`);
-  });
+  console.log('📊 FINAL RESULTS\n');
+  console.log(`Total Questions: ${result.total}`);
+  console.log(`Total Correct: ${result.correct}`);
+  
+  const overallAcc = result.total > 0 
+    ? ((result.correct / result.total) * 100).toFixed(1) 
+    : '0.0';
+  console.log(`Overall Accuracy: ${overallAcc}%`);
+  console.log(`Exact Matches: ${result.exactMatch}\n`);
+  
+  console.log('By Question Type:');
+  
+  if (result.bridgeQuestions.total > 0) {
+    const bridgeAcc = ((result.bridgeQuestions.correct / result.bridgeQuestions.total) * 100).toFixed(1);
+    console.log(`  Bridge: ${result.bridgeQuestions.correct}/${result.bridgeQuestions.total} (${bridgeAcc}%)`);
+  } else {
+    console.log(`  Bridge: No bridge questions in this batch`);
+  }
+  
+  if (result.comparisonQuestions.total > 0) {
+    const compAcc = ((result.comparisonQuestions.correct / result.comparisonQuestions.total) * 100).toFixed(1);
+    console.log(`  Comparison: ${result.comparisonQuestions.correct}/${result.comparisonQuestions.total} (${compAcc}%)`);
+  } else {
+    console.log(`  Comparison: No comparison questions in this batch`);
+  }
+  
   console.log('='.repeat(60));
 }
 
 main();
-
-
-
