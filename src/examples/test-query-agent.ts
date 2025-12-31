@@ -1,20 +1,23 @@
 import 'dotenv/config';
-import { MedicalKG } from '../wrappers/medical/MedicalKG.js';
+import { createKG, loadSchema } from '../wrappers/GenericKG.js';
 import { KGPopulator } from '../agents/KGPopulator.js';
 import { QueryAgent } from '../agents/QueryAgent.js';
 
-async function testQueryAgent(){
-const apiKey =  process.env.GROQ_API_KEY;
-    if(!apiKey){
-        console.error(`Groq_API-KEY NOT FOUND`);
-        return;
-    }
+async function testQueryAgent() {
+  const apiKey = process.env.GROQ_API_KEY;
+  if (!apiKey) {
+    console.error(`GROQ_API_KEY NOT FOUND`);
+    return;
+  }
 
-    console.log('Building Knowledge Graph');
-    const kg= new MedicalKG();
-    const populator = new KGPopulator(apiKey,kg);
+  console.log('Building Knowledge Graph');
+  
+  // Use GenericKG with medical schema
+  const schema = loadSchema('medical');
+  const kg = createKG('medical');
+  const populator = new KGPopulator(apiKey, kg, schema);
 
-    const documents = [
+  const documents = [
     `The BRCA1 gene on chromosome 17 encodes a tumor suppressor protein.
      Mutations in BRCA1 cause breast cancer and ovarian cancer.`,
     
@@ -30,21 +33,22 @@ const apiKey =  process.env.GROQ_API_KEY;
 
   console.log(`Loading ${documents.length} documents into kg..\n`);
 
-  for(const doc of documents){
+  for (const doc of documents) {
     await populator.populateFromText(doc);
   }
 
   const stats = populator.getKGStats();
-    console.log('Knowledge Graph ready!');
-    console.log(`Nodes: ${stats.totalNodes}`);
-    console.log(`Edges: ${stats.totalEdges}`);
-    console.log('='.repeat(60)+'/n');
+  console.log('Knowledge Graph ready!');
+  console.log(`Nodes: ${stats.totalNodes}`);
+  console.log(`Edges: ${stats.totalEdges}`);
+  console.log('='.repeat(60) + '\n');
 
+  // Pass schema to QueryAgent
+  const queryAgent = new QueryAgent(apiKey, kg, schema);
 
-    const queryAgent=new QueryAgent(apiKey,kg);
-    console.log('testing natural language queries\n');
-    
-     const testQueries = [
+  console.log('Testing natural language queries\n');
+  
+  const testQueries = [
     'What treats breast cancer?',
     'What causes ovarian cancer?',
     'What are the side effects of Olaparib?',
@@ -52,7 +56,7 @@ const apiKey =  process.env.GROQ_API_KEY;
     'How does Aspirin work?'
   ];
 
-  for(const query of testQueries){
+  for (const query of testQueries) {
     console.log(`\n${'='.repeat(60)}`);
     console.log(`QUERY ${testQueries.indexOf(query) + 1}/${testQueries.length}`);
     console.log('='.repeat(60));
@@ -71,7 +75,6 @@ const apiKey =  process.env.GROQ_API_KEY;
   console.log(`\n${'='.repeat(60)}`);
   console.log('\n🎉 Query Agent testing complete!\n');
   console.log('💡 You now have a COMPLETE Agentic RAG system! 🚀\n');
-  }
+}
 
-  testQueryAgent();
-
+testQueryAgent();

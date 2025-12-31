@@ -1,46 +1,82 @@
 import Groq from 'groq-sdk';
+import type { LLM, LLMMessage, LLMResponse } from './LLM.js';
 import { LLMCache } from '../utils/LLMCache.js';
 
-export interface Message {
-  role: 'system' | 'user' | 'assistant';
-  content: string;
-}
-
-export interface ChatResponse {
-  content: string;
-}
-
-export class GroqLLM {
-  private client: Groq;
+export class GroqLLM implements LLM {
+  private clients: Groq[];
+  private currentIndex: number = 0;
   private cache: LLMCache;
   private model: string;
-  
-  constructor(apiKey: string, model: string = 'llama-3.1-8b-instant') {
-    this.client = new Groq({ apiKey });
+
+  constructor(apiKeys: string[], model: string = 'llama-3.1-8b-instant') {
+    if (!apiKeys || apiKeys.length === 0) {
+      throw new Error('At least one GROQ_API_KEY is required');
+    }
+    this.clients = apiKeys.map(key => new Groq({ apiKey: key }));
     this.model = model;
-    this.cache = new LLMCache(`groq-cache-${model}.json`);
+    this.cache = new LLMCache('.groq_cache.json');
+    console.log(`🔑 Loaded ${this.clients.length} Groq API key(s)`);
   }
-  
-  async chat(messages: Message[]): Promise<ChatResponse> {
-    // Cache key includes model + messages
-    const cacheKey = { model: this.model, messages };
-    
-    const content = await this.cache.get(cacheKey, async () => {
-      
-      const response = await this.client.chat.completions.create({
-        model: this.model,
-        messages: messages as any,
-        temperature: 0.1,
-        max_tokens: 4096
-      });
-      
-      return response.choices[0]?.message?.content || '';
+
+  async chat(messages: LLMMessage[]): Promise<LLMResponse> {
+    const response = await this.cache.get(messages, async () => {
+      return await this.chatWithRetry(messages, 0);
     });
-    
-    return { content };
+    return response;
   }
-  
-  getCacheStats() {
+
+  private async chatWithRetry(messages: LLMMessage[], attempt: number): Promise<LLMResponse> {
+    const maxAttempts = this.clients.length;
+    
+    try {
+      const client = this.clients[this.currentIndex];
+      if (!client) {
+        throw new Error('No Groq client available');
+      }
+      const completion = await client.chat.completions.create({
+        messages: messages as any,
+        model: this.model,
+        temperature: 0,
+        max_tokens: 4096,
+      });
+
+      const content = completion.choices[0]?.message?.content;
+      if (!content) {
+        throw new Error('No content in response');
+      }
+
+      return {
+        content: content,
+      };
+    } catch (error: any) {
+      // Check if it's a rate limit error
+      if (error?.status === 413 || error?.error?.error?.code === 'rate_limit_exceeded') {
+        console.log(`⚠️  API key ${this.currentIndex + 1} hit rate limit`);
+        
+        if (attempt < maxAttempts - 1) {
+          // Switch to next API key
+          this.currentIndex = (this.currentIndex + 1) % this.clients.length;
+          console.log(`🔄 Switching to API key ${this.currentIndex + 1}/${this.clients.length}`);
+          
+          // Retry with next API key
+          return await this.chatWithRetry(messages, attempt + 1);
+        } else {
+          console.log('❌ All API keys exhausted. Waiting 60s...');
+          await this.sleep(60000);
+          this.currentIndex = 0;
+          return await this.chatWithRetry(messages, 0);
+        }
+      }
+      
+      throw error;
+    }
+  }
+
+  getCacheStats(): any {
     return this.cache.getStats();
+  }
+
+  private sleep(ms: number): Promise<void> {
+    return new Promise(resolve => setTimeout(resolve, ms));
   }
 }

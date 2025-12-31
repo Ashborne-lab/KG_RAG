@@ -1,4 +1,4 @@
-import Groq from "groq-sdk";
+import { GroqLLM } from "../llm/GroqLLM.js";
 import type { GraphSnapshot } from "../types.js";
 import { MedicalValidator } from "../wrappers/medical/validators.js";
 import { StoryValidator } from "../wrappers/story/validators.js";
@@ -27,11 +27,11 @@ export interface ComprehensiveValidationResult {
 export type DomainType = 'medical' | 'story' | 'dag' | 'general';
 
 export class SemanticValidator {
-  private groq: Groq;
-  private model: string = 'llama-3.3-70b-versatile';
+  private llm: GroqLLM;
 
   constructor(apiKey: string) {
-    this.groq = new Groq({ apiKey });
+    const apiKeys = apiKey.split(',').map(k => k.trim()).filter(k => k.length > 0);
+    this.llm = new GroqLLM(apiKeys, 'llama-3.1-8b-instant');
   }
 
   /**
@@ -157,23 +157,18 @@ OUTPUT FORMAT (strict JSON):
   "warnings": ["warning 1", "warning 2"]
 }`;
 
-      const response = await this.groq.chat.completions.create({
-        model: this.model,
-        messages: [
-          {
-            role: 'system',
-            content: 'You are a knowledge graph validation expert. Return only valid JSON.'
-          },
-          {
-            role: 'user',
-            content: prompt
-          }
-        ],
-        temperature: 0.1,
-        max_tokens: 800
-      });
+      const response = await this.llm.chat([
+        {
+          role: 'system',
+          content: 'You are a knowledge graph validation expert. Return only valid JSON.'
+        },
+        {
+          role: 'user',
+          content: prompt
+        }
+      ]);
 
-      const content = response.choices[0]?.message?.content || '';
+      const content = response.content || '';
       const cleaned = this.cleanJSONResponse(content);
       const result = JSON.parse(cleaned);
 

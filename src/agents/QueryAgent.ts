@@ -25,7 +25,7 @@ export class QueryAgent {
   private retriever:HybridRetriever | undefined;
 
   constructor(apiKey: string, kg: GenericKG, schema: Schema) {
-    this.llm = new GroqLLM(apiKey, 'llama-3.1-8b-instant');
+    this.llm = new GroqLLM([apiKey], 'llama-3.1-8b-instant');
     this.kg = kg;
     this.schema = schema;
    

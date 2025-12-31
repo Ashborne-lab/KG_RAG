@@ -304,7 +304,7 @@ async function main() {
   console.log('='.repeat(60));
   
   const groqKey = process.env.GROQ_API_KEY!;
-  const llm = new GroqLLM(groqKey, 'llama-3.1-8b-instant');
+  const llm = new GroqLLM([groqKey], 'llama-3.1-8b-instant');
 
   const dataPath = join(process.cwd(), 'data', 'hotpotqa', 'hotpot_dev_distractor_v1.json');
   const questions = HotpotQAParser.parseFile(dataPath);

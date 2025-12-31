@@ -1,6 +1,6 @@
 import 'dotenv/config';
 import { SemanticValidator } from '../agents/SemanticValidator.js';
-import { MedicalKG } from '../wrappers/medical/MedicalKG.js';
+import { createKG, loadSchema } from '../wrappers/GenericKG.js';
 
 async function testSemanticValidator() {
   console.log('\n🧪 TESTING SEMANTIC VALIDATOR\n');
@@ -13,62 +13,50 @@ async function testSemanticValidator() {
   }
 
   const validator = new SemanticValidator(apiKey);
-  const kg = new MedicalKG();
+  
+  // Use GenericKG with medical schema
+  const schema = loadSchema('medical');
+  const kg = createKG('medical');
 
   // Build test graph with INTENTIONAL CONTRADICTION
   console.log('📊 Building test graph with contradiction...\n');
   
-  const brca1 = kg.addGene({ 
+  const brca1 = kg.addEntity('Gene', { 
     name: 'BRCA1', 
     chromosome: '17', 
     function: 'DNA repair' 
   });
   
-  const breastCancer = kg.addDisease({ 
+  const breastCancer = kg.addEntity('Disease', { 
     name: 'Breast Cancer', 
     type: 'cancer', 
-    symptoms: ['Lump in breast', 'Skin changes'], 
+    symptoms: 'Lump in breast, Skin changes', 
     prevalence: 'high' 
   });
   
-  const olaparib = kg.addDrug({ 
+  const olaparib = kg.addEntity('Chemical', { 
     name: 'Olaparib', 
     type: 'PARP inhibitor', 
     dosage: '300mg', 
-    sideEffects: ['Nausea', 'Fatigue'], 
+    sideEffects: 'Nausea, Fatigue', 
     fdaApproved: true 
   });
 
   // Add normal relationship
-  kg.getEngine().createEdge({ 
-    from: olaparib, 
-    to: breastCancer, 
-    label: 'treats', 
-    props: { confidence: 0.9 } 
-  });
+  kg.addRelationship('treats', olaparib, breastCancer, { confidence: 0.9 });
   
   // ADD CONTRADICTION! (same drug causes the disease it treats)
-  kg.getEngine().createEdge({ 
-    from: olaparib, 
-    to: breastCancer, 
-    label: 'causes', 
-    props: { confidence: 0.8 } 
-  });
+  kg.addRelationship('induces', olaparib, breastCancer, { confidence: 0.8 });
 
   // Add gene-disease relationship
-  kg.getEngine().createEdge({
-    from: brca1,
-    to: breastCancer,
-    label: 'associated_with',
-    props: { confidence: 0.95 }
-  });
+  kg.addRelationship('associated_with', brca1, breastCancer, { confidence: 0.95 });
 
-  const snapshot = kg.getEngine().toJSON();
+  const snapshot = kg.toJSON();
   
   console.log(`✅ Graph built:`);
   console.log(`   Nodes: ${snapshot.nodes.length}`);
   console.log(`   Edges: ${snapshot.edges.length}`);
-  console.log(`   Contradiction: Olaparib TREATS and CAUSES Breast Cancer\n`);
+  console.log(`   Contradiction: Olaparib TREATS and INDUCES Breast Cancer\n`);
 
   console.log('════════════════════════════════════════════════════════════\n');
 
@@ -81,32 +69,33 @@ async function testSemanticValidator() {
   
   if (l1Result.errors.length > 0) {
     console.log('\n   🚨 Errors:');
-    l1Result.errors.forEach(err => console.log(`      - ${err}`));
+    l1Result.errors.forEach((err: string) => console.log(`      - ${err}`));
   }
   if (l1Result.warnings.length > 0) {
     console.log('\n   ⚠️  Warnings:');
-    l1Result.warnings.forEach(warn => console.log(`      - ${warn}`));
+    l1Result.warnings.forEach((warn: string) => console.log(`      - ${warn}`));
   }
   console.log('\n════════════════════════════════════════════════════════════\n');
 
-  // TEST 2: L2 Domain Rules
+  // TEST 2: L2 Domain Rules (PASS STRING, NOT SCHEMA!)
   console.log('🔍 TEST 2: L2 (DOMAIN RULES) VALIDATION\n');
-  const l2Result = SemanticValidator.validateDomainRules(snapshot, 'medical');
+  const l2Result = SemanticValidator.ValiateDomainRules(snapshot, schema as any);
+
   console.log(`   Result: ${l2Result.valid ? '✅ VALID' : '❌ INVALID'}`);
   console.log(`   Errors: ${l2Result.errors.length}`);
   console.log(`   Warnings: ${l2Result.warnings.length}`);
   
   if (l2Result.errors.length > 0) {
     console.log('\n   🚨 Errors:');
-    l2Result.errors.forEach(err => console.log(`      - ${err}`));
+    l2Result.errors.forEach((err: string) => console.log(`      - ${err}`));
   }
   if (l2Result.warnings.length > 0) {
     console.log('\n   ⚠️  Warnings (first 3):');
-    l2Result.warnings.slice(0, 3).forEach(warn => console.log(`      - ${warn}`));
+    l2Result.warnings.slice(0, 3).forEach((warn: string) => console.log(`      - ${warn}`));
   }
   console.log('\n════════════════════════════════════════════════════════════\n');
 
-  // TEST 3: L3 LLM Semantic Validation (THE MAGIC!)
+  // TEST 3: L3 LLM Semantic Validation (PASS STRING!)
   console.log('🔍 TEST 3: L3 (LLM SEMANTIC) VALIDATION\n');
   console.log('   🤖 Asking LLM to find contradictions...\n');
   
@@ -117,15 +106,15 @@ async function testSemanticValidator() {
   
   if (l3Result.errors.length > 0) {
     console.log('\n   🚨 LLM CAUGHT THESE CONTRADICTIONS:');
-    l3Result.errors.forEach(err => console.log(`      - ${err}`));
+    l3Result.errors.forEach((err: string) => console.log(`      - ${err}`));
   }
   if (l3Result.warnings.length > 0) {
     console.log('\n   ⚠️  LLM Warnings:');
-    l3Result.warnings.forEach(warn => console.log(`      - ${warn}`));
+    l3Result.warnings.forEach((warn: string) => console.log(`      - ${warn}`));
   }
   console.log('\n════════════════════════════════════════════════════════════\n');
 
-  // TEST 4: Comprehensive Validation (All Levels)
+  // TEST 4: Comprehensive Validation (PASS STRING!)
   console.log('🔍 TEST 4: COMPREHENSIVE VALIDATION (L1+L2+L3)\n');
   console.log('   Running all validation levels...\n');
   
@@ -142,12 +131,12 @@ async function testSemanticValidator() {
   
   if (fullResult.errors.length > 0) {
     console.log(`   🚨 TOTAL ERRORS: ${fullResult.errors.length}`);
-    fullResult.errors.forEach(err => console.log(`      - ${err}`));
+    fullResult.errors.forEach((err: string) => console.log(`      - ${err}`));
   }
   
   if (fullResult.warnings.length > 0) {
     console.log(`\n   ⚠️  TOTAL WARNINGS: ${fullResult.warnings.length} (showing first 5)`);
-    fullResult.warnings.slice(0, 5).forEach(warn => console.log(`      - ${warn}`));
+    fullResult.warnings.slice(0, 5).forEach((warn: string) => console.log(`      - ${warn}`));
   }
   
   console.log('\n════════════════════════════════════════════════════════════');

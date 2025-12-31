@@ -12,7 +12,7 @@ async function main() {
     console.log('='.repeat(60));
     
     const groqKey = process.env.GROQ_API_KEY!;
-    const llm = new GroqLLM(groqKey, 'llama-3.1-8b-instant');
+    const llm = new GroqLLM([groqKey], 'llama-3.1-8b-instant');
     
     const schema = loadSchema('hotpotqa');
     const kg = createKG('hotpotqa');
