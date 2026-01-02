@@ -14,26 +14,17 @@ export interface ExtractionResult {
   processingTime: number;
 }
 
-/**
- * PRODUCTION-GRADE REGEX ENTITY EXTRACTOR
- * 
- * Design Philosophy:
- * - Precision over Recall (better to miss an entity than extract garbage)
- * - Multi-stage filtering (pre-validation, extraction, post-validation)
- * - Conservative patterns (avoid false positives)
- * - Context-aware validation
- * - Optimized for HotpotQA question-answering domain
- */
+
 export class RegexEntityExtractor {
   private llm: GroqLLM;
   private schema: Schema;
   
-  // Comprehensive stop lists
+ 
   private readonly STOPWORDS = new Set([
-    // Articles & Determiners
+  
     'the', 'a', 'an', 'this', 'that', 'these', 'those',
     
-    // Pronouns
+    
     'i', 'you', 'he', 'she', 'it', 'we', 'they',
     'me', 'him', 'her', 'us', 'them',
     'my', 'your', 'his', 'her', 'its', 'our', 'their',
@@ -89,10 +80,10 @@ export class RegexEntityExtractor {
     'january', 'february', 'march', 'april', 'may', 'june',
     'july', 'august', 'september', 'october', 'november', 'december',
     
-    // Days
+    
     'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday',
     
-    // Occupations (too generic unless part of full name)
+   
     'director', 'actor', 'actress', 'writer', 'author', 'singer', 'musician',
     'artist', 'painter', 'sculptor', 'composer', 'producer', 'manager',
     'president', 'senator', 'governor', 'mayor', 'minister', 'secretary',
@@ -132,26 +123,24 @@ export class RegexEntityExtractor {
     this.schema = schema;
   }
 
-  /**
-   * MAIN EXTRACTION METHOD
-   */
+  
   async extractWithProperties(text: string): Promise<ExtractedEntity[]> {
     const startTime = Date.now();
     
-    // Step 1: Extract using conservative regex patterns
+ 
     const rawEntities = this.extractWithRegex(text);
     
-    // Step 2: Pre-filter obvious junk
+   
     const preFiltered = this.preFilter(rawEntities);
     
-    // Step 3: Deduplicate and validate
+
     const validated = this.deduplicateAndValidate(preFiltered);
     
     // Step 4: Final quality check
     const finalEntities = this.finalQualityCheck(validated);
     
     const processingTime = (Date.now() - startTime) / 1000;
-    console.log(`   📊 Extracted ${finalEntities.length} entities (${processingTime.toFixed(2)}s)`);
+    console.log(`Extracted ${finalEntities.length} entities (${processingTime.toFixed(2)}s)`);
     
     return finalEntities;
   }
@@ -496,9 +485,6 @@ export class RegexEntityExtractor {
     return false;
   }
 
-  /**
-   * CONFIDENCE SCORING
-   */
   private calculateConfidence(text: string, type: string): number {
     let confidence = 0.85; // Base confidence
     
@@ -507,19 +493,17 @@ export class RegexEntityExtractor {
     if (wordCount >= 2) confidence += 0.05;
     if (wordCount >= 3) confidence += 0.03;
     
-    // Boost for proper capitalization pattern
+  
     if (/^[A-Z][a-z]+(?:\s+[A-Z][a-z]+)+$/.test(text)) confidence += 0.05;
     
-    // Penalty for suspicious patterns
+    
     if (/\d/.test(text) && type === 'proper_noun') confidence -= 0.10;
     
-    // Cap at 0.98
+   
     return Math.min(confidence, 0.98);
   }
 
-  /**
-   * COMPATIBILITY METHODS
-   */
+
   
   async extract(text: string): Promise<ExtractedEntity[]> {
     return this.extractWithProperties(text);

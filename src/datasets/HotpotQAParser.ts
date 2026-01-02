@@ -15,21 +15,21 @@ export class HotpotQAParser {
    * Parse HotpotQA JSON file
    */
   static parseFile(filePath: string): HotpotQAQuestion[] {
-    console.log('🔍 Reading file from:', filePath);
+    console.log('Reading file from:', filePath);
     const content = readFileSync(filePath, 'utf-8');
-    console.log('✅ File read, size:', (content.length / 1024 / 1024).toFixed(2), 'MB');
+    console.log('File read, size:', (content.length / 1024 / 1024).toFixed(2), 'MB');
     
-    console.log('🔍 Parsing JSON...');
+    console.log('Parsing JSON...');
     const data = JSON.parse(content);
-    console.log('✅ JSON parsed, type:', typeof data, 'is array:', Array.isArray(data));
+    console.log('JSON parsed, type:', typeof data, 'is array:', Array.isArray(data));
     
     if (!Array.isArray(data)) {
       throw new Error('Expected JSON to be an array');
     }
     
-    console.log('🔍 Mapping', data.length, 'questions...');
+    console.log('Mapping', data.length, 'questions...');
     const questions = data.map((doc: any) => this.parseQuestion(doc));
-    console.log('✅ Mapped to', questions.length, 'questions');
+    console.log('Mapped to', questions.length, 'questions');
     
     return questions;
   }

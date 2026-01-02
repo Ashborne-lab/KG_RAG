@@ -36,7 +36,7 @@ export class GenericKG extends GraphEngine {
       allowNewProperties: config?.allowNewProperties ?? (config?.mode !== 'manual')
     };
     
-    console.log(`📋 Schema mode: ${this.config.mode}`);
+    console.log(`Schema mode: ${this.config.mode}`);
   }
 
   /**
@@ -44,7 +44,7 @@ export class GenericKG extends GraphEngine {
    */
   addRelationTypeDynamically(relationType: string): void {
     if (this.config.mode === 'manual') {
-      console.warn(`⚠️  Cannot add dynamic relation in manual mode: ${relationType}`);
+      console.warn(`Cannot add dynamic relation in manual mode: ${relationType}`);
       return;
     }
     
@@ -60,7 +60,7 @@ export class GenericKG extends GraphEngine {
       };
       
       this.schema.relationTypes.push(newRelation);
-      console.log(`✅ Registered dynamic relation: ${relationType}`);
+      console.log(`Registered dynamic relation: ${relationType}`);
     }
   }
 
@@ -135,7 +135,7 @@ export class GenericKG extends GraphEngine {
       fromId = fuzzyMatch.id;
       fromNode = this.getNode(fromId);
     } else {
-      console.warn(`⚠️  Source entity not found: ${fromId}`);
+      console.warn(`Source entity not found: ${fromId}`);
       return '' as EdgeId; // Return empty instead of throwing
     }
   }
@@ -146,7 +146,7 @@ export class GenericKG extends GraphEngine {
       toId = fuzzyMatch.id;
       toNode = this.getNode(toId);
     } else {
-      console.warn(`⚠️  Target entity not found: ${toId}`);
+      console.warn(`Target entity not found: ${toId}`);
       return '' as EdgeId; // Return empty instead of throwing
     }
   }
@@ -166,11 +166,11 @@ export class GenericKG extends GraphEngine {
   if (!validation.valid) {
     // In manual mode, strict validation
     if (this.config.mode === 'manual') {
-      console.warn(`⚠️  ${validation.errors.join('; ')}`);
+      console.warn(`${validation.errors.join('; ')}`);
       return '' as EdgeId; // Warn but don't throw
     }
     // In dynamic/hybrid mode, just log warning
-    console.warn(`⚠️  ${validation.errors.join('; ')}`);
+    console.warn(`${validation.errors.join('; ')}`);
   }
 
   return this.createEdge({

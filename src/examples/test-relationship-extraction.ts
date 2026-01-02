@@ -62,7 +62,7 @@ async function testRelationshipExtraction(){
             byType[rel.relationship] = (byType[rel.relationship] || 0)+1;
         });
 
-        console.log('📊 Relationships by Type:');
+        console.log('Relationships by Type:');
         for (const [type, count] of Object.entries(byType)) {
         console.log(`   ${type}: ${count}`);
     }

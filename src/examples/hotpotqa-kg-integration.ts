@@ -6,14 +6,14 @@ import { HotpotQAParser } from '../datasets/HotpotQAParser.js';
 import { writeFileSync } from 'fs';
 import { RegexEntityExtractor } from '../agents/RegexEntityExtractor.js';
 async function main() {
-  console.log('🧠 HOTPOTQA KNOWLEDGE GRAPH CONSTRUCTION\n');
+  console.log('HOTPOTQA KNOWLEDGE GRAPH CONSTRUCTION\n');
   console.log('='.repeat(60));
 
   const apiKey = process.env.GROQ_API_KEY;
   if (!apiKey) throw new Error('GROQ_API_KEY not found');
 
   // Load HotpotQA schema
-  console.log('\nLoading HotpotQA schema...');
+  console.log('Loading HotpotQA schema...');
 const schema = loadSchema('hotpotqa');
 const kg = createKG('hotpotqa', 'hybrid');
 const entityExtractor = new RegexEntityExtractor(apiKey, schema);  

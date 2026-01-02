@@ -19,14 +19,14 @@ export class StoryGraphEngine {
     // adda a character to the story
 
     addCharacter(props:CharacterProps): NodeId{
-         console.log(`📖 Adding character: ${props.name}`);
+         console.log(`Adding character: ${props.name}`);
         return this.engine.createNode({
             label:'character',
             props : props as unknown as Record<string,unknown>
         });
     }
     addEvent(props:EventProps): NodeId{
-         console.log(`📖 Adding event: ${props.name}`);
+         console.log(`Adding event: ${props.name}`);
          return this.engine.createNode({
             label:'Event',
             props:props as unknown as Record<string,unknown>
@@ -35,7 +35,7 @@ export class StoryGraphEngine {
     // Add a location to the story
 
     addLocation(props:LocationProps):NodeId{
-         console.log(`📖 Adding Location: ${props.name}`);
+         console.log(`Adding Location: ${props.name}`);
          return this .engine.createNode({
             label:'Location',
             props:props as unknown as Record<string,unknown>
@@ -43,7 +43,7 @@ export class StoryGraphEngine {
     }
 
     addArc(props:ArcProps): NodeId{
-         console.log(`📖 Adding Arc: ${props.name}`);
+         console.log(`Adding Arc: ${props.name}`);
 
          return this.engine.createNode({
             label:'Arc',

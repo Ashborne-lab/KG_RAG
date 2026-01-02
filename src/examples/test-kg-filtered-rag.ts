@@ -320,7 +320,7 @@ async function main() {
   const result = await runBatch(llm, batch.data, batch.name);
 
   console.log('\n\n' + '='.repeat(60));
-  console.log('📊 FINAL RESULTS\n');
+  console.log('FINAL RESULTS\n');
   console.log(`Total Questions: ${result.total}`);
   console.log(`Total Correct: ${result.correct}`);
   

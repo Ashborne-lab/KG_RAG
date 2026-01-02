@@ -35,7 +35,7 @@ async function main() {
 
     // Test on subset (20 questions for speed)
     const subset = questions.slice(0, 5);
-    console.log(`🎯 Testing on ${subset.length} questions...\n`);
+    console.log(`Testing on ${subset.length} questions...\n`);
 
     const results = {
       total: subset.length,
@@ -54,15 +54,15 @@ async function main() {
       console.log(`Gold Answer: ${q.answer}`);
       
       // Populate KG with context
-      console.log('\n⏳ Populating KG with context...');
+      console.log('Populating KG with context...');
       const contextText = HotpotQAParser.getContextText(q);
       await populator.populateFromText(contextText);
       
       // Query
-      console.log('🤔 Querying system...');
+      console.log('Querying system...');
       const result = await queryAgent.query(q.question);
-      console.log(`\n💡 System Answer: ${result.answer}`);
-      console.log(`📊 Confidence: ${(result.confidence * 100).toFixed(1)}%`);
+      console.log(`\nSystem Answer: ${result.answer}`);
+      console.log(`Confidence: ${(result.confidence * 100).toFixed(1)}%`);
       
       // Evaluate
       const goldAnswer = q.answer.toLowerCase().trim();
@@ -74,12 +74,12 @@ async function main() {
       if (exactMatch) {
         results.exactMatch++;
         results.correct++;
-        console.log('✅ EXACT MATCH');
+        console.log('EXACT MATCH');
       } else if (partialMatch) {
         results.correct++;
-        console.log('✅ PARTIAL MATCH');
+        console.log('PARTIAL MATCH');
       } else {
-        console.log('❌ INCORRECT');
+        console.log('INCORRECT');
       }
       
       // Track by type
@@ -97,7 +97,7 @@ async function main() {
 
     // Final results
     console.log('\n\n' + '='.repeat(60));
-    console.log('📊 MULTI-HOP QA RESULTS\n');
+    console.log('MULTI-HOP QA RESULTS\n');
     
     console.log('OVERALL:');
     console.log(`  Total Questions: ${results.total}`);

@@ -12,19 +12,19 @@ async function main() {
   }
 
   // Test 1: Medical schema
-  console.log('📊 Test 1: Medical Domain');
+  console.log('Test 1: Medical Domain');
   const medicalSchema = loadSchema('medical');
   const medicalExtractor = new EntityExtractor(apiKey, medicalSchema);
 
   const medicalText = 'BRCA1 gene causes breast cancer. Olaparib treats breast cancer.';
   const medicalEntities = await medicalExtractor.extract(medicalText);
   
-  console.log('✅ Extracted entities:', medicalEntities.length);
+  console.log('Extracted entities:', medicalEntities.length);
   medicalEntities.forEach(e => console.log(`  - ${e.text} (${e.type})`));
   console.log();
 
   // Test 2: Story schema
-  console.log('📚 Test 2: Story Domain');
+  console.log('Test 2: Story Domain');
   const storySchema = loadSchema('story');
   const storyExtractor = new EntityExtractor(apiKey, storySchema);
 

@@ -44,17 +44,17 @@ async function main() {
     const result = await queryAgent.query(question);
     
     console.log('═══════════════════════════════════════════════════');
-    console.log(`❓ Query: "${result.query}"`);
-    console.log(`💬 Answer: ${result.answer}`);
-    console.log(`📊 Confidence: ${(result.confidence * 100).toFixed(1)}%`);
-    console.log(`🔍 Method: ${result.retrievalMethod}`);
-    console.log(`⏱️  Time: ${result.processingTime.toFixed(2)}s`);
-    console.log(`🎯 Entities: ${result.entities.join(', ')}`);
-    console.log(`📈 Graph: ${result.subGraph.nodes.length} nodes, ${result.subGraph.edges.length} edges`);
+    console.log(`Query: "${result.query}"`);
+    console.log(`Answer: ${result.answer}`);
+    console.log(`Confidence: ${(result.confidence * 100).toFixed(1)}%`);
+    console.log(`Method: ${result.retrievalMethod}`);
+    console.log(`Time: ${result.processingTime.toFixed(2)}s`);
+    console.log(`Entities: ${result.entities.join(', ')}`);
+    console.log(`Graph: ${result.subGraph.nodes.length} nodes, ${result.subGraph.edges.length} edges`);
     console.log('═══════════════════════════════════════════════════\n');
   }
 
-  console.log('✅ QUERY AGENT WITH HYBRID RETRIEVAL WORKING!\n');
+  console.log('QUERY AGENT WITH HYBRID RETRIEVAL WORKING!\n');
 }
 
 main().catch(console.error);

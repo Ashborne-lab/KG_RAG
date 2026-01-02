@@ -63,7 +63,7 @@ async function testQueryAgent() {
 
     const result = await queryAgent.query(query);
 
-    console.log(`\n📊 RESULT:\n`);
+    console.log(`\n${'RESULT'.padEnd(20)}`);
     console.log(`Question: ${result.query}`);
     console.log(`\nAnswer: ${result.answer}`);
     console.log(`\nConfidence: ${(result.confidence * 100).toFixed(1)}%`);
@@ -73,8 +73,8 @@ async function testQueryAgent() {
   }
 
   console.log(`\n${'='.repeat(60)}`);
-  console.log('\n🎉 Query Agent testing complete!\n');
-  console.log('💡 You now have a COMPLETE Agentic RAG system! 🚀\n');
+  console.log('\nQuery Agent testing complete!\n');
+  console.log('You now have a COMPLETE Agentic RAG system!\n');
 }
 
 testQueryAgent();

@@ -13,9 +13,9 @@ export class LLMCache {
       try {
         const data = JSON.parse(readFileSync(file, 'utf-8'));
         this.cache = new Map(Object.entries(data));
-        console.log(`💾 Loaded ${this.cache.size} cached responses`);
+        console.log(`Loaded ${this.cache.size} cached responses`);
       } catch (e) {
-        console.log('💾 Starting fresh cache');
+        console.log('Starting fresh cache');
       }
     }
   }
@@ -29,12 +29,12 @@ export class LLMCache {
     
     if (this.cache.has(cacheKey)) {
       this.hits++;
-      console.log(`💾 Cache HIT! (${this.hits} hits, ${this.misses} misses)`);
+      console.log(`Cache HIT! (${this.hits} hits, ${this.misses} misses)`);
       return JSON.parse(this.cache.get(cacheKey)!);
     }
     
     this.misses++;
-    console.log(`🔄 Cache MISS - calling API... (${this.hits} hits, ${this.misses} misses)`);
+    console.log(`Cache MISS - calling API... (${this.hits} hits, ${this.misses} misses)`);
     const result = await fn();
     this.cache.set(cacheKey, JSON.stringify(result));
     this.save();

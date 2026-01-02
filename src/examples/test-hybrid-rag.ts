@@ -23,7 +23,7 @@ async function main() {
     const questions = HotpotQAParser.parseFile(dataPath);
     
     const subset = questions.slice(0, 5);
-    console.log(`🎯 Testing on ${subset.length} questions...\n`);
+    console.log(`Testing on ${subset.length} questions...\n`);
 
     const results = {
       total: subset.length,
@@ -44,15 +44,15 @@ async function main() {
       const contextText = HotpotQAParser.getContextText(q);
       const truncatedContext = contextText.substring(0, 3000);
       
-      console.log('\n⏳ Populating KG...');
+      console.log('\nPopulating KG...');
       await populator.populateFromText(truncatedContext);
       
-      console.log('🤔 Querying KG...');
+      console.log('Querying KG...');
       const kgResult = await queryAgent.query(q.question);
       
       const kgContext = `KNOWLEDGE GRAPH INSIGHTS:\n${JSON.stringify(kgResult.subGraph, null, 2)}\n\nRAW CONTEXT:\n${truncatedContext}`;
       
-      console.log('💡 Generating hybrid answer...');
+      console.log('Generating hybrid answer...');
       const response = await llm.chat([
         {
           role: 'system',
@@ -65,7 +65,7 @@ async function main() {
       ]);
       
       const systemAnswer = response.content.trim();
-      console.log(`\n💡 Hybrid Answer: ${systemAnswer}`);
+      console.log(`\nHybrid Answer: ${systemAnswer}`);
       
       const goldAnswer = q.answer.toLowerCase().trim();
       const answerLower = systemAnswer.toLowerCase().trim();
@@ -96,7 +96,7 @@ async function main() {
     }
 
     console.log('\n\n' + '='.repeat(60));
-    console.log('📊 HYBRID KG+RAG RESULTS\n');
+    console.log('HYBRID KG+RAG RESULTS\n');
     console.log('OVERALL:');
     console.log(`  Total Questions: ${results.total}`);
     console.log(`  Correct: ${results.correct}`);

@@ -15,7 +15,7 @@ export class GroqLLM implements LLM {
     this.clients = apiKeys.map(key => new Groq({ apiKey: key }));
     this.model = model;
     this.cache = new LLMCache('.groq_cache.json');
-    console.log(`🔑 Loaded ${this.clients.length} Groq API key(s)`);
+    console.log(`Loaded ${this.clients.length} Groq API key(s)`);
   }
 
   async chat(messages: LLMMessage[]): Promise<LLMResponse> {
@@ -51,17 +51,17 @@ export class GroqLLM implements LLM {
     } catch (error: any) {
       // Check if it's a rate limit error
       if (error?.status === 413 || error?.error?.error?.code === 'rate_limit_exceeded') {
-        console.log(`⚠️  API key ${this.currentIndex + 1} hit rate limit`);
+        console.log(`API key ${this.currentIndex + 1} hit rate limit`);
         
         if (attempt < maxAttempts - 1) {
           // Switch to next API key
           this.currentIndex = (this.currentIndex + 1) % this.clients.length;
-          console.log(`🔄 Switching to API key ${this.currentIndex + 1}/${this.clients.length}`);
+          console.log(`Switching to API key ${this.currentIndex + 1}/${this.clients.length}`);
           
           // Retry with next API key
           return await this.chatWithRetry(messages, attempt + 1);
         } else {
-          console.log('❌ All API keys exhausted. Waiting 60s...');
+          console.log('All API keys exhausted. Waiting 60s...');
           await this.sleep(60000);
           this.currentIndex = 0;
           return await this.chatWithRetry(messages, 0);

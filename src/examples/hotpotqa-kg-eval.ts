@@ -313,7 +313,7 @@ async function main() {
       useKG = false;
       fallbackUsed++;
     } else {
-      // IMPROVED: Combine KG facts with full context for better coverage
+      // Combine KG facts with full context for better coverage
       const fullContext = HotpotQAParser.getContextText(q);
       const additionalContext = filterRelevantSentences(fullContext, questionEntities, 20);
       finalContext = kgContext + '\n\nAdditional Context:\n' + additionalContext;
