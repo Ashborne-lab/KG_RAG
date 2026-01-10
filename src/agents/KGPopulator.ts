@@ -67,56 +67,65 @@ interface ScoredRelationship extends ExtractedRelationship {
 
 export class KGPopulator {
   private entityExtractor: EntityExtractor | RegexEntityExtractor;
-  private relationshipExtractor: RelationshipExtractor ;
+  private relationshipExtractor: RelationshipExtractor;
   private kg: GenericKG;
   private schema: Schema;
   private entityIdMap: Map<string, string>;
-  private groqClient: Groq;
+  
+  // FIX: Array of clients for rotation
+  private groqClients: Groq[];
+  private currentClientIndex: number = 0;
   private apiKeys: string[];
 
- constructor(
-  apiKey: string,
-  kg: GenericKG,
-  schema: Schema,
-  customEntityExtractor?: EntityExtractor | RegexEntityExtractor  
-) {
-  this.kg = kg;
-  this.schema = schema;
-  
-  
-  this.apiKeys = apiKey.split(',').map(k => k.trim()).filter(k => k.length > 0);
-  
-  
-  if (customEntityExtractor) {
-    this.entityExtractor = customEntityExtractor;
-    console.log('🔧 Using custom entity extractor (RegexEntityExtractor)');
-  } else {
-    this.entityExtractor = new EntityExtractor(this.apiKeys, schema);
-    console.log('🔧 Using default EntityExtractor');
-  }
-  
-  this.relationshipExtractor = new RelationshipExtractor(this.apiKeys);
-  this.entityIdMap = new Map();
-  
-  this.groqClient = new Groq({ apiKey: this.apiKeys[0] });
-}
+  constructor(
+    apiKey: string,
+    kg: GenericKG,
+    schema: Schema,
+    customEntityExtractor?: EntityExtractor | RegexEntityExtractor
+  ) {
+    this.kg = kg;
+    this.schema = schema;
 
+    this.apiKeys = apiKey.split(',').map(k => k.trim()).filter(k => k.length > 0);
+
+    // FIX: Initialize ALL keys as clients
+    this.groqClients = this.apiKeys.map(key => new Groq({ apiKey: key }));
+    console.log(`🔌 Initialized ${this.groqClients.length} Groq clients for heavy rotation.`);
+
+    if (customEntityExtractor) {
+      this.entityExtractor = customEntityExtractor;
+      console.log('🔧 Using custom entity extractor (RegexEntityExtractor)');
+    } else {
+      this.entityExtractor = new EntityExtractor(this.apiKeys, schema);
+      console.log('🔧 Using default EntityExtractor');
+    }
+
+    this.relationshipExtractor = new RelationshipExtractor(this.apiKeys, schema);
+    this.entityIdMap = new Map();
+  }
+
+  // FIX: Rotation Helper
+  private getClient(): Groq {
+    const client = this.groqClients[this.currentClientIndex];
+    this.currentClientIndex = (this.currentClientIndex + 1) % this.groqClients.length;
+    return client!;
+  }
 
   async populateFromText(text: string): Promise<PopulationStats> {
     const startTime = Date.now();
     const MAX_CHARS = 7000;
     let processedText = text;
-  
+
     if (text.length > MAX_CHARS) {
       console.log(`  Context too long (${text.length} chars), truncating to ${MAX_CHARS}...`);
       processedText = text.substring(0, MAX_CHARS);
     }
-    
+
     console.log('📊 Extracting entities...');
     const entities = await this.entityExtractor.extractWithProperties(processedText);
 
     console.log('🔗 Extracting relationships...');
-    const relationships = await this.relationshipExtractor.extract(text, this.schema.domain);
+    const relationships = await this.relationshipExtractor.extract(text);
 
     const stats: PopulationStats = {
       totalEntities: entities.length,
@@ -133,22 +142,22 @@ export class KGPopulator {
     console.log('➕ Adding entities to KG...');
     for (const entity of entities) {
       const nodeId = this.addEntityToKG(entity);
-      
+
       if (nodeId) {
         stats.addedEntities++;
         stats.byType[entity.type] = (stats.byType[entity.type] || 0) + 1;
-        this.entityIdMap.set(entity.text.toLowerCase(), nodeId);
-        console.log(`   ✅ Added: ${entity.text} (${entity.type})`); 
+        this.entityIdMap.set(this.normalizeLookupName(entity.text), nodeId);
+        console.log(`   ✅ Added: ${entity.text} (${entity.type})`);
       } else {
         stats.skippedEntities++;
-        console.log(`   ⏭️  Skipped: ${entity.text} (${entity.type})`); 
+        console.log(`   ⏭️  Skipped: ${entity.text} (${entity.type})`);
       }
     }
 
     console.log('🔗 Adding relationships to KG...');
     for (const rel of relationships) {
       const added = this.addRelationshipToKG(rel);
-      
+
       if (added) {
         stats.addedRelationships++;
         stats.byRelationType[rel.relationship] = (stats.byRelationType[rel.relationship] || 0) + 1;
@@ -198,7 +207,7 @@ export class KGPopulator {
     // Step 3: Extract entities from enriched chunks
     console.log('📊 Extracting entities from enriched context...');
     const allEntities: ExtractedEntity[] = [];
-    
+
     for (const chunk of enrichedChunks) {
       const entities = await this.entityExtractor.extractWithProperties(chunk.summary);
       entities.forEach(e => {
@@ -207,15 +216,15 @@ export class KGPopulator {
       });
       allEntities.push(...entities);
       if ('entities' in chunk) {
-    (chunk as EnrichedChunk).entities = entities;
-  }
+        (chunk as EnrichedChunk).entities = entities;
+      }
     }
 
     // Step 4: Extract relationships with scoring
     console.log('🔗 Extracting scored relationships...');
     const relationships = defaultOptions.useRelationshipScoring
       ? await this.extractScoredRelationships(allEntities, enrichedChunks, defaultOptions.minRelationshipStrength)
-      : await this.relationshipExtractor.extract(text, this.schema.domain);
+      : await this.relationshipExtractor.extract(text);
 
     // Initialize stats
     const stats: PopulationStats = {
@@ -234,11 +243,11 @@ export class KGPopulator {
     console.log('➕ Adding entities to KG...');
     for (const entity of allEntities) {
       const nodeId = this.addEntityToKG(entity);
-      
+
       if (nodeId) {
         stats.addedEntities++;
         stats.byType[entity.type] = (stats.byType[entity.type] || 0) + 1;
-        this.entityIdMap.set(entity.text.toLowerCase(), nodeId);
+        this.entityIdMap.set(this.normalizeLookupName(entity.text), nodeId);
         console.log(`   ✅ Added: ${entity.text} (${entity.type})`);
       } else {
         stats.skippedEntities++;
@@ -255,7 +264,7 @@ export class KGPopulator {
     console.log('🔗 Adding relationships to KG...');
     for (const rel of relationships) {
       const added = this.addRelationshipToKG(rel);
-      
+
       if (added) {
         stats.addedRelationships++;
         stats.byRelationType[rel.relationship] = (stats.byRelationType[rel.relationship] || 0) + 1;
@@ -266,7 +275,7 @@ export class KGPopulator {
 
     stats.processingTime = (Date.now() - startTime) / 1000;
     console.log(`✅ Enhanced population completed in ${stats.processingTime.toFixed(2)}s`);
-    
+
     return stats;
   }
 
@@ -282,7 +291,7 @@ export class KGPopulator {
     while (start < text.length) {
       const end = Math.min(start + chunkSize, text.length);
       const chunkText = text.substring(start, end);
-      
+
       chunks.push({
         text: chunkText,
         index: index++
@@ -295,45 +304,45 @@ export class KGPopulator {
   }
 
   private async enrichChunksWithContext(
-  chunks: TextChunk[],
-  windowSize: number
-): Promise<EnrichedChunk[]> {
-  const enrichedChunks: EnrichedChunk[] = [];
+    chunks: TextChunk[],
+    windowSize: number
+  ): Promise<EnrichedChunk[]> {
+    const enrichedChunks: EnrichedChunk[] = [];
 
-  for (let i = 0; i < chunks.length; i++) {
-    const chunk = chunks[i];
-    if (!chunk) continue;
-    
-    const adjacentSummaries: string[] = [];
-    for (let j = Math.max(0, i - windowSize); j < Math.min(chunks.length, i + windowSize + 1); j++) {
-      const adjacentChunk = chunks[j];
-      if (j !== i && adjacentChunk?.summary) {
-        adjacentSummaries.push(adjacentChunk.summary);
+    for (let i = 0; i < chunks.length; i++) {
+      const chunk = chunks[i];
+      if (!chunk) continue;
+
+      const adjacentSummaries: string[] = [];
+      for (let j = Math.max(0, i - windowSize); j < Math.min(chunks.length, i + windowSize + 1); j++) {
+        const adjacentChunk = chunks[j];
+        if (j !== i && adjacentChunk?.summary) {
+          adjacentSummaries.push(adjacentChunk.summary);
+        }
+      }
+
+      const context: ChunkContext = {
+        adjacentSummaries,
+        position: i,
+        totalChunks: chunks.length
+      };
+
+      const summary = await this.generateContextAwareSummary(chunk.text, context);
+
+      enrichedChunks.push({
+        text: chunk.text,
+        index: chunk.index,
+        summary,
+        context
+      });
+
+      if (chunk) {
+        chunk.summary = summary;
       }
     }
 
-    const context: ChunkContext = {
-      adjacentSummaries,
-      position: i,
-      totalChunks: chunks.length
-    };
-
-    const summary = await this.generateContextAwareSummary(chunk.text, context);
-
-    enrichedChunks.push({
-      text: chunk.text,
-      index: chunk.index,
-      summary,
-      context
-    });
-
-    if (chunk) {
-      chunk.summary = summary;
-    }
+    return enrichedChunks;
   }
-
-  return enrichedChunks;
-}
 
   private async generateContextAwareSummary(
     text: string,
@@ -344,7 +353,8 @@ export class KGPopulator {
         ? `Context from adjacent sections: ${context.adjacentSummaries.join('; ')}`
         : 'No adjacent context available.';
 
-      const response = await this.groqClient.chat.completions.create({
+      // FIX: Use getClient()
+      const response = await this.getClient().chat.completions.create({
         messages: [
           {
             role: 'system',
@@ -387,7 +397,7 @@ Output format:
     minStrength: number
   ): Promise<ScoredRelationship[]> {
     const relationships: ScoredRelationship[] = [];
-    
+
     // Generate candidate pairs based on proximity
     const pairs = this.generateCandidatePairs(entities, chunks);
     console.log(`   Generated ${pairs.length} candidate pairs`);
@@ -405,60 +415,60 @@ Output format:
       );
 
       console.log(`   Processed ${Math.min(i + batchSize, pairs.length)}/${pairs.length} pairs, found ${relationships.length} relationships`);
-      
+
       // Add delay between requests to respect shared rate limits (6000 TPM across all keys)
       if (i + batchSize < pairs.length) {
-        await this.delay(2000); // 2 second delay between sequential requests
+        await this.delay(1000); // FIX: Reduced delay to 1s since we are rotating keys
       }
     }
 
     return relationships;
   }
 
-private generateCandidatePairs(
-  entities: ExtractedEntity[],
-  chunks: EnrichedChunk[]
-): EntityPair[] {
-  const pairs: EntityPair[] = [];
-  
-  const entityChunks = new Map<string, Set<number>>();
-  entities.forEach(entity => {
-    const chunkIndices = (entity as any).chunkIndex !== undefined
-      ? new Set([(entity as any).chunkIndex])
-      : new Set<number>();
-    entityChunks.set(entity.text, chunkIndices);
-  });
+  private generateCandidatePairs(
+    entities: ExtractedEntity[],
+    chunks: EnrichedChunk[]
+  ): EntityPair[] {
+    const pairs: EntityPair[] = [];
 
-  for (let i = 0; i < entities.length; i++) {
-    for (let j = i + 1; j < entities.length; j++) {
-      const entity1 = entities[i];
-      const entity2 = entities[j];
-      
-      if (!entity1 || !entity2) continue;
-      
-      const e1Chunks = entityChunks.get(entity1.text) || new Set();
-      const e2Chunks = entityChunks.get(entity2.text) || new Set();
+    const entityChunks = new Map<string, Set<number>>();
+    entities.forEach(entity => {
+      const chunkIndices = (entity as any).chunkIndex !== undefined
+        ? new Set([(entity as any).chunkIndex])
+        : new Set<number>();
+      entityChunks.set(entity.text, chunkIndices);
+    });
 
-      const hasProximity = Array.from(e1Chunks).some(c1 =>
-        Array.from(e2Chunks).some(c2 => Math.abs(c1 - c2) <= 2)
-      );
+    for (let i = 0; i < entities.length; i++) {
+      for (let j = i + 1; j < entities.length; j++) {
+        const entity1 = entities[i];
+        const entity2 = entities[j];
 
-      if (hasProximity) {
-        const sharedChunkIndices = new Set([...e1Chunks, ...e2Chunks]);
-        const sharedChunks = chunks.filter(c => sharedChunkIndices.has(c.index));
-        
-        pairs.push({
-          entity1,
-          entity2,
-          sharedContext: sharedChunks.map(c => c.summary).join(' '),
-          proximity: this.calculateProximity(e1Chunks, e2Chunks)
-        });
+        if (!entity1 || !entity2) continue;
+
+        const e1Chunks = entityChunks.get(entity1.text) || new Set();
+        const e2Chunks = entityChunks.get(entity2.text) || new Set();
+
+        const hasProximity = Array.from(e1Chunks).some(c1 =>
+          Array.from(e2Chunks).some(c2 => Math.abs(c1 - c2) <= 2)
+        );
+
+        if (hasProximity) {
+          const sharedChunkIndices = new Set([...e1Chunks, ...e2Chunks]);
+          const sharedChunks = chunks.filter(c => sharedChunkIndices.has(c.index));
+
+          pairs.push({
+            entity1,
+            entity2,
+            sharedContext: sharedChunks.map(c => c.summary).join(' '),
+            proximity: this.calculateProximity(e1Chunks, e2Chunks)
+          });
+        }
       }
     }
-  }
 
-  return pairs.sort((a, b) => a.proximity - b.proximity).slice(0, 100);
-}
+    return pairs.sort((a, b) => a.proximity - b.proximity).slice(0, 100);
+  }
 
   // NEW: Calculate proximity between entity chunk sets
   private calculateProximity(chunks1: Set<number>, chunks2: Set<number>): number {
@@ -485,13 +495,13 @@ private generateCandidatePairs(
         // Rate limited - calculate backoff
         const retryAfter = error.headers?.['retry-after'];
         const backoffMs = retryAfter ? parseInt(retryAfter) * 1000 : Math.min(1000 * Math.pow(2, attempt), maxBackoff);
-        
+
         console.warn(`⚠️  Rate limited, retrying in ${backoffMs}ms (attempt ${attempt + 1}/${maxAttempts})`);
         await this.delay(backoffMs);
-        
+
         return this.scoreRelationshipWithRetry(pair, attempt + 1);
       }
-      
+
       // Other errors or max attempts reached
       console.error(`❌ Relationship scoring failed for ${pair.entity1.text} -> ${pair.entity2.text}: ${error.message}`);
       return null;
@@ -500,7 +510,8 @@ private generateCandidatePairs(
 
   private async scoreRelationship(pair: EntityPair): Promise<ScoredRelationship | null> {
     try {
-      const response = await this.groqClient.chat.completions.create({
+      // FIX: Use getClient()
+      const response = await this.getClient().chat.completions.create({
         messages: [
           {
             role: 'system',
@@ -562,45 +573,46 @@ Shared context: ${pair.sharedContext.substring(0, 500)}`
     }
   }
 
- private async performContextualConvolution(
-  entities: ExtractedEntity[],
-  relationships: ScoredRelationship[]
-): Promise<void> {
-  const adjacency = new Map<string, Array<{ entity: ExtractedEntity; relation: ScoredRelationship }>>();
-  
-  for (const rel of relationships) {
-    const sourceEntity = entities.find(e => e.text === rel.source);
-    const targetEntity = entities.find(e => e.text === rel.target);
-    
-    if (sourceEntity && targetEntity) {
-      if (!adjacency.has(rel.source)) adjacency.set(rel.source, []);
-      const sourceNeighbors = adjacency.get(rel.source);
-      if (sourceNeighbors) {
-        sourceNeighbors.push({ entity: targetEntity, relation: rel });
-      }
-      
-      if (rel.bidirectional) {
-        if (!adjacency.has(rel.target)) adjacency.set(rel.target, []);
-        const targetNeighbors = adjacency.get(rel.target);
-        if (targetNeighbors) {
-          targetNeighbors.push({ entity: sourceEntity, relation: rel });
+  private async performContextualConvolution(
+    entities: ExtractedEntity[],
+    relationships: ScoredRelationship[]
+  ): Promise<void> {
+    const adjacency = new Map<string, Array<{ entity: ExtractedEntity; relation: ScoredRelationship }>>();
+
+    for (const rel of relationships) {
+      const sourceEntity = entities.find(e => e.text === rel.source);
+      const targetEntity = entities.find(e => e.text === rel.target);
+
+      if (sourceEntity && targetEntity) {
+        if (!adjacency.has(rel.source)) adjacency.set(rel.source, []);
+        const sourceNeighbors = adjacency.get(rel.source);
+        if (sourceNeighbors) {
+          sourceNeighbors.push({ entity: targetEntity, relation: rel });
+        }
+
+        if (rel.bidirectional) {
+          if (!adjacency.has(rel.target)) adjacency.set(rel.target, []);
+          const targetNeighbors = adjacency.get(rel.target);
+          if (targetNeighbors) {
+            targetNeighbors.push({ entity: sourceEntity, relation: rel });
+          }
         }
       }
     }
-  }
 
-  let enhanced = 0;
-  for (const entity of entities) {
-    const neighbors = adjacency.get(entity.text) || [];
-    
-    if (neighbors.length === 0 || neighbors.length > 10) continue;
+    let enhanced = 0;
+    for (const entity of entities) {
+      const neighbors = adjacency.get(entity.text) || [];
 
-    try {
-      const response = await this.groqClient.chat.completions.create({
-        messages: [
-          {
-            role: 'system',
-            content: `You are a knowledge graph expert. Enhance an entity's description by integrating neighbor information.
+      if (neighbors.length === 0 || neighbors.length > 10) continue;
+
+      try {
+        // FIX: Use getClient()
+        const response = await this.getClient().chat.completions.create({
+          messages: [
+            {
+              role: 'system',
+              content: `You are a knowledge graph expert. Enhance an entity's description by integrating neighbor information.
 
 Generate a comprehensive description (150-200 words) including:
 1. Concise definition
@@ -609,37 +621,37 @@ Generate a comprehensive description (150-200 words) including:
 4. Key relationships
 
 Keep it factual and focused.`
-          },
-          {
-            role: 'user',
-            content: `Entity: ${entity.text} (${entity.type})
+            },
+            {
+              role: 'user',
+              content: `Entity: ${entity.text} (${entity.type})
 Current properties: ${JSON.stringify(entity.properties)}
 Context: ${(entity as any).rawContext?.substring(0, 300) || 'N/A'}
 
 Neighbors and relationships:
 ${neighbors.slice(0, 5).map(n => `- ${n.relation.relationship} → ${n.entity.text} (${n.entity.type})`).join('\n')}`
-          }
-        ],
-        model: 'llama-3.1-8b-instant',
-        temperature: 0.4,
-        max_tokens: 300
-      });
+            }
+          ],
+          model: 'llama-3.1-8b-instant',
+          temperature: 0.4,
+          max_tokens: 300
+        });
 
-      const enhancedDesc = response.choices[0]?.message?.content;
-      if (enhancedDesc) {
-        entity.properties = {
-          ...entity.properties,
-          enhancedDescription: enhancedDesc
-        };
-        enhanced++;
+        const enhancedDesc = response.choices[0]?.message?.content;
+        if (enhancedDesc) {
+          entity.properties = {
+            ...entity.properties,
+            enhancedDescription: enhancedDesc
+          };
+          enhanced++;
+        }
+      } catch (error) {
+        console.warn(`Convolution failed for ${entity.text}`);
       }
-    } catch (error) {
-      console.warn(`Convolution failed for ${entity.text}`);
     }
-  }
 
-  console.log(`Enhanced ${enhanced} entity descriptions`);
-}
+    console.log(`Enhanced ${enhanced} entity descriptions`);
+  }
 
   // EXISTING METHOD - UNCHANGED
   async populateFromDocuments(documents: string[]): Promise<PopulationStats> {
@@ -659,7 +671,7 @@ ${neighbors.slice(0, 5).map(n => `- ${n.relation.relationship} → ${n.entity.te
 
     for (const doc of documents) {
       const stats = await this.populateFromText(doc);
-      
+
       aggregatedStats.totalEntities += stats.totalEntities;
       aggregatedStats.addedEntities += stats.addedEntities;
       aggregatedStats.skippedEntities += stats.skippedEntities;
@@ -699,7 +711,7 @@ ${neighbors.slice(0, 5).map(n => `- ${n.relation.relationship} → ${n.entity.te
 
     for (const doc of documents) {
       const stats = await this.populateFromTextEnhanced(doc, options);
-      
+
       aggregatedStats.totalEntities += stats.totalEntities;
       aggregatedStats.addedEntities += stats.addedEntities;
       aggregatedStats.skippedEntities += stats.skippedEntities;
@@ -722,7 +734,7 @@ ${neighbors.slice(0, 5).map(n => `- ${n.relation.relationship} → ${n.entity.te
   private addEntityToKG(entity: ExtractedEntity): string | null {
     try {
       let props: Record<string, unknown>;
-      
+
       if (entity.type === 'Fact') {
         props = {
           text: entity.text,
@@ -734,7 +746,7 @@ ${neighbors.slice(0, 5).map(n => `- ${n.relation.relationship} → ${n.entity.te
           ...entity.properties
         };
       }
-      
+
       const nodeId = this.kg.addEntity(entity.type, props);
       return nodeId;
 
@@ -747,112 +759,125 @@ ${neighbors.slice(0, 5).map(n => `- ${n.relation.relationship} → ${n.entity.te
     }
   }
 
- private addRelationshipToKG(rel: ExtractedRelationship): boolean {
-  try {
-    const sourceId = this.findNodeIdByName(rel.source);
-    const targetId = this.findNodeIdByName(rel.target);
+  private addRelationshipToKG(rel: ExtractedRelationship): boolean {
+    try {
+      const sourceId = this.findNodeIdByName(rel.source);
+      const targetId = this.findNodeIdByName(rel.target);
 
-    if (!sourceId) {
-      console.warn(`⚠️  Source entity not found: ${rel.source}`);
-      return false;
-    }
-
-    if (!targetId) {
-      console.warn(`⚠️  Target entity not found: ${rel.target}`);
-      return false;
-    }
-
-    const edgeId = this.kg.addRelationship(
-      rel.relationship,
-      sourceId,
-      targetId,
-      {
-        confidence: rel.confidence || 0.8,
-        sourceType: rel.sourceType,
-        targetType: rel.targetType,
-        ...rel.properties
+      if (!sourceId) {
+        console.warn(`  Source entity not found: ${rel.source}`);
+        return false;
       }
-    );
 
-    // Only log if edge was actually created
-    if (edgeId) {
-      console.log(`    ✅ ${rel.source} --[${rel.relationship}]--> ${rel.target}`);
-      return true;
-    } else {
-      console.warn(`    ⚠️  Relationship not added: ${rel.source} --[${rel.relationship}]--> ${rel.target}`);
+      if (!targetId) {
+        console.warn(`  Target entity not found: ${rel.target}`);
+        return false;
+      }
+      const snapshot = this.kg.toJSON();
+      const existingEdge = snapshot.edges.find(edge =>
+        edge.from === sourceId &&
+        edge.to === targetId &&
+        edge.label === rel.relationship
+      );
+
+      if (existingEdge) {
+        console.log(`    ⏭  Relationship already exists: ${rel.source} --${rel.relationship}--> ${rel.target}`);
+        return false;  // Already exists
+      }
+      const edgeId = this.kg.addRelationship(
+        rel.relationship,
+        sourceId,
+        targetId,
+        {
+          confidence: rel.confidence || 0.8,
+          sourceType: rel.sourceType,
+          targetType: rel.targetType,
+          ...rel.properties
+        }
+      );
+
+      // Only log if edge was actually created
+      if (edgeId) {
+        console.log(`    ✅ ${rel.source} --[${rel.relationship}]--> ${rel.target}`);
+        return true;
+      } else {
+        console.warn(`    ⚠️  Relationship not added: ${rel.source} --[${rel.relationship}]--> ${rel.target}`);
+        return false;
+      }
+
+    } catch (error: any) {
+      if (error.message.includes('already exists')) {
+        return true; // Already exists is OK
+      }
+      console.error(`❌ Error adding relationship ${rel.source} --[${rel.relationship}]--> ${rel.target}: ${error.message}`);
       return false;
     }
+  }
 
-  } catch (error: any) {
-    if (error.message.includes('already exists')) {
-      return true; // Already exists is OK
+
+  private normalizeLookupName(name: string): string {
+    // Remove leading articles and normalize punctuation/whitespace
+    return this.normalizeEntityName(name).replace(/^(the|a|an)\s+/i, '').trim();
+  }
+
+  private findNodeIdByName(name: string): string | null {
+    const normalizedLookup = this.normalizeLookupName(name);
+    const cachedId = this.entityIdMap.get(normalizedLookup);
+    if (cachedId) {
+      return cachedId;
     }
-    console.error(`❌ Error adding relationship ${rel.source} --[${rel.relationship}]--> ${rel.target}: ${error.message}`);
-    return false;
-  }
-}
 
+    const snapshot = this.kg.toJSON();
+    const normalizedName = normalizedLookup;
 
- private findNodeIdByName(name: string): string | null {
-  const cachedId = this.entityIdMap.get(name.toLowerCase());
-  if (cachedId) {
-    return cachedId;
-  }
-
-  const snapshot = this.kg.toJSON();
-  const normalizedName = this.normalizeEntityName(name);
-
-  // Try exact match first
-  for (const node of snapshot.nodes) {
-    const nodeName = this.normalizeEntityName(String(node.props.name || node.props.text || ''));
-    
-    if (nodeName === normalizedName) {
-      this.entityIdMap.set(name.toLowerCase(), node.id);
-      return node.id;
-    }
-  }
-
-  // Try aliases
-  for (const node of snapshot.nodes) {
-    const aliases = (node.props.aliases as string[]) || [];
-    for (const alias of aliases) {
-      if (this.normalizeEntityName(alias) === normalizedName) {
-        this.entityIdMap.set(name.toLowerCase(), node.id);
-        return node.id;
-      }
-    }
-  }
-
-  // Fuzzy match - check if one contains the other (only for longer names)
-  if (normalizedName.length > 5) {
     for (const node of snapshot.nodes) {
-      const nodeName = this.normalizeEntityName(String(node.props.name || node.props.text || ''));
-      
-      // Check if names are similar enough
-      if (nodeName.length > 5 && 
-          (nodeName.includes(normalizedName) || normalizedName.includes(nodeName))) {
-        console.log(`   🔗 Fuzzy matched: "${name}" → "${node.props.name}"`);
-        this.entityIdMap.set(name.toLowerCase(), node.id);
+      const nodeName = this.normalizeLookupName(String(node.props.name || node.props.text || ''));
+
+      if (nodeName === normalizedName) {
+        this.entityIdMap.set(normalizedLookup, node.id);
         return node.id;
       }
     }
+
+    for (const node of snapshot.nodes) {
+      const aliases = (node.props.aliases as string[]) || [];
+      for (const alias of aliases) {
+        if (this.normalizeLookupName(alias) === normalizedName) {
+          this.entityIdMap.set(normalizedLookup, node.id);
+          return node.id;
+        }
+      }
+    }
+
+    if (normalizedName.length > 5) {
+      for (const node of snapshot.nodes) {
+        const nodeName = this.normalizeLookupName(String(node.props.name || node.props.text || ''));
+
+        if (nodeName.length < 5) continue;
+
+        const longer = Math.max(nodeName.length, normalizedName.length);
+        const shorter = Math.min(nodeName.length, normalizedName.length);
+        const ratio = shorter / longer;
+
+        // Stricter fuzzy: require substring containment plus reasonable length similarity
+        if (ratio > 0.7 && (nodeName.includes(normalizedName) || normalizedName.includes(nodeName))) {
+          this.entityIdMap.set(normalizedLookup, node.id);
+          return node.id;
+        }
+      }
+    }
+
+    return null;
   }
 
-  return null;
-}
-
-// ADD THIS NEW METHOD after findNodeIdByName:
-private normalizeEntityName(name: string): string {
-  return String(name)
-    .toLowerCase()
-    .trim()
-    .replace(/[^\w\s-]/g, ' ')  // Replace special chars with space
-    .replace(/\s+/g, ' ')        // Collapse multiple spaces
-    .trim();
-}
-
-
-
+  private normalizeEntityName(name: string): string {
+    return String(name)
+      .toLowerCase()
+      .trim()
+      .replace(/[^\w\s-]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
 
   async validateGraph(skipLLM = false): Promise<ComprehensiveValidationResult> {
     const { SemanticValidator } = await import('./SemanticValidator.js');
@@ -864,7 +889,7 @@ private normalizeEntityName(name: string): string {
   createHybridRetriever(): HybridRetriever {
     const vectorStore = new MockVectorStore();
     const snapshot = this.kg.toJSON();
-    
+
     for (const node of snapshot.nodes) {
       const text = `${node.props.name} ${JSON.stringify(node.props)}`;
       vectorStore.addDocument(node.id, text, { type: node.label });
@@ -875,7 +900,7 @@ private normalizeEntityName(name: string): string {
 
   getKGStats() {
     const snapshot = this.kg.toJSON();
-    
+
     const nodesByLabel: Record<string, number> = {};
     for (const node of snapshot.nodes) {
       nodesByLabel[node.label] = (nodesByLabel[node.label] || 0) + 1;
@@ -902,24 +927,24 @@ private normalizeEntityName(name: string): string {
   getEngine(): GraphEngine {
     return this.kg.getEngine();
   }
-   
+
   clearCache() {
     this.entityIdMap.clear();
   }
 
   private cleanJsonResponse(content: string): string {
     let cleaned = content.trim();
-    
+
     cleaned = cleaned.replace(/```json\s*/g, '');
     cleaned = cleaned.replace(/```\s*/g, '');
-    
+
     cleaned = cleaned.trim();
-    
+
     const jsonMatch = cleaned.match(/\[[\s\S]*\]/);
     if (jsonMatch) {
       cleaned = jsonMatch[0];
     }
-    
+
     return cleaned.trim();
   }
 

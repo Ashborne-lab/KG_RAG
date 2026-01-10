@@ -41,5 +41,21 @@
   "description": "Chemical-Induced Disease relation"
 }
 
+  ],
+  "examples": [
+    {
+      "text": "Aspirin-induced gastric bleeding was observed.",
+      "output": [
+        {"text": "Aspirin", "type": "Chemical", "confidence": 0.95},
+        {"text": "gastric bleeding", "type": "Disease", "confidence": 0.92}
+      ]
+    },
+    {
+      "text": "Doxorubicin causes cardiotoxicity.",
+      "output": [
+         {"text": "Doxorubicin", "type": "Chemical", "confidence": 0.98},
+         {"text": "cardiotoxicity", "type": "Disease", "confidence": 0.95}
+      ]
+    }
   ]
 }

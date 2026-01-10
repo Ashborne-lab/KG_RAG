@@ -30,7 +30,7 @@ const populator = new KGPopulator(apiKey, kg, schema, entityExtractor);
   console.log(`Parsed ${questions.length} questions\n`);
 
   // Process subset (first 50 questions for KG construction)
-  const subset = questions.slice(0, 50);
+  const subset = questions.slice(0,50);// till 0-50 got 74% accuracy.
   console.log(`Building KG from ${subset.length} questions...\n`);
 
   let totalStats = {
@@ -51,8 +51,11 @@ const populator = new KGPopulator(apiKey, kg, schema, entityExtractor);
     // Extract context text
     const contextText = HotpotQAParser.getContextText(q);
     
-    // Populate KG from context
-  const stats = await populator.populateFromText(contextText);
+   
+  const stats = await populator.populateFromTextEnhanced(contextText, {
+  useContextualConvolution: true, 
+  useChunking: true
+});
 
     
     totalStats.totalEntities += stats.totalEntities;

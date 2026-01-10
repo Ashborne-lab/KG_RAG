@@ -21,8 +21,12 @@ export interface RelationType {
   toTypes: string[];
   bidirectional?: boolean;
  
-  supportsTemporal?: boolean;}
-
+  supportsTemporal?: boolean;
+}
+export interface ExtractionExample{
+  text:string;
+  output:any[];
+}
 
 export interface Schema {
   domain: string;
@@ -31,13 +35,14 @@ export interface Schema {
   entityTypes: EntityType[];
   relationTypes: RelationType[];
   validationRules?: string;
- 
+ extractionExamples?: ExtractionExample[];
   temporalConfig?: {
     enabled: boolean;
     timeFormat?: 'timestamp' | 'date' | 'datetime'; // Unix timestamp, YYYY-MM-DD, or ISO datetime
     allowFuture?: boolean;
   };
 }
+
 
 
 export interface ValidationResult {

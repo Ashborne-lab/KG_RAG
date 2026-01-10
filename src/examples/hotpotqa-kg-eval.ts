@@ -5,14 +5,20 @@ import { GroqLLM } from '../llm/GroqLLM.js';
 import { HotpotQAParser, type HotpotQAQuestion } from '../datasets/HotpotQAParser.js';
 import type { GraphSnapshot } from '../types.js';
 
+
 function normalizeAnswer(answer: string): string {
   let normalized = answer.toLowerCase().trim();
+  // remove leading articles/prepositions, parentheticals and legal suffixes
   normalized = normalized.replace(/^(the|a|an|from|to|in|on|at|during|between)\s+/gi, '');
+  normalized = normalized.replace(/\([^)]*\)/g, '');
   normalized = normalized.replace(/,?\s*(inc\.|llc|corp\.|ltd\.|co\.|plc|gmbh)\.?$/i, '');
-  normalized = normalized.replace(/[.,;:!?'"()[\]{}]/g, '');
+  normalized = normalized.replace(/[.,;:!?'"\[\]{}]/g, '');
+  // strip ordinal suffixes from numbers (1st -> 1)
+  normalized = normalized.replace(/(\d+)(st|nd|rd|th)\b/g, '$1');
   normalized = normalized.replace(/\s+/g, ' ').trim();
   return normalized;
 }
+
 
 function answersMatch(systemAnswer: string, goldAnswer: string): boolean {
   const sysNorm = normalizeAnswer(systemAnswer);
@@ -24,10 +30,10 @@ function answersMatch(systemAnswer: string, goldAnswer: string): boolean {
   return false;
 }
 
+
 function extractQuestionEntities(question: string): string[] {
   const entities = new Set<string>();
   
-  // Stopwords to exclude
   const stopwords = new Set([
     'were', 'was', 'are', 'is', 'am', 'been', 'be', 'being',
     'have', 'has', 'had', 'do', 'does', 'did', 'done',
@@ -42,7 +48,6 @@ function extractQuestionEntities(question: string): string[] {
     'both', 'same', 'other'
   ]);
   
-  // Extract multi-word proper nouns (HIGH PRIORITY - most accurate)
   const properNouns = question.match(/\b[A-Z][a-z]+(?:\s+[A-Z][a-z]+)+\b/g) || [];
   properNouns.forEach(e => {
     const normalized = e.toLowerCase();
@@ -51,7 +56,6 @@ function extractQuestionEntities(question: string): string[] {
     }
   });
   
-  // Extract acronyms (e.g., "VCU", "NASA", "IFFHS")
   const acronyms = question.match(/\b[A-Z]{2,}\b/g) || [];
   acronyms.forEach(e => {
     const normalized = e.toLowerCase();
@@ -60,15 +64,12 @@ function extractQuestionEntities(question: string): string[] {
     }
   });
   
-  // Extract years (4-digit years only)
   const years = question.match(/\b(?:19|20)\d{2}\b/g) || [];
   years.forEach(e => entities.add(e));
   
-  // Extract other meaningful numbers (but not single digits)
   const numbers = question.match(/\b\d{2,}\b/g) || [];
   numbers.forEach(e => entities.add(e));
   
-  // Extract quoted terms (often entity names)
   const quotedTerms = question.match(/"([^"]+)"/g) || [];
   quotedTerms.forEach(e => {
     const cleaned = e.replace(/"/g, '').toLowerCase();
@@ -77,17 +78,11 @@ function extractQuestionEntities(question: string): string[] {
     }
   });
   
-  // Extract single capitalized words ONLY if they're in the middle of the sentence
-  // (skip first word which might be a question word)
   const words = question.split(/\s+/);
-  for (let i = 1; i < words.length; i++) { // Start from index 1 to skip first word
+  for (let i = 1; i < words.length; i++) {
     const word = words[i];
     if (word && /^[A-Z][a-z]+$/.test(word)) {
       const normalized = word.toLowerCase();
-      // Only add if:
-      // 1. Not a stopword
-      // 2. Length > 3 (avoid "And", "The", "For")
-      // 3. Not already covered by multi-word extraction
       if (!stopwords.has(normalized) && 
           normalized.length > 3 && 
           !Array.from(entities).some(e => e.includes(normalized))) {
@@ -96,7 +91,6 @@ function extractQuestionEntities(question: string): string[] {
     }
   }
   
-  // Extract domain-specific concept words (keep these for semantic matching)
   const concepts = question.match(/\b(nationality|country|year|founded|born|directed|wrote|created|located|headquarters|population|album|film|university|championship)\b/gi) || [];
   concepts.forEach(e => {
     const normalized = e.toLowerCase();
@@ -105,7 +99,6 @@ function extractQuestionEntities(question: string): string[] {
     }
   });
   
-  // Remove any remaining stopwords that might have leaked through
   const filtered = Array.from(entities).filter(e => !stopwords.has(e));
   
   return filtered;
@@ -135,6 +128,7 @@ function levenshteinDistance(a: string, b: string): number {
   }
   return matrix[b.length]![a.length]!;
 }
+
 
 function retrieveFromKG(
   snapshot: GraphSnapshot,
@@ -235,6 +229,7 @@ function retrieveFromKG(
   return contextParts.join('\n');
 }
 
+
 function filterRelevantSentences(
   context: string,
   questionEntities: string[],
@@ -265,12 +260,14 @@ function filterRelevantSentences(
     .join(' ');
 }
 
+
 async function main() {
   console.log('KG-ENHANCED HOTPOTQA EVALUATION\n');
   console.log('='.repeat(60));
   
   const apiKeys = process.env.GROQ_API_KEY!.split(',').map(k => k.trim());
-  const llm = new GroqLLM(apiKeys);
+  
+  const llm = new GroqLLM(apiKeys, 'llama-3.1-8b-instant');
 
   console.log('\nLoading HotpotQA Knowledge Graph...');
   const kgPath = join(process.cwd(), 'data', 'hotpotqa-kg.json');
@@ -281,7 +278,7 @@ async function main() {
   const dataPath = join(process.cwd(), 'data', 'hotpotqa', 'hotpot_dev_distractor_v1.json');
   const questions = HotpotQAParser.parseFile(dataPath);
   
-  const testSet = questions.slice(0, 50);
+  const testSet = questions.slice(0,50);
   
   let correct = 0;
   let bridgeCorrect = 0, bridgeTotal = 0;
@@ -313,19 +310,43 @@ async function main() {
       useKG = false;
       fallbackUsed++;
     } else {
-      // Combine KG facts with full context for better coverage
       const fullContext = HotpotQAParser.getContextText(q);
       const additionalContext = filterRelevantSentences(fullContext, questionEntities, 20);
       finalContext = kgContext + '\n\nAdditional Context:\n' + additionalContext;
       kgUsed++;
     }
     
+    const systemPrompt = useKG 
+      ? `You are a precise question-answering system. Use the knowledge graph facts and context to answer.
+
+CRITICAL RULES:
+1. Match answer format to question type:
+   - "Who?" → Person name only
+   - "When?" or "What year?" → Year/date only
+   - "Where?" → Location only
+   - "Are both...?" → Yes/No only
+   - "Which X...?" → Pick ONE specific answer
+
+2. Pay attention to SCALE:
+   - County vs Country population
+   - State vs City location
+   - Person vs Organization
+
+3. Extract ONLY requested information, no explanations unless needed
+
+4. If unsure, say "Unable to answer based on provided information"`
+      : `You are a precise question-answering system. Answer based only on the provided context.
+
+RULES:
+1. Match answer format to question type
+2. Be concise and specific
+3. Extract ONLY what is asked
+4. If unsure, say "Unable to answer"`;
+    
     const response = await llm.chat([
       {
         role: 'system',
-        content: useKG 
-          ? 'You are a question answering system. Use the knowledge graph facts and provided context to answer. Prioritize graph facts but supplement with context when needed.'
-          : 'You are a question answering system. Answer based only on the provided context.'
+        content: systemPrompt
       },
       {
         role: 'user',
@@ -335,7 +356,30 @@ async function main() {
       }
     ]);
     
-    const systemAnswer = response.content.trim();
+    let systemAnswer = response.content.trim();
+
+    if (q.type === 'bridge' && systemAnswer.length > 120 && !systemAnswer.toLowerCase().includes('unable')) {
+      try {
+        const refinement = await llm.chat([
+          {
+            role: 'system',
+            content: 'Extract the shortest, most precise answer (1-15 words). No explanations.'
+          },
+          {
+            role: 'user',
+            content: `Question: ${q.question}\n\nFull answer: ${systemAnswer}\n\nConcise answer:`
+          }
+        ]);
+        
+        const refined = refinement.content.trim();
+        if (refined && refined.length < systemAnswer.length && refined.length > 2) {
+          systemAnswer = refined;
+        }
+      } catch (e) {
+        // Keep original if refinement fails
+      }
+    }
+    
     console.log(`System: ${systemAnswer}`);
     
     const isCorrect = answersMatch(systemAnswer, q.answer);

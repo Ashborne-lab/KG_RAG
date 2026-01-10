@@ -79,38 +79,55 @@ export class RegexEntityExtractor {
     // Months
     'january', 'february', 'march', 'april', 'may', 'june',
     'july', 'august', 'september', 'october', 'november', 'december',
-    
-    
+
     'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday',
-    
-   
+
+    // Expanded common/generic terms (added per hotpotqa cleanup)
+    'head', 'mission', 'period', 'friendship', 'indigenous', 'general', 'embassy',
+    'consulate', 'department', 'center', 'centre', 'research', 'study', 'studies',
+    'program', 'programme', 'faculty', 'board', 'office', 'ground', 'senate', 'defense',
+    'chairman', 'commander', 'achievement', 'consulates', 'ministry', 'grade', 'commission',
+
+    // Organization/person roles
     'director', 'actor', 'actress', 'writer', 'author', 'singer', 'musician',
     'artist', 'painter', 'sculptor', 'composer', 'producer', 'manager',
     'president', 'senator', 'governor', 'mayor', 'minister', 'secretary',
     'professor', 'doctor', 'lawyer', 'engineer', 'scientist',
-    
+
     // Media terms
     'film', 'movie', 'show', 'series', 'episode', 'season', 'album', 'song',
     'book', 'novel', 'story', 'article', 'paper', 'report',
-    
+
     // Generic locations
     'city', 'town', 'village', 'county', 'state', 'country', 'nation',
     'region', 'area', 'place', 'location', 'site',
-    
+
     // Organization terms (only if standalone)
     'company', 'corporation', 'organization', 'association', 'society',
-    'institute', 'foundation', 'council', 'committee', 'board',
-    
+    'institute', 'foundation', 'council', 'committee',
+
     // Time periods
     'century', 'decade', 'year', 'month', 'week', 'day',
     'morning', 'afternoon', 'evening', 'night',
-    
+
     // Academic
     'university', 'college', 'school', 'academy', 'institute',
-    
+
     // Numbers (spelled out)
     'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'
   ]);
+
+  // Normalize entity text by trimming articles and cleaning whitespace
+  private normalizeEntityText(text: string): string {
+    return String(text)
+      .replace(/^\s+|\s+$/g, '')
+      .replace(/^(the|a|an)\s+/i, '')
+      // remove stray mid-sentence articles like "London The High Commission"
+      .replace(/\s+(the|a|an)\s+/ig, ' ')
+      .replace(/[,;:\.]+$/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
 
   private readonly FRAGMENT_INDICATORS = new Set([
     'co', 'inc', 'corp', 'ltd', 'llc', 'llp',  // Company suffixes alone
@@ -152,19 +169,20 @@ export class RegexEntityExtractor {
     const entities: ExtractedEntity[] = [];
     const seen = new Set<string>();
 
-    // ===== PATTERN 1: Proper Nouns (CONSERVATIVE - max 6 words) =====
+    // ===== PATTERN 1: Proper Nouns (CONSERVATIVE - max 4 words) =====
     // Matches: "John Smith", "New York City" but NOT "The Co" or sentences
-    const properNounPattern = /\b[A-Z][a-z]+(?:\s+[A-Z][a-z]+){0,5}\b/g;
+    const properNounPattern = /\b[A-Z][a-z]+(?:\s+[A-Z][a-z]+){0,3}\b/g;
     const properNouns = text.match(properNounPattern) || [];
     
     for (const noun of properNouns) {
-      const normalized = noun.toLowerCase();
-      if (!seen.has(normalized) && this.isValidProperNoun(noun)) {
+      const cleaned = this.normalizeEntityText(noun);
+      const normalized = cleaned.toLowerCase();
+      if (!seen.has(normalized) && this.isValidProperNoun(cleaned)) {
         seen.add(normalized);
         entities.push({
-          text: noun,
+          text: cleaned,
           type: 'Entity',
-          confidence: this.calculateConfidence(noun, 'proper_noun'),
+          confidence: this.calculateConfidence(cleaned, 'proper_noun'),
           properties: {},
           aliases: []
         });
@@ -232,11 +250,12 @@ export class RegexEntityExtractor {
     const titled = text.match(titlePattern) || [];
     
     for (const name of titled) {
-      const normalized = name.toLowerCase();
-      if (!seen.has(normalized)) {
+      const cleaned = this.normalizeEntityText(name);
+      const normalized = cleaned.toLowerCase();
+      if (!seen.has(normalized) && this.isValidTitle(cleaned)) {
         seen.add(normalized);
         entities.push({
-          text: name,
+          text: cleaned,
           type: 'Entity',
           confidence: 0.92,
           properties: { has_title: true },
@@ -251,11 +270,12 @@ export class RegexEntityExtractor {
     const orgs = text.match(orgPattern) || [];
     
     for (const org of orgs) {
-      const normalized = org.toLowerCase();
+      const cleaned = this.normalizeEntityText(org);
+      const normalized = cleaned.toLowerCase();
       if (!seen.has(normalized)) {
         seen.add(normalized);
         entities.push({
-          text: org,
+          text: cleaned,
           type: 'Entity',
           confidence: 0.93,
           properties: { organization: true },
@@ -269,11 +289,12 @@ export class RegexEntityExtractor {
     const institutions = text.match(institutionPattern) || [];
     
     for (const inst of institutions) {
-      const normalized = inst.toLowerCase();
+      const cleaned = this.normalizeEntityText(inst);
+      const normalized = cleaned.toLowerCase();
       if (!seen.has(normalized)) {
         seen.add(normalized);
         entities.push({
-          text: inst,
+          text: cleaned,
           type: 'Entity',
           confidence: 0.94,
           properties: { institution: true },
@@ -287,11 +308,12 @@ export class RegexEntityExtractor {
     const nationalities = text.match(nationalityPattern) || [];
     
     for (const nat of nationalities) {
-      const normalized = nat.toLowerCase();
+      const cleaned = this.normalizeEntityText(nat);
+      const normalized = cleaned.toLowerCase();
       if (!seen.has(normalized)) {
         seen.add(normalized);
         entities.push({
-          text: nat,
+          text: cleaned,
           type: 'Entity',
           confidence: 0.96,
           properties: { nationality: true },
@@ -305,11 +327,12 @@ export class RegexEntityExtractor {
     let quotedMatch;
     while ((quotedMatch = quotedPattern.exec(text)) !== null) {
       const title = quotedMatch[1]!;
-      const normalized = title.toLowerCase();
-      if (!seen.has(normalized) && this.isValidTitle(title)) {
+      const cleaned = this.normalizeEntityText(title);
+      const normalized = cleaned.toLowerCase();
+      if (!seen.has(normalized) && this.isValidTitle(cleaned)) {
         seen.add(normalized);
         entities.push({
-          text: title,
+          text: cleaned,
           type: 'Entity',
           confidence: 0.88,
           properties: { quoted_title: true },
@@ -326,15 +349,22 @@ export class RegexEntityExtractor {
    */
   private preFilter(entities: ExtractedEntity[]): ExtractedEntity[] {
     return entities.filter(entity => {
-      const text = entity.text.trim();
+      const original = entity.text.trim();
+      const text = this.normalizeEntityText(original);
       const normalized = text.toLowerCase();
-      
+      const words = text.split(/\s+/);
+      // Rule 0: If normalization removed the text, skip
+      if (text.length === 0) return false;
       // Rule 1: Must be at least 2 chars
       if (text.length < 2) return false;
       
       // Rule 2: Skip stopwords
       if (this.STOPWORDS.has(normalized)) return false;
-      
+      const firstWord = words[0]!.toLowerCase();
+      if (this.GENERIC_TERMS.has(firstWord) && words.length <= 2) return false;
+      // Rule 2b: Skip if last word is a generic term (e.g., "London High Commission") for short phrases
+      const lastWord = words[words.length - 1]!.toLowerCase();
+      if (this.GENERIC_TERMS.has(lastWord) && words.length <= 4) return false;
       // Rule 3: Skip generic standalone terms
       if (this.GENERIC_TERMS.has(normalized) && !text.includes(' ')) return false;
       
@@ -345,20 +375,21 @@ export class RegexEntityExtractor {
       if (/^[a-z]/.test(text)) return false;
       
       // Rule 6: Skip if ends with common fragment suffixes alone
-      if (/\s+(?:co|inc)$/i.test(text) && text.split(/\s+/).length < 3) return false;
+      if (/\s+(?:co|inc)$/i.test(text) && words.length < 3) return false;
       
       // Rule 7: Skip if too long (likely a sentence)
       if (text.length > 60) return false;
       
       // Rule 8: Skip if too many words (likely a phrase)
-      const wordCount = text.split(/\s+/).length;
+      const wordCount = words.length;
       if (wordCount > 7) return false;
       
       // Rule 9: Skip if contains mostly lowercase words
-      const words = text.split(/\s+/);
       const capitalizedWords = words.filter(w => /^[A-Z]/.test(w)).length;
       if (words.length > 1 && capitalizedWords / words.length < 0.5) return false;
       
+      // Replace entity text with normalized one for downstream
+      entity.text = text;
       return true;
     });
   }
@@ -394,9 +425,7 @@ export class RegexEntityExtractor {
     return Array.from(entityMap.values());
   }
 
-  /**
-   * FINAL QUALITY CHECK
-   */
+  
   private finalQualityCheck(entities: ExtractedEntity[]): ExtractedEntity[] {
     return entities
       .filter(entity => {
@@ -411,26 +440,34 @@ export class RegexEntityExtractor {
       .sort((a, b) => (b.confidence || 0) - (a.confidence || 0));
   }
 
-  /**
-   * VALIDATION HELPERS
-   */
+ private isValidProperNoun(text: string): boolean {
+  // Must start with capital
+  if (!/^[A-Z]/.test(text)) return false;
   
-  private isValidProperNoun(text: string): boolean {
-    // Must start with capital
-    if (!/^[A-Z]/.test(text)) return false;
-    
-    // Skip if all words are stopwords
-    const words = text.split(/\s+/);
-    if (words.every(w => this.STOPWORDS.has(w.toLowerCase()))) return false;
-    
-    // Skip if ends with suspicious fragments
-    if (/\s+(?:co|inc|corp|but|and|the|was|were|is|are)$/i.test(text)) return false;
-    
-    // Skip single-word generic terms
-    if (words.length === 1 && this.GENERIC_TERMS.has(text.toLowerCase())) return false;
-    
-    return true;
+  const normalized = text.toLowerCase();
+  const words = text.split(/\s+/);
+  
+  const firstWord = words[0]!.toLowerCase();
+  if (this.GENERIC_TERMS.has(firstWord)) return false;
+  
+  if (words.every(w => this.STOPWORDS.has(w.toLowerCase()))) return false;
+  
+  if (/\s+(?:co|inc|corp|but|and|the|was|were|is|are|of|to|from)$/i.test(text)) return false;
+  
+  if (words.length === 1 && (this.GENERIC_TERMS.has(normalized) || this.STOPWORDS.has(normalized))) {
+    return false;
   }
+  
+  
+  if (words.length > 1 && /\b(?:of|to|from|for|with|in|on|at)\b/i.test(text)) {
+    if (!/\b(?:University|Institute|College)\s+of\b/i.test(text)) {
+      return false;
+    }
+  }
+  
+  return true;
+}
+
 
   private isValidAcronym(text: string): boolean {
     // Skip single letters

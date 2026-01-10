@@ -258,9 +258,7 @@ export class HybridRetriever {
     return explanation;
   }
 
-  /**
-   * Update vector store with new documents
-   */
+
   async addToVectorStore(nodeId: NodeId, text: string, metadata: Record<string, unknown> = {}):Promise< void> {
     this.vectorStore.addDocument(nodeId, text, metadata);
   }

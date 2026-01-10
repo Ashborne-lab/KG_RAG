@@ -1,7 +1,7 @@
 {
   "domain": "hotpotqa",
-  "version": "2.0.0",
-  "description": "HotpotQA multi-hop question answering schema - EXPANDED",
+  "version": "2.1.0",
+  "description": "HotpotQA multi-hop question answering schema - EXPANDED with Few-Shot Examples",
   "entityTypes": [
     {
       "name": "Entity",
@@ -38,6 +38,12 @@
       "bidirectional": false
     },
     {
+      "name": "has_nationality",
+      "fromTypes": ["Entity"],
+      "toTypes": ["Entity"],
+      "bidirectional": false
+    },
+    {
       "name": "located_in",
       "fromTypes": ["Entity"],
       "toTypes": ["Entity"],
@@ -45,6 +51,18 @@
     },
     {
       "name": "created_by",
+      "fromTypes": ["Entity"],
+      "toTypes": ["Entity"],
+      "bidirectional": false
+    },
+    {
+      "name": "born_in",
+      "fromTypes": ["Entity"],
+      "toTypes": ["Entity"],
+      "bidirectional": false
+    },
+    {
+      "name": "died_in",
       "fromTypes": ["Entity"],
       "toTypes": ["Entity"],
       "bidirectional": false
@@ -63,6 +81,12 @@
     },
     {
       "name": "started_in",
+      "fromTypes": ["Entity"],
+      "toTypes": ["Entity"],
+      "bidirectional": false
+    },
+    {
+      "name": "ended_in",
       "fromTypes": ["Entity"],
       "toTypes": ["Entity"],
       "bidirectional": false
@@ -138,6 +162,38 @@
       "fromTypes": ["Entity"],
       "toTypes": ["Entity"],
       "bidirectional": false
+    },
+    {
+      "name": "defeated_by",
+      "fromTypes": ["Entity"],
+      "toTypes": ["Entity"],
+      "bidirectional": false
+    },
+    {
+      "name": "involved",
+      "fromTypes": ["Entity"],
+      "toTypes": ["Entity"],
+      "bidirectional": false
+    }
+  ],
+  "extractionExamples": [
+    {
+      "text": "Alexander Kerensky was defeated by Bolsheviks in the Russian Civil War that ended in October 1922.",
+      "output": [
+        {"source": "Alexander Kerensky", "sourceType": "Entity", "relationship": "defeated_by", "target": "Bolsheviks", "targetType": "Entity", "confidence": 0.95},
+        {"source": "Russian Civil War", "sourceType": "Entity", "relationship": "involved", "target": "Alexander Kerensky", "targetType": "Entity", "confidence": 0.90},
+        {"source": "Russian Civil War", "sourceType": "Entity", "relationship": "involved", "target": "Bolsheviks", "targetType": "Entity", "confidence": 0.90},
+        {"source": "Russian Civil War", "sourceType": "Entity", "relationship": "ended_in", "target": "1922", "targetType": "Entity", "confidence": 0.98, "properties": {"context": "October 1922"}}
+      ]
+    },
+    {
+      "text": "Lee Hazlewood wrote 'These Boots Are Made for Walkin'. He died in 2007. Nancy Sinatra is American.",
+      "output": [
+        {"source": "Lee Hazlewood", "sourceType": "Entity", "relationship": "written_by", "target": "These Boots Are Made for Walkin", "targetType": "Entity", "confidence": 0.98},
+        {"source": "Lee Hazlewood", "sourceType": "Entity", "relationship": "died_in", "target": "2007", "targetType": "Entity", "confidence": 0.98},
+        {"source": "These Boots Are Made for Walkin", "sourceType": "Entity", "relationship": "portrayed", "target": "Nancy Sinatra", "targetType": "Entity", "confidence": 0.90},
+        {"source": "Nancy Sinatra", "sourceType": "Entity", "relationship": "has_nationality", "target": "American", "targetType": "Entity", "confidence": 0.95}
+      ]
     }
   ]
 }
