@@ -2,6 +2,13 @@ import Groq from 'groq-sdk';
 import type { LLM, LLMMessage, LLMResponse } from './LLM.js';
 import { LLMCache } from '../utils/LLMCache.js';
 
+// Define an interface for the options
+export interface LLMOptions {
+  temperature?: number;
+  max_tokens?: number;
+  jsonMode?: boolean;
+}
+
 export class GroqLLM implements LLM {
   private clients: Groq[];
   private currentIndex: number = 0;
@@ -18,14 +25,17 @@ export class GroqLLM implements LLM {
     console.log(`Loaded ${this.clients.length} Groq API key(s)`);
   }
 
-  async chat(messages: LLMMessage[]): Promise<LLMResponse> {
+  // UPDATED: Now accepts an options object
+  async chat(messages: LLMMessage[], options?: LLMOptions): Promise<LLMResponse> {
+    // We pass the options to the retry logic
     const response = await this.cache.get(messages, async () => {
-      return await this.chatWithRetry(messages, 0);
+      return await this.chatWithRetry(messages, 0, options);
     });
     return response;
   }
 
-  private async chatWithRetry(messages: LLMMessage[], attempt: number): Promise<LLMResponse> {
+  // UPDATED: Now accepts options
+  private async chatWithRetry(messages: LLMMessage[], attempt: number, options?: LLMOptions): Promise<LLMResponse> {
     const maxAttempts = this.clients.length;
     
     try {
@@ -33,12 +43,23 @@ export class GroqLLM implements LLM {
       if (!client) {
         throw new Error('No Groq client available');
       }
-      const completion = await client.chat.completions.create({
+
+      // Prepare request options
+      const requestOptions: any = {
         messages: messages as any,
         model: this.model,
-        temperature: 0,
-        max_tokens: 4096,
-      });
+        // Use the provided temperature, or default to 0 if not provided
+        temperature: options?.temperature ?? 0, 
+        // Use the provided max_tokens, or default to 4096
+        max_tokens: options?.max_tokens ?? 4096,
+      };
+
+      // Handle JSON mode if requested
+      if (options?.jsonMode) {
+        requestOptions.response_format = { type: 'json_object' };
+      }
+
+      const completion = await client.chat.completions.create(requestOptions);
 
       const content = completion.choices[0]?.message?.content;
       if (!content) {
@@ -53,18 +74,18 @@ export class GroqLLM implements LLM {
       if (error?.status === 413 || error?.error?.error?.code === 'rate_limit_exceeded') {
         console.log(`API key ${this.currentIndex + 1} hit rate limit`);
         
-        if (attempt < maxAttempts - 1) {
+        if (attempt < maxAttempts + 2) { // Increased retry tolerance slightly
           // Switch to next API key
           this.currentIndex = (this.currentIndex + 1) % this.clients.length;
           console.log(`Switching to API key ${this.currentIndex + 1}/${this.clients.length}`);
           
           // Retry with next API key
-          return await this.chatWithRetry(messages, attempt + 1);
+          return await this.chatWithRetry(messages, attempt + 1, options);
         } else {
           console.log('All API keys exhausted. Waiting 60s...');
           await this.sleep(60000);
           this.currentIndex = 0;
-          return await this.chatWithRetry(messages, 0);
+          return await this.chatWithRetry(messages, 0, options);
         }
       }
       

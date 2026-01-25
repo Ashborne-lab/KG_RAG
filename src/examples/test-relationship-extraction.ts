@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import { RelationshipExtractor } from '../agents/RelationshipExtractor.js';
+import medicalSchema from '../schemas/medical-schema.json' with { type: 'json' };
 
 async function testRelationshipExtraction(){
     console.log('Testing Relationship extracting agent\n :');
@@ -9,7 +10,7 @@ async function testRelationshipExtraction(){
         console.error('GROQ_API_KEY not found');
         return;
     }
-    const extractor = new RelationshipExtractor(apiKey);
+    const extractor = new RelationshipExtractor(apiKey, medicalSchema as any);
     console.log('Test 1:Medical Relationship Extraction: ');
     const medicalText = `
     The BRCA1 gene encodes a tumor suppressor protein involved in DNA repair.
@@ -21,7 +22,7 @@ async function testRelationshipExtraction(){
 
     try {
         const startTime = Date.now();
-        const relationships = await extractor.extract(medicalText,'medical');
+        const relationships = await extractor.extract(medicalText);
         const duration=((Date.now()-startTime)/1000).toFixed(2);
 
         console.log(`Extracted ${relationships.length} relationshhips in ${duration.length}`);
@@ -52,7 +53,7 @@ async function testRelationshipExtraction(){
 
     try{
          const startTime = Date.now();
-        const relationships = await extractor.extract(complexText, 'medical');
+        const relationships = await extractor.extract(complexText);
         const duration = ((Date.now() - startTime) / 1000).toFixed(2);
 
         console.log(`✅ Extracted ${relationships.length} relationships in ${duration}s:\n`);
@@ -86,7 +87,7 @@ async function testRelationshipExtraction(){
     ];
     try{
         const startTime=Date.now();
-        const results = await extractor.extractBatch(texts, 'medical');
+        const results = await extractor.extractBatch(texts);
         const duration = ((Date.now() - startTime) / 1000).toFixed(2);
 
         console.log(` Processed ${texts.length} texts in ${duration}s:\n`);

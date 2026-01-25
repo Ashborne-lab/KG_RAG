@@ -22,7 +22,11 @@
       "name": "Fact",
       "requiredProps": ["text"],
       "optionalProps": ["source", "sentence_id"]
-    }
+    },
+    {
+  "name": "Concept",
+  "optionalProps": ["description", "context"]
+}
   ],
   "relationTypes": [
     {

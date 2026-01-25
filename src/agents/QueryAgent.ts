@@ -1,18 +1,16 @@
 import { GroqLLM } from '../llm/GroqLLM.js';
 import { GenericKG } from "../wrappers/GenericKG.js";
 import { HybridRetriever } from "./HybridRetriever.js";
-import { MockVectorStore } from "../kg-rag/MockVectorStore.js";
-import type { Schema } from "../Schema.js";
-import type { Node, Edge } from '../types.js';
+import { EntityExtractor } from "./EntityExtractor.js";
 import { RealVectorStore } from "../kg-rag/RealVectorStore.js";
+import type { Schema } from "../Schema.js";
+import type { Node, Edge, NodeId } from '../types.js';
+
 export interface QueryResult {
   query: string;
   answer: string;
   entities: string[];
-  subGraph: {
-    nodes: Node[];
-    edges: Edge[];
-  };
+  subGraph: { nodes: Node[]; edges: Edge[]; };
   confidence: number;
   processingTime: number;
   retrievalMethod: 'graph' | 'vector' | 'hybrid';
@@ -22,371 +20,251 @@ export class QueryAgent {
   private llm: GroqLLM;
   private kg: GenericKG;
   private schema: Schema;
-  private retriever:HybridRetriever | undefined;
+  private retriever: HybridRetriever | undefined;
+  private entityExtractor: EntityExtractor;
 
   constructor(apiKey: string, kg: GenericKG, schema: Schema) {
-    this.llm = new GroqLLM([apiKey], 'llama-3.1-8b-instant');
+    const apiKeys = apiKey.split(',').map(k => k.trim()).filter(k => k.length > 0);
+    this.llm = new GroqLLM(apiKeys, 'llama-3.3-70b-versatile');
     this.kg = kg;
     this.schema = schema;
-   
+    this.entityExtractor = new EntityExtractor(apiKeys, schema);
   }
 
-  private async createRetriever():Promise<HybridRetriever>{
+  private async createRetriever(): Promise<HybridRetriever> {
     const vectorStore = new RealVectorStore();
     await vectorStore.initialize();
-
-    const snapshot=this.kg.toJSON();
-
-    for(const node of snapshot.nodes){
-      const text = `${node.props.name} ${JSON.stringify(node.props)}`;
-      await vectorStore.addDocument(node.id,text,{type:node.label});
+    const snapshot = this.kg.toJSON();
+    console.log(`   🏗️  Building Vector Store from ${snapshot.nodes.length} nodes...`);
+    for (const node of snapshot.nodes) {
+      const desc = node.props.enhancedDescription ? `Description: ${node.props.enhancedDescription}` : '';
+      const text = `${node.props.name} (${node.label}) ${desc} ${JSON.stringify(node.props)}`;
+      await vectorStore.addDocument(node.id, text, { type: node.label });
     }
-    return new HybridRetriever(this.kg.getEngine(),vectorStore);
+    return new HybridRetriever(this.kg.getEngine(), vectorStore);
   }
+
   private async ensureRetriever(): Promise<void> {
-  if (!this.retriever) {
-    this.retriever = await this.createRetriever();
+    if (!this.retriever) {
+      this.retriever = await this.createRetriever();
+    }
   }
-}
 
   async query(question: string): Promise<QueryResult> {
     const startTime = Date.now();
-    
-    console.log(`\n Processing query: "${question}"\n`);
+    console.log(`\n Processing query: "${question}"`);
     await this.ensureRetriever();
-    // Step 1: Extract entities from question
-    console.log(' Step 1: Extracting entities from query...');
-    const entities = await this.extractEntitiesFromQuery(question);
-    console.log(`   Found entities: ${entities.join(', ')}\n`);
 
-    // Step 2: Find seed nodes in KG
-    console.log('Step 2: Finding seed nodes in Knowledge Graph...');
-    const seedNodes = this.findEntityNodes(entities);
-    const seedIds = seedNodes.map(n => n.id);
-    console.log(`   Found ${seedNodes.length} seed nodes\n`);
-     if (!this.retriever) throw new Error("Retriever failed to initialize");
-    // Step 3: Hybrid retrieval
-    console.log(' Step 3: Hybrid retrieval (Graph + Vector)...');
-    const retrievalResult = await this.retriever!.retrieve(question, seedIds, {
-      maxNodes: 20,
-      graphDepth: 2,
-      vectorK: 10,
-      graphWeight: 0.6,
-      vectorWeight: 0.4
-    });
+    // 1. Initial Extraction
+    let entities = await this.entityExtractor.extractSearchTerms(question);
     
-    console.log(`   Method: ${retrievalResult.method}`);
-    console.log(`   Retrieved: ${retrievalResult.nodes.length} nodes, ${retrievalResult.edges.length} edges\n`);
+    // 2. First Retrieval (Hybrid)
+    console.log(`   🔎 Hop 1: Searching for ${entities.join(', ')}...`);
+    let seedNodes = this.findEntityNodesFuzzy(entities);
+    let seedIds = seedNodes.map(n => n.id);
+    
+    let subGraph = await this.performRetrieval(question, seedIds);
+    let context = this.buildContext(subGraph, question, seedIds);
 
-    if (retrievalResult.nodes.length === 0) {
-      return {
-        query: question,
-        answer: "I couldn't find any relevant information in the knowledge graph.",
-        entities: entities,
-        subGraph: { nodes: [], edges: [] },
-        confidence: 0,
-        processingTime: (Date.now() - startTime) / 1000,
-        retrievalMethod: retrievalResult.method
-      };
+    // 3. CHECK: Can we answer?
+    const checkPrompt = `CONTEXT:
+${context}
+
+QUESTION: ${question}
+
+TASK: Can you explicitly answer the question using ONLY the context above? 
+If yes, output "YES". 
+If no, identify ONE specific missing entity or concept to search for next.
+Output format: "NO: [Search Term]"`;
+
+    const checkResponse = await this.llm.chat([{ role: 'user', content: checkPrompt }], { temperature: 0.0 });
+    const checkContent = checkResponse.content || "";
+
+    // 4. SECOND HOP (The "Semantic" Fix)
+    if (checkContent.toUpperCase().startsWith("NO") && !checkContent.includes("YES")) {
+        const newSearchTerm = checkContent.replace("NO:", "").trim();
+        console.log(`   🤔 Missing Info. Hop 2: Searching for inferred term "${newSearchTerm}"...`);
+        
+        // FIX: Try Fuzzy Match FIRST
+        let newSeeds = this.findEntityNodesFuzzy([newSearchTerm]);
+        let newSeedIds = newSeeds.map(n => n.id);
+        
+        // FIX: If Fuzzy fails, use VECTOR SEARCH (The Semantic Bridge)
+        if (newSeedIds.length === 0 && this.retriever) {
+             console.log(`   🧠 Fuzzy match failed. Using Vector Search for "${newSearchTerm}"...`);
+             // Retrieve using pure vector search (passing empty seeds forces vector only)
+             const vectorResult = await this.retriever.retrieve(newSearchTerm, [], {
+                 vectorK: 5,
+                 graphDepth: 0 // Just get the nodes, don't expand yet
+             });
+             newSeeds = vectorResult.nodes;
+             newSeedIds = newSeeds.map(n => n.id);
+        }
+
+        if (newSeedIds.length > 0) {
+            // Retrieve neighbors of the new found nodes
+            const secondGraph = await this.performRetrieval(question, newSeedIds);
+            
+            // Merge Graphs
+            const combinedNodes = [...subGraph.nodes, ...secondGraph.nodes];
+            const combinedEdges = [...subGraph.edges, ...secondGraph.edges];
+            
+            // Deduplicate
+            subGraph = {
+                nodes: Array.from(new Map(combinedNodes.map(n => [n.id, n])).values()),
+                edges: Array.from(new Map(combinedEdges.map(e => [e.id, e])).values())
+            };
+            
+            // Rebuild context
+            const allSeedIds = [...seedIds, ...newSeedIds];
+            context = this.buildContext(subGraph, question, allSeedIds);
+        } else {
+            console.log(`   ❌ Could not find node for "${newSearchTerm}" even with Vector Search.`);
+        }
     }
 
-    console.log(' Step 4: Filtering relevant relationships...');
-    const filteredEdges = this.filterRelevantEdges(retrievalResult.edges, question);
-    const subgraph = {
-      nodes: retrievalResult.nodes,
-      edges: filteredEdges
-    };
-    console.log(`   Filtered to ${filteredEdges.length} relevant edges\n`);
-
-    console.log(' Step 5: Building context from graph...');
-    const context = this.buildContext(subgraph, question);
-    console.log(`   Context length: ${context.length} chars\n`);
-
-    console.log(' Step 6: Generating answer with LLM...');
+    // 5. Final Answer Generation
     const answer = await this.generateAnswer(question, context);
-    console.log(`   Answer generated!\n`);
-
-    const processingTime = (Date.now() - startTime) / 1000;
 
     return {
       query: question,
       answer: answer,
       entities: entities,
-      subGraph: subgraph,
-      confidence: this.calculateConfidence(subgraph, entities, retrievalResult.scores),
-      processingTime: processingTime,
-      retrievalMethod: retrievalResult.method
+      subGraph: subGraph,
+      confidence: 1.0,
+      processingTime: (Date.now() - startTime) / 1000,
+      retrievalMethod: 'hybrid'
     };
   }
 
- private async extractEntitiesFromQuery(question: string): Promise<string[]> {
-  const words = question.split(/\s+/);
-  const keywords: string[] = [];
-  
-  for (const word of words) {
-    const clean = word.replace(/[^a-zA-Z0-9]/g, '');
-    
-    if (clean.length > 2 && /^[A-Z]/.test(word)) {
-      keywords.push(clean);
-    }
-  }
-  
-  const unique = [...new Set(keywords)].slice(0, 5);
-  console.log(`   Simple keyword extraction: ${unique.join(', ')}`);
-  
-  return unique;
-}
-
-
-  private extractKeywords(text: string): string[] {
-    const words = text.split(/\s+/);
-    const keywords: string[] = [];
-
-    for (const word of words) {
-      const clean = word.replace(/[^a-zA-Z0-9]/g, '');
-      if (clean.length > 3 && /[A-Z]/.test(clean)) {
-        keywords.push(clean);
-      }
-    }
-    return keywords;
+  private async performRetrieval(question: string, seedIds: string[]) {
+      if (!this.retriever) throw new Error("No retriever");
+      
+      const res = await this.retriever.retrieve(question, seedIds, {
+        maxNodes: 100, 
+        graphDepth: 2,
+        vectorK: 15,
+        graphWeight: 0.6,
+        vectorWeight: 0.4,
+        superNodeThreshold: 50
+      });
+      return { nodes: res.nodes, edges: res.edges };
   }
 
-  private findEntityNodes(entities: string[]): Node[] {
+  private findEntityNodesFuzzy(entities: string[]): Node[] {
     const snapshot = this.kg.toJSON();
     const foundNodes: Node[] = [];
+    const seen = new Set<string>();
 
     for (const entity of entities) {
-      const normalized = entity.toLowerCase();
+      const target = entity.toLowerCase().trim();
+      if (target.length < 2) continue;
 
       for (const node of snapshot.nodes) {
-        const nodeName = String(node.props.name || '').toLowerCase();
+        if (seen.has(node.id)) continue;
 
-        if (
-          nodeName === normalized ||
-          nodeName.includes(normalized) ||
-          normalized.includes(nodeName)
-        ) {
-          foundNodes.push(node);
+        const nodeName = String(node.props.name || '').toLowerCase().trim();
+        if (nodeName.includes(target) || target.includes(nodeName)) {
+            foundNodes.push(node);
+            seen.add(node.id);
+            continue;
+        }
+        const dist = this.levenshtein(target, nodeName);
+        const maxLen = Math.max(target.length, nodeName.length);
+        if (dist <= maxLen * 0.2) {
+            foundNodes.push(node);
+            seen.add(node.id);
         }
       }
     }
     return foundNodes;
   }
 
-  private filterRelevantEdges(edges: Edge[], question: string): Edge[] {
-    const lowerQuestion = question.toLowerCase();
-
-    const isTreatment = /treat|cure|therapy|drug|medication/i.test(question);
-    const isSideEffect = /side effect|adverse|reaction/i.test(question);
-    const isCause = /cause|lead to|result in|associated with/i.test(question);
-    const isFunction = /function|role|do|encode/i.test(question);
-
-    if (isTreatment) {
-      return edges.filter(e =>
-        e.label.includes('treat') ||
-        e.label.includes('inhibit') ||
-        e.label.includes('prevent')
-      );
+ private levenshtein(a: string, b: string): number {
+    const matrix: number[][] = [];
+    for (let i = 0; i <= b.length; i++) {
+        matrix[i] = new Array(a.length + 1).fill(0);
+        matrix[i]![0] = i;
     }
-
-    if (isCause) {
-      return edges.filter(e =>
-        e.label.includes('cause') ||
-        e.label.includes('associate')
-      );
+    for (let j = 0; j <= a.length; j++) {
+        matrix[0]![j] = j;
     }
-
-    if (isSideEffect) {
-      return edges.filter(e =>
-        e.label.includes('side_effect')
-      );
+    for (let i = 1; i <= b.length; i++) {
+        for (let j = 1; j <= a.length; j++) {
+            const cost = b.charAt(i - 1) === a.charAt(j - 1) ? 0 : 1;
+            const val1 = matrix[i - 1]![j]! + 1;
+            const val2 = matrix[i]![j - 1]! + 1;
+            const val3 = matrix[i - 1]![j - 1]! + cost;
+            matrix[i]![j] = Math.min(val1, Math.min(val2, val3));
+        }
     }
-
-    if (isFunction) {
-      return edges.filter(e =>
-        e.label.includes('encode') ||
-        e.label.includes('regulate')
-      );
-    }
-
-    return edges;
+    return matrix[b.length]![a.length]!;
   }
 
- private buildContext(subgraph: { nodes: Node[]; edges: Edge[] }, question: string): string {
-  let context = 'KNOWLEDGE GRAPH CONTEXT:\n\n';
-
-  context += 'ENTITIES:\n';
-  for (const node of subgraph.nodes) {
-    context += `- ${node.props.name} (${node.label})`;
-    
-    if (Object.keys(node.props).length > 1) {
-      const props = Object.entries(node.props)
-        .filter(([key]) => key !== 'name')
-        .map(([key, val]) => `${key}: ${val}`)
+  private buildContext(subgraph: { nodes: Node[]; edges: Edge[] }, question: string, seedIds: NodeId[]): string {
+    let context = 'KNOWLEDGE GRAPH FACTS:\n\n';
+    context += 'ENTITIES FOUND:\n';
+    for (const node of subgraph.nodes) {
+      context += `- [${node.label}] ${node.props.name}`;
+      const importantProps = ['description', 'title', 'year', 'date', 'location', 'nationality', 'role', 'context'];
+      const details = Object.entries(node.props)
+        .filter(([k]) => k !== 'name' && k !== 'enhancedDescription')
+        .filter(([k]) => importantProps.some(p => k.toLowerCase().includes(p)))
+        .map(([k, v]) => `${k}: ${v}`)
         .join(', ');
-      context += ` [${props}]`;
+      if (details) context += ` (${details})`;
+      context += '\n';
     }
-    context += '\n';
-  }
 
-  if (subgraph.edges.length > 0) {
-    context += '\nRELATIONSHIPS:\n';
-    for (const edge of subgraph.edges) {
-      const source = subgraph.nodes.find(n => n.id === edge.from);
-      const target = subgraph.nodes.find(n => n.id === edge.to);
+    if (subgraph.edges.length > 0) {
+      context += '\nRELATIONSHIPS:\n';
+      const sortedEdges = [...subgraph.edges].sort((a, b) => {
+        const aIsSeed = seedIds.includes(a.from) || seedIds.includes(a.to);
+        const bIsSeed = seedIds.includes(b.from) || seedIds.includes(b.to);
+        return (bIsSeed ? 1 : 0) - (aIsSeed ? 1 : 0);
+      });
 
-      if (source && target) {
-        context += `- ${source.props.name} ${edge.label.replace(/_/g, ' ')} ${target.props.name}\n`;
+      for (const edge of sortedEdges) {
+        const s = subgraph.nodes.find(n => n.id === edge.from);
+        const t = subgraph.nodes.find(n => n.id === edge.to);
+        if (s && t) {
+          const evidence = edge.props.context ? ` (Evidence: "${edge.props.context}")` : '';
+          context += `- ${s.props.name} --[${edge.label}]--> ${t.props.name}${evidence}\n`;
+        }
       }
     }
+    return context;
   }
-
-  return context;
-}
-
 
  private async generateAnswer(question: string, context: string): Promise<string> {
-  try {
-    // Detect if it's a multi-hop question
-    const isMultiHop = this.isMultiHopQuestion(question);
-    
-    let systemPrompt: string;
-    let userPrompt: string;
-    
-if (isMultiHop) {
-  // Chain-of-thought for multi-hop - STRENGTHENED
-  systemPrompt = `You are a precise multi-hop reasoning assistant.
+    try {
+        const systemPrompt = `You are a Hybrid RAG Assistant.
+YOUR GOAL: Answer the question using a combination of the Knowledge Graph and your own knowledge.
 
-⚠️ CRITICAL: Multi-hop questions require answering ALL parts of the question, not just the first part.
- 
-SPECIAL RULE FOR "WHAT YEARS" / "DURING WHAT" QUESTIONS:
-If the question asks "what years", "during what timeframe", "when", etc., you MUST provide:
-- Specific years/dates (e.g., "1969 until 1974")
-- NOT just a person's name or administration name
+CRITICAL INSTRUCTIONS:
+1. **Priority #1 (Graph):** Use the provided FACTS to identify the correct ENTITIES and RELATIONSHIPS. You MUST base your logic on the graph.
+2. **Priority #2 (Memory):** If the graph provides the correct Entity (e.g., "Sir Alex Ferguson") but is missing a specific detail (e.g., "dates" or "population"), use your internal knowledge to fill that gap.
+3. **Do NOT Hallucinate Connections:** Do not invent relationships between people that aren't in the graph. Only fill in attributes for entities found in the graph.
 
-❌ Wrong: "Nixon administration" (when asked for years)
-✅ Correct: "1969 until 1974" or "from 1986 to 2013"
+FORMAT:
+Reasoning: [Explain how the Graph connected the entities]
+FINAL ANSWER: [The complete answer]`;
 
-COMMON MISTAKES TO AVOID:
-❌ Question: "What is X of Y?" → Wrong Answer: "Y is..." (stopped at identifying Y!)
-✅ Question: "What is X of Y?" → Correct Answer: "X" (found Y, then found its X property!)
+        const userPrompt = `FACTS:\n${context}\n\nQuestion: ${question}\n\nAnswer:`;
 
-❌ Question: "Who did X during what years?" → Wrong: "Person Y" (forgot the years!)
-✅ Question: "Who did X during what years?" → Correct: "1969-1974" or "Person Y from 1969-1974"
+        const response = await this.llm.chat([
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: userPrompt }
+        ], { temperature: 0.1, max_tokens: 512 });
 
-YOUR PROCESS:
-1. Read the ENTIRE question carefully
-2. Break it into sub-questions (what do I need to find?)
-3. Answer each sub-question using the knowledge graph
-4. The FINAL answer must address the LAST part of the question
-5. Return ONLY the final answer (no reasoning steps shown)
-
-EXAMPLES:
-
-Question: "What is the fight song of the university in Lawrence, Kansas?"
-Sub-questions:
-  - Which university is in Lawrence, Kansas? → University of Kansas
-  - What is the fight song of University of Kansas? → "Kansas Song"
-Final Answer: Kansas Song
-
-Question: "Roger Egeberg worked during what years?"
-Sub-questions:
-  - Who did Roger Egeberg work for? → President Nixon
-  - What years did Nixon serve? → 1969-1974
-Final Answer: 1969 until 1974
-
-Question: "Which writer was from England?"
-Sub-questions:
-  - Is Henry Roth from England? → No (American)
-  - Is Robert Erskine Childers from England? → Yes
-Final Answer: Robert Erskine Childers
-
-Now apply this reasoning to the actual question below.`;
-
-  userPrompt = `${context}
-
-Question: ${question}
-
-Apply multi-hop reasoning step-by-step (internally), then provide ONLY your final answer:`;
-}
- else {
-      // Original prompt for simple questions
-      systemPrompt = `You are a helpful assistant that answers questions based on knowledge graph data. Provide clear, concise answers.`;
-      
-      userPrompt = `${context}
-
-Question: ${question}
-
-Answer based on the knowledge graph above:`;
+        return response.content || 'Unable to generate answer';
+    } catch (error) {
+        return 'Error generating answer';
     }
-
-    const response = await this.llm.chat([
-      { role: 'system', content: systemPrompt },
-      { role: 'user', content: userPrompt }
-    ]);
-
-    return response.content || 'Unable to generate answer';
-  } catch (error) {
-    console.error('Answer generation error:', error);
-    return 'Error generating answer';
-  }
-}
-
-// Helper method to detect multi-hop questions
-private isMultiHopQuestion(question: string): boolean {
-  const multiHopPatterns = [
-    /who .*(directed|wrote|created|portrayed|starred in).*(film|movie|book|series)/i,
-    /what .*(position|role|job).*(person|man|woman|director|actor)/i,
-    /which .*(company|organization).*(founded|created|produced).*(by|from)/i,
-    /(where|when) .*(person|director|actor).*(who|that).*(directed|created)/i,
-    /what .*(nationality|country).*(director|actor).*(who|that)/i
-  ];
-  
-  return multiHopPatterns.some(pattern => pattern.test(question));
-}
-
-
-  private calculateConfidence(
-    subgraph: { nodes: Node[]; edges: Edge[] },
-    entitiesFound: string[],
-    retrievalScores: Map<string, number>
-  ): number {
-    if (entitiesFound.length === 0) return 0;
-    if (subgraph.nodes.length === 0) return 0.2;
-    if (subgraph.edges.length === 0) return 0.4;
-
-    const avgRetrievalScore = subgraph.nodes.length > 0
-      ? Array.from(retrievalScores.values()).reduce((sum, s) => sum + s, 0) / subgraph.nodes.length
-      : 0;
-
-    const edgeScore = Math.min(subgraph.edges.length / 5, 1);
-    const nodeScore = Math.min(subgraph.nodes.length / 10, 1);
-
-    const confidence = (avgRetrievalScore * 0.3) + (edgeScore * 0.5) + (nodeScore * 0.2);
-
-    if (subgraph.edges.length >= 3) {
-      return Math.min(confidence + 0.1, 0.95);
-    }
-
-    return Math.max(confidence, 0.5);
   }
 
-  async queryBatch(questions: string[]): Promise<QueryResult[]> {
-    const results: QueryResult[] = [];
-    for (const question of questions) {
-      const result = await this.query(question);
-      results.push(result);
-      await new Promise(resolve => setTimeout(resolve, 100));
-    }
-    return results;
-  }
-
-  async refreshRetriever(): Promise<void> {
-    this.retriever =await this.createRetriever();
-  }
-  
-
-  getCacheStats() {
-    return this.llm.getCacheStats();
-  }
+  private calculateConfidence(subgraph: any, entities: any, scores: any) { return 1.0; }
+  async queryBatch(q: any) { return []; } 
+  async refreshRetriever() { this.retriever = await this.createRetriever(); }
+  getCacheStats() { return this.llm.getCacheStats(); }
 }

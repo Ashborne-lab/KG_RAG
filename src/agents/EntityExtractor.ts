@@ -17,13 +17,42 @@ export interface ExtractionResult {
 export class EntityExtractor {
   private llm: GroqLLM;
   private schema: Schema;
-
+  private STOP_WORDS = new Set([
+      'what', 'who', 'where', 'when', 'which', 'how', 'why',
+      'is', 'are', 'was', 'were', 'the', 'a', 'an'
+  ]);
   constructor(apiKeys: string | string[], schema: Schema) {
     const keyArray = typeof apiKeys === 'string' ? [apiKeys] : apiKeys;
     this.llm = new GroqLLM(keyArray, 'llama-3.1-8b-instant');
     this.schema = schema;
   }
+  async extractSearchTerms(query: string): Promise<string[]> {
+    try {
+        const response = await this.llm.chat([
+            {
+                role: 'system',
+                content: `You are a Keyword Extractor for a search engine. 
+Extract the Proper Nouns, Specific Subjects, or Technical Terms from the user's question.
+Return ONLY a JSON array of strings. 
+Do not include stopwords (who, what, where).
+Example: "What science fantasy series has enslaved worlds?" -> ["science fantasy", "series", "enslaved worlds"]`
+            },
+            { role: 'user', content: query }
+        ]);
 
+        const content = this.cleanJsonResponse(response.content || "[]");
+        const terms: string[] = JSON.parse(content);
+        
+        // Filter out short garbage or stopwords
+        return terms
+            .map(t => t.trim())
+            .filter(t => t.length > 2 && !this.STOP_WORDS.has(t.toLowerCase()));
+
+    } catch (e) {
+        console.error("LLM Extraction failed, falling back to basic split", e);
+        return query.split(' ').filter(w => w.length > 3 && !this.STOP_WORDS.has(w.toLowerCase()));
+    }
+  }
   async extract(text: string): Promise<ExtractedEntity[]> {
     const systemPrompt = this.getSystemPrompt();
     
@@ -91,7 +120,10 @@ export class EntityExtractor {
       let entities = this.repairJsonArray(cleanContent);
       entities = this.filterInvalidEntities(entities);
       const validTypes = new Set(this.schema.entityTypes.map(et => et.name));
-      const validEntities = entities.filter(e => validTypes.has(e.type));
+      const validEntities = entities.map(e => {
+  if (validTypes.has(e.type)) return e;
+  return { ...e, type: 'Concept' };
+});
 
       return this.deduplicateEntities(validEntities);
 
@@ -172,6 +204,17 @@ Output MUST be a valid JSON array.`;
     const yearRangePattern = /^\d{4}-\d{4}$/;
     
     for (const entity of entities) {
+
+      if (!entity || typeof entity !== 'object') continue;
+
+      // 2. Fix common LLM mistakes (using 'name' instead of 'text')
+      // @ts-ignore - explicitly handling bad input
+      if (!entity.text && entity.name) entity.text = entity.name;
+
+      // 3. CRITICAL: Skip if text is still missing or not a string
+      if (!entity.text || typeof entity.text !== 'string') {
+          continue; 
+      }
       const text = entity.text.toLowerCase().trim();
       
       if (stopwords.has(text)) {

@@ -58,17 +58,18 @@ export class RelationshipExtractor {
       const lastBrace = cleaned.lastIndexOf('}');
       
       if (openBrace === -1 || lastBrace === -1) {
-        // Fallback: try to repair if it looks like a list
         if (cleaned.trim().startsWith('[')) {
            cleaned = `{ "relationships": ${cleaned} }`;
         } else {
-           throw new Error('No JSON object found');
+           // Fallback: Empty response
+           return []; 
         }
       } else {
         cleaned = cleaned.substring(openBrace, lastBrace + 1);
       }
 
       const parsed = this.repairJsonObject(cleaned);
+      // CRITICAL FIX: Pass the parsed relationships through the permissive cleaner
       const rels = this.validateAndClean(parsed.relationships || []);
       return rels;
 
@@ -79,17 +80,15 @@ export class RelationshipExtractor {
   }
 
   private getSystemPrompt(): string {
-    // 1. Entity Context (Brief)
     const entityTypes = this.schema.entityTypes.map(et => et.name).join(', ');
-
-    // 2. Dynamic Relation Rules from Schema
+    
+    // We strictly list allowed relations, BUT the code will handle hallucinations gracefully now
     const relationshipRules = this.schema.relationTypes.map(rt => {
         const from = Array.isArray(rt.fromTypes) ? rt.fromTypes.join('|') : rt.fromTypes;
         const to = Array.isArray(rt.toTypes) ? rt.toTypes.join('|') : rt.toTypes;
         return `- ${from} --[${rt.name}]--> ${to}`;
     }).join('\n');
 
-    // 3. Dynamic Few-Shot Examples (Wrapped in "relationships" object)
     let examplesSection = "";
     if (this.schema.extractionExamples && this.schema.extractionExamples.length > 0) {
       examplesSection = `
@@ -105,19 +104,18 @@ ${JSON.stringify({ relationships: ex.output }, null, 2)}
 
     return `You are a precise Knowledge Graph Relationship Extractor.
 
-YOUR GOAL: Extract relationships between entities that strictly adhere to the following schema.
+YOUR GOAL: Extract relationships between entities.
 
 VALID ENTITY TYPES: ${entityTypes}
 
-ALLOWED RELATIONSHIP PATTERNS:
+PREFERRED RELATIONSHIPS (Use these if possible, but describe the relationship accurately even if not in this list):
 ${relationshipRules}
 
 CRITICAL RULES:
 1. Extract relationships between entities with **high precision**.
 2. DO NOT create duplicate relationships.
-3. If temporal properties exist (e.g. timestamps), link them using appropriate relations if defined in schema.
-4. Extract property relationships: nationality, occupation, location (if in schema).
-5. Extract temporal relationships: started_in, ended_in (if in schema).
+3. If an entity has a specific attribute (e.g., "American director"), EXTRACT IT as a relationship (Director --[nationality]--> American).
+4. Extract property relationships: nationality, occupation, location.
 ${examplesSection}
 
 Return JSON in this EXACT format:
@@ -151,28 +149,45 @@ ${text}`;
   }
 
   private validateAndClean(relationships: any[]): ExtractedRelationship[] {
+    // 1. Get allowed relation names from schema for checking
+    const allowedRelations = new Set(this.schema.relationTypes.map(rt => rt.name));
+    const fallbackRelation = 'related_to';
+
     const filtered = relationships.filter(rel => {
       const passes = (
         rel.source &&
         rel.target &&
         rel.relationship &&
-        rel.sourceType &&
-        rel.targetType &&
         rel.source.trim().length > 0 &&
         rel.target.trim().length > 0
       );
       return passes;
     });
     
-    const mapped = filtered.map(rel => ({
-      source: rel.source.trim(),
-      sourceType: rel.sourceType,
-      relationship: rel.relationship.toLowerCase().replace(/\s+/g, '_'),
-      target: rel.target.trim(),
-      targetType: rel.targetType,
-      confidence: rel.confidence || 0.8,
-      properties: rel.properties || {}
-    }));
+    const mapped = filtered.map(rel => {
+      let relType = rel.relationship.toLowerCase().replace(/\s+/g, '_');
+      
+      // CRITICAL FIX: If the relationship is not in the schema, REMAP it instead of deleting it.
+      if (!allowedRelations.has(relType)) {
+          // Check if 'related_to' exists in schema (it should)
+          if (allowedRelations.has(fallbackRelation)) {
+             relType = fallbackRelation; 
+             // Store original type in properties so we don't lose the nuance
+             if (!rel.properties) rel.properties = {};
+             rel.properties.original_type = rel.relationship;
+          }
+      }
+
+      return {
+        source: rel.source.trim(),
+        sourceType: rel.sourceType || 'Entity',
+        relationship: relType,
+        target: rel.target.trim(),
+        targetType: rel.targetType || 'Entity',
+        confidence: rel.confidence || 0.8,
+        properties: rel.properties || {}
+      };
+    });
     
     // Deduplicate identical source|relationship|target triples
     const seen = new Set<string>();
