@@ -25,7 +25,7 @@ export class QueryAgent {
 
   constructor(apiKey: string, kg: GenericKG, schema: Schema) {
     const apiKeys = apiKey.split(',').map(k => k.trim()).filter(k => k.length > 0);
-    this.llm = new GroqLLM(apiKeys, 'llama-3.3-70b-versatile');
+    this.llm = new GroqLLM(apiKeys, 'openai/gpt-oss-120b');
     this.kg = kg;
     this.schema = schema;
     this.entityExtractor = new EntityExtractor(apiKeys, schema);
@@ -80,16 +80,16 @@ Output format: "NO: [Search Term]"`;
     const checkResponse = await this.llm.chat([{ role: 'user', content: checkPrompt }], { temperature: 0.0 });
     const checkContent = checkResponse.content || "";
 
-    // 4. SECOND HOP (The "Semantic" Fix)
+    //  SECOND HOP (The "Semantic" Fix)
     if (checkContent.toUpperCase().startsWith("NO") && !checkContent.includes("YES")) {
         const newSearchTerm = checkContent.replace("NO:", "").trim();
         console.log(`   🤔 Missing Info. Hop 2: Searching for inferred term "${newSearchTerm}"...`);
         
-        // FIX: Try Fuzzy Match FIRST
+        // 
         let newSeeds = this.findEntityNodesFuzzy([newSearchTerm]);
         let newSeedIds = newSeeds.map(n => n.id);
         
-        // FIX: If Fuzzy fails, use VECTOR SEARCH (The Semantic Bridge)
+        //  If Fuzzy fails, use VECTOR SEARCH (The Semantic Bridge)
         if (newSeedIds.length === 0 && this.retriever) {
              console.log(`   🧠 Fuzzy match failed. Using Vector Search for "${newSearchTerm}"...`);
              // Retrieve using pure vector search (passing empty seeds forces vector only)

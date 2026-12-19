@@ -18,7 +18,7 @@ export class GenericKG extends GraphEngine {
   private schema: Schema;
   private validator: SchemaValidator;
   private config: SchemaConfig;
-  
+
   // Dynamic schema tracking
   private dynamicRelationTypes: Set<string> = new Set();
   private dynamicProperties: Set<string> = new Set();
@@ -27,7 +27,7 @@ export class GenericKG extends GraphEngine {
     super();
     this.schema = schema;
     this.validator = new SchemaValidator(schema);
-    
+
     // Default config
     this.config = {
       mode: config?.mode || 'manual',
@@ -35,22 +35,20 @@ export class GenericKG extends GraphEngine {
       allowNewRelations: config?.allowNewRelations ?? (config?.mode !== 'manual'),
       allowNewProperties: config?.allowNewProperties ?? (config?.mode !== 'manual')
     };
-    
+
     console.log(`Schema mode: ${this.config.mode}`);
   }
 
-  /**
-   * Register a new relation type discovered during extraction
-   */
+
   addRelationTypeDynamically(relationType: string): void {
     if (this.config.mode === 'manual') {
       console.warn(`Cannot add dynamic relation in manual mode: ${relationType}`);
       return;
     }
-    
+
     if (!this.dynamicRelationTypes.has(relationType)) {
       this.dynamicRelationTypes.add(relationType);
-      
+
       // Add to schema for future validation
       const newRelation: RelationType = {
         name: relationType,
@@ -58,21 +56,21 @@ export class GenericKG extends GraphEngine {
         toTypes: ['Entity'],
         bidirectional: false
       };
-      
+
       this.schema.relationTypes.push(newRelation);
       console.log(`Registered dynamic relation: ${relationType}`);
     }
   }
 
-  /**
-   * Register a new property discovered during extraction
-   */
+
+  // a new property discovered during extraction
+
   addPropertyDynamically(propertyName: string): void {
     if (this.config.mode === 'manual') return;
-    
+
     if (!this.dynamicProperties.has(propertyName)) {
       this.dynamicProperties.add(propertyName);
-      
+
       // Add to Entity optional props
       const entityType = this.schema.entityTypes.find(et => et.name === 'Entity');
       if (entityType) {
@@ -119,67 +117,67 @@ export class GenericKG extends GraphEngine {
   }
 
   addRelationship(
-  relationType: string,
-  fromId: NodeId,
-  toId: NodeId,
-  props: Record<string, unknown> = {}
-): EdgeId {
-  // Try to get nodes by ID first
-  let fromNode = this.getNode(fromId);
-  let toNode = this.getNode(toId);
+    relationType: string,
+    fromId: NodeId,
+    toId: NodeId,
+    props: Record<string, unknown> = {}
+  ): EdgeId {
+    // Try to get nodes by ID first
+    let fromNode = this.getNode(fromId);
+    let toNode = this.getNode(toId);
 
-  // If not found by ID, try fuzzy name matching
-  if (!fromNode) {
-    const fuzzyMatch = this.findNodeByName(String(fromId));
-    if (fuzzyMatch) {
-      fromId = fuzzyMatch.id;
-      fromNode = this.getNode(fromId);
-    } else {
-      console.warn(`Source entity not found: ${fromId}`);
-      return '' as EdgeId; // Return empty instead of throwing
+    // If not found by ID, try fuzzy name matching
+    if (!fromNode) {
+      const fuzzyMatch = this.findNodeByName(String(fromId));
+      if (fuzzyMatch) {
+        fromId = fuzzyMatch.id;
+        fromNode = this.getNode(fromId);
+      } else {
+        console.warn(`Source entity not found: ${fromId}`);
+        return '' as EdgeId; // Return empty instead of throwing
+      }
     }
-  }
 
-  if (!toNode) {
-    const fuzzyMatch = this.findNodeByName(String(toId));
-    if (fuzzyMatch) {
-      toId = fuzzyMatch.id;
-      toNode = this.getNode(toId);
-    } else {
-      console.warn(`Target entity not found: ${toId}`);
-      return '' as EdgeId; // Return empty instead of throwing
+    if (!toNode) {
+      const fuzzyMatch = this.findNodeByName(String(toId));
+      if (fuzzyMatch) {
+        toId = fuzzyMatch.id;
+        toNode = this.getNode(toId);
+      } else {
+        console.warn(`Target entity not found: ${toId}`);
+        return '' as EdgeId; // Return empty instead of throwing
+      }
     }
-  }
 
-  // In dynamic/hybrid mode, register new relation types
-  if (this.config.allowNewRelations) {
-    this.addRelationTypeDynamically(relationType);
-  }
+    // In dynamic/hybrid mode, register new relation types
+    if (this.config.allowNewRelations) {
+      this.addRelationTypeDynamically(relationType);
+    }
 
-  // Validate relationship
-  const validation = this.validator.isValidRelation(
-    relationType,
-    fromNode!.label,
-    toNode!.label
-  );
+    // Validate relationship
+    const validation = this.validator.isValidRelation(
+      relationType,
+      fromNode!.label,
+      toNode!.label
+    );
 
-  if (!validation.valid) {
-    // In manual mode, strict validation
-    if (this.config.mode === 'manual') {
+    if (!validation.valid) {
+      // In manual mode, strict validation
+      if (this.config.mode === 'manual') {
+        console.warn(`${validation.errors.join('; ')}`);
+        return '' as EdgeId; // Warn but don't throw
+      }
+      // In dynamic/hybrid mode, just log warning
       console.warn(`${validation.errors.join('; ')}`);
-      return '' as EdgeId; // Warn but don't throw
     }
-    // In dynamic/hybrid mode, just log warning
-    console.warn(`${validation.errors.join('; ')}`);
-  }
 
-  return this.createEdge({
-    label: relationType,
-    from: fromId,
-    to: toId,
-    props
-  });
-}
+    return this.createEdge({
+      label: relationType,
+      from: fromId,
+      to: toId,
+      props
+    });
+  }
 
 
   getEntitiesByType(type: string): Array<{ id: NodeId; props: Record<string, unknown> }> {
@@ -217,14 +215,14 @@ export class GenericKG extends GraphEngine {
   getAllowedRelationshipTypes(): string[] {
     return this.schema.relationTypes.map(rt => rt.name);
   }
-  
+
   /**
    * Get all discovered dynamic relation types
    */
   getDynamicRelationTypes(): string[] {
     return Array.from(this.dynamicRelationTypes);
   }
-  
+
   /**
    * Get all discovered dynamic properties
    */
@@ -234,52 +232,52 @@ export class GenericKG extends GraphEngine {
   /**
  * Find node by name with fuzzy matching to handle slight variations
  */
-findNodeByName(name: string): { id: NodeId; label: string; props: Record<string, unknown> } | undefined {
-  const normalized = this.normalizeEntityName(name);
-  const snapshot = this.toJSON();
-  
-  // Try exact match first
-  let match = snapshot.nodes.find(n => 
-    this.normalizeEntityName(String(n.props.name || '')) === normalized
-  );
-  
-  if (match) return match;
-  
-  // Try fuzzy match - check if names are similar
-  match = snapshot.nodes.find(n => {
-    const nodeName = this.normalizeEntityName(String(n.props.name || ''));
-    
-    // Check if one contains the other (handles "Peter Schmeichel" vs "Schmeichel")
-    if (nodeName.includes(normalized) || normalized.includes(nodeName)) {
-      return true;
-    }
-    
-    // Check aliases if they exist
-    if (Array.isArray(n.props.aliases)) {
-      return (n.props.aliases as string[]).some(alias => 
-        this.normalizeEntityName(alias) === normalized ||
-        this.normalizeEntityName(alias).includes(normalized) ||
-        normalized.includes(this.normalizeEntityName(alias))
-      );
-    }
-    
-    return false;
-  });
-  
-  return match;
-}
+  findNodeByName(name: string): { id: NodeId; label: string; props: Record<string, unknown> } | undefined {
+    const normalized = this.normalizeEntityName(name);
+    const snapshot = this.toJSON();
 
-/**
- * Normalize entity name for matching
- */
-private normalizeEntityName(name: string): string {
-  return name
-    .toLowerCase()
-    .trim()
-    .replace(/[^\w\s-]/g, ' ')  // Replace special chars with space
-    .replace(/\s+/g, ' ')        // Collapse multiple spaces
-    .trim();
-}
+    // Try exact match first
+    let match = snapshot.nodes.find(n =>
+      this.normalizeEntityName(String(n.props.name || '')) === normalized
+    );
+
+    if (match) return match;
+
+    // Try fuzzy match - check if names are similar
+    match = snapshot.nodes.find(n => {
+      const nodeName = this.normalizeEntityName(String(n.props.name || ''));
+
+      // Check if one contains the other (handles "Peter Schmeichel" vs "Schmeichel")
+      if (nodeName.includes(normalized) || normalized.includes(nodeName)) {
+        return true;
+      }
+
+      // Check aliases if they exist
+      if (Array.isArray(n.props.aliases)) {
+        return (n.props.aliases as string[]).some(alias =>
+          this.normalizeEntityName(alias) === normalized ||
+          this.normalizeEntityName(alias).includes(normalized) ||
+          normalized.includes(this.normalizeEntityName(alias))
+        );
+      }
+
+      return false;
+    });
+
+    return match;
+  }
+
+  /**
+   * Normalize entity name for matching
+   */
+  private normalizeEntityName(name: string): string {
+    return name
+      .toLowerCase()
+      .trim()
+      .replace(/[^\w\s-]/g, ' ')  // Replace special chars with space
+      .replace(/\s+/g, ' ')        // Collapse multiple spaces
+      .trim();
+  }
 
   validateStructure(): { valid: boolean; errors: string[]; warnings: string[] } {
     const errors: string[] = [];
@@ -373,12 +371,12 @@ private normalizeEntityName(name: string): string {
     temporal: TemporalProperties
   ): NodeId {
     const allProps = { ...props, ...temporal };
-    
+
     const validation = this.validator.validateTemporalProperties(allProps, type);
     if (!validation.valid) {
       throw new Error(`Temporal validation failed: ${validation.errors.join('; ')}`);
     }
-    
+
     return this.addEntity(type, allProps);
   }
 
@@ -390,12 +388,12 @@ private normalizeEntityName(name: string): string {
     temporal: TemporalProperties
   ): EdgeId {
     const allProps = { ...props, ...temporal };
-    
+
     const validation = this.validator.validateTemporalProperties(allProps, relationType);
     if (!validation.valid) {
       throw new Error(`Temporal validation failed: ${validation.errors.join('; ')}`);
     }
-    
+
     return this.addRelationship(relationType, fromId, toId, allProps);
   }
 
@@ -403,24 +401,24 @@ private normalizeEntityName(name: string): string {
     const snapshot = this.toJSON();
     return snapshot.nodes.filter(node => {
       const props = node.props;
-      
+
       if (!('timestamp' in props) && !('startDate' in props)) {
         return true;
       }
-      
+
       if ('timestamp' in props) {
         return (props.timestamp as number) <= timestamp;
       }
-      
+
       if ('startDate' in props) {
         const start = new Date(props.startDate as string).getTime();
-        const end = 'endDate' in props 
+        const end = 'endDate' in props
           ? new Date(props.endDate as string).getTime()
           : Date.now();
-        
+
         return timestamp >= start && timestamp <= end;
       }
-      
+
       return false;
     });
   }
@@ -430,22 +428,22 @@ private normalizeEntityName(name: string): string {
     return snapshot.nodes
       .filter(node => {
         if (entityType && node.label !== entityType) return false;
-        
+
         const props = node.props;
-        
+
         if ('timestamp' in props) {
           return (props.timestamp as number) < timestamp;
         }
-        
+
         if ('startDate' in props) {
           const start = new Date(props.startDate as string).getTime();
           return start < timestamp;
         }
-        
+
         return false;
       })
       .sort((a, b) => {
-        const timeA = 'timestamp' in a.props 
+        const timeA = 'timestamp' in a.props
           ? (a.props.timestamp as number)
           : new Date(a.props.startDate as string).getTime();
         const timeB = 'timestamp' in b.props
@@ -460,18 +458,18 @@ private normalizeEntityName(name: string): string {
     return snapshot.nodes
       .filter(node => {
         if (entityType && node.label !== entityType) return false;
-        
+
         const props = node.props;
-        
+
         if ('timestamp' in props) {
           return (props.timestamp as number) > timestamp;
         }
-        
+
         if ('startDate' in props) {
           const start = new Date(props.startDate as string).getTime();
           return start > timestamp;
         }
-        
+
         return false;
       })
       .sort((a, b) => {
@@ -494,10 +492,10 @@ private normalizeEntityName(name: string): string {
     return snapshot.nodes
       .filter(node => {
         if (entityType && node.label !== entityType) return false;
-        
+
         const props = node.props;
         let nodeTime: number;
-        
+
         if ('timestamp' in props) {
           nodeTime = props.timestamp as number;
         } else if ('startDate' in props) {
@@ -505,7 +503,7 @@ private normalizeEntityName(name: string): string {
         } else {
           return false;
         }
-        
+
         return nodeTime >= startTime && nodeTime <= endTime;
       })
       .map(node => ({
@@ -523,23 +521,23 @@ private normalizeEntityName(name: string): string {
   ): { isCausal: boolean; timeDiff?: number } {
     const nodeA = this.getNode(eventAId);
     const nodeB = this.getNode(eventBId);
-    
+
     if (!nodeA || !nodeB) {
       return { isCausal: false };
     }
-    
+
     const timeA = 'timestamp' in nodeA.props
       ? (nodeA.props.timestamp as number)
       : ('startDate' in nodeA.props ? new Date(nodeA.props.startDate as string).getTime() : null);
-      
+
     const timeB = 'timestamp' in nodeB.props
       ? (nodeB.props.timestamp as number)
       : ('startDate' in nodeB.props ? new Date(nodeB.props.startDate as string).getTime() : null);
-    
+
     if (timeA === null || timeB === null) {
       return { isCausal: false };
     }
-    
+
     return {
       isCausal: timeA < timeB,
       timeDiff: timeB - timeA

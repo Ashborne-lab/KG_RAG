@@ -118,5 +118,41 @@
       "toTypes": ["Symptom"],
       "supportsTemporal": true
     }
+  ],
+  "extractionExamples": [
+    {
+      "text": "The BRCA1 gene encodes a tumor suppressor protein. Mutations in BRCA1 cause breast cancer.",
+      "output": [
+        { "text": "BRCA1", "type": "Gene", "properties": { "name": "BRCA1", "function": "tumor suppressor" } },
+        { "text": "BRCA1 protein", "type": "Protein", "properties": { "name": "BRCA1 protein", "function": "tumor suppression" } },
+        { "text": "breast cancer", "type": "Disease", "properties": { "name": "breast cancer" } }
+      ]
+    },
+    {
+      "text": "Olaparib treats ovarian cancer. Side effects include fatigue and nausea.",
+      "output": [
+        { "text": "Olaparib", "type": "Drug", "properties": { "name": "Olaparib" } },
+        { "text": "ovarian cancer", "type": "Disease", "properties": { "name": "ovarian cancer" } },
+        { "text": "fatigue", "type": "Symptom", "properties": { "name": "fatigue" } },
+        { "text": "nausea", "type": "Symptom", "properties": { "name": "nausea" } }
+      ]
+    }
+  ],
+  "relationExtractionExamples": [
+    {
+      "text": "The BRCA1 gene encodes a tumor suppressor protein. Mutations in BRCA1 cause breast cancer.",
+      "output": [
+        { "source": "BRCA1", "sourceType": "Gene", "relationship": "encodes", "target": "BRCA1 protein", "targetType": "Protein", "confidence": 0.95 },
+        { "source": "BRCA1", "sourceType": "Gene", "relationship": "causes", "target": "breast cancer", "targetType": "Disease", "confidence": 0.95 }
+      ]
+    },
+    {
+      "text": "Olaparib treats ovarian cancer. Side effects include fatigue and nausea.",
+      "output": [
+        { "source": "Olaparib", "sourceType": "Drug", "relationship": "treats", "target": "ovarian cancer", "targetType": "Disease", "confidence": 0.95 },
+        { "source": "Olaparib", "sourceType": "Drug", "relationship": "causes", "target": "fatigue", "targetType": "Symptom", "confidence": 0.85 },
+        { "source": "Olaparib", "sourceType": "Drug", "relationship": "causes", "target": "nausea", "targetType": "Symptom", "confidence": 0.85 }
+      ]
+    }
   ]
 }

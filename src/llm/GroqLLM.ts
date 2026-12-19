@@ -15,7 +15,7 @@ export class GroqLLM implements LLM {
   private cache: LLMCache;
   private model: string;
 
-  constructor(apiKeys: string[], model: string = 'llama-3.1-8b-instant') {
+  constructor(apiKeys: string[], model: string = 'qwen/qwen3.6-27b') {
     if (!apiKeys || apiKeys.length === 0) {
       throw new Error('At least one GROQ_API_KEY is required');
     }
@@ -61,9 +61,33 @@ export class GroqLLM implements LLM {
 
       const completion = await client.chat.completions.create(requestOptions);
 
-      const content = completion.choices[0]?.message?.content;
+      const message = completion.choices[0]?.message;
+      // Reasoning models put the answer in content and thinking in reasoning.
+      // Only fall back to reasoning if content is truly empty.
+      let content = message?.content;
+      if (!content && (message as any)?.reasoning) {
+        // The model exhausted tokens on reasoning — try to extract JSON from it
+        const reasoning = (message as any).reasoning;
+        const jsonMatch = reasoning.match(/\{[\s\S]*"relationships"\s*:\s*\[/);
+        if (jsonMatch) {
+          const startIdx = reasoning.indexOf(jsonMatch[0]);
+          const fromStart = reasoning.substring(startIdx);
+          const lastBrace = fromStart.lastIndexOf('}');
+          content = lastBrace !== -1 ? fromStart.substring(0, lastBrace + 1) : reasoning;
+        } else {
+          content = reasoning;
+        }
+      }
       if (!content) {
         throw new Error('No content in response');
+      }
+
+      // Strip <think>...</think> tags (Qwen models wrap reasoning in these)
+      content = content.replace(/<think>[\s\S]*?<\/think>/g, '').trim();
+      // If think tag was never closed (model ran out of tokens mid-thinking), 
+      // strip everything from <think> onwards and try what's before it
+      if (content.includes('<think>')) {
+        content = content.substring(0, content.indexOf('<think>')).trim();
       }
 
       return {

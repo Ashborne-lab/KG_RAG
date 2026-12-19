@@ -71,7 +71,7 @@ export class KGPopulator {
   private kg: GenericKG;
   private schema: Schema;
   private entityIdMap: Map<string, string>;
-  
+
   private groqClients: Groq[];
   private currentClientIndex: number = 0;
   private apiKeys: string[];
@@ -87,14 +87,14 @@ export class KGPopulator {
 
     this.apiKeys = apiKey.split(',').map(k => k.trim()).filter(k => k.length > 0);
     this.groqClients = this.apiKeys.map(key => new Groq({ apiKey: key }));
-    console.log(`🔌 Initialized ${this.groqClients.length} Groq clients for heavy rotation.`);
+    console.log(` Initialized ${this.groqClients.length} Groq clients for heavy rotation.`);
 
     if (customEntityExtractor) {
       this.entityExtractor = customEntityExtractor;
-      console.log('🔧 Using custom entity extractor (RegexEntityExtractor)');
+      console.log(' Using custom entity extractor (RegexEntityExtractor)');
     } else {
       this.entityExtractor = new EntityExtractor(this.apiKeys, schema);
-      console.log('🔧 Using default EntityExtractor');
+      console.log(' Using default EntityExtractor');
     }
 
     this.relationshipExtractor = new RelationshipExtractor(this.apiKeys, schema);
@@ -117,10 +117,11 @@ export class KGPopulator {
       processedText = text.substring(0, MAX_CHARS);
     }
 
-    console.log('📊 Extracting entities...');
+    console.log(' Extracting entities...');
     const entities = await this.entityExtractor.extractWithProperties(processedText);
 
-    console.log('🔗 Extracting relationships...');
+
+    console.log(' Extracting relationships...');
     const relationships = await this.relationshipExtractor.extract(text);
 
     const stats: PopulationStats = {
@@ -135,7 +136,7 @@ export class KGPopulator {
       processingTime: 0
     };
 
-    console.log('➕ Adding entities to KG...');
+    console.log('Adding entities to KG...');
     for (const entity of entities) {
       const nodeId = this.addEntityToKG(entity);
 
@@ -143,14 +144,14 @@ export class KGPopulator {
         stats.addedEntities++;
         stats.byType[entity.type] = (stats.byType[entity.type] || 0) + 1;
         this.entityIdMap.set(this.normalizeLookupName(entity.text), nodeId);
-        console.log(`   ✅ Added: ${entity.text} (${entity.type})`);
+        console.log(`    Added: ${entity.text} (${entity.type})`);
       } else {
         stats.skippedEntities++;
-        console.log(`   ⏭️  Skipped: ${entity.text} (${entity.type})`);
+        console.log(`    Skipped: ${entity.text} (${entity.type})`);
       }
     }
 
-    console.log('🔗 Adding relationships to KG...');
+    console.log(' Adding relationships to KG...');
     for (const rel of relationships) {
       const added = this.addRelationshipToKG(rel);
 
@@ -183,22 +184,22 @@ export class KGPopulator {
       ...options
     };
 
-    console.log('🚀 Enhanced KG Population Started...');
+    console.log(' Enhanced KG Population Started...');
     console.log(`   Options: ${JSON.stringify(defaultOptions, null, 2)}`);
 
     const chunks = defaultOptions.useChunking
       ? await this.segmentText(text, defaultOptions.chunkSize, defaultOptions.chunkOverlap)
       : [{ text, index: 0 }];
 
-    console.log(`📄 Created ${chunks.length} chunks`);
+    console.log(` Created ${chunks.length} chunks`);
 
     const enrichedChunks = defaultOptions.useContextualEnrichment
       ? await this.enrichChunksWithContext(chunks, defaultOptions.maxContextWindow)
       : chunks.map(c => ({ ...c, summary: c.text, context: { adjacentSummaries: [], position: c.index, totalChunks: chunks.length } }));
 
-    console.log('✨ Chunks enriched with contextual summaries');
+    console.log(' Chunks enriched with contextual summaries');
 
-    console.log('📊 Extracting entities from enriched context...');
+    console.log(' Extracting entities from enriched context...');
     const allEntities: ExtractedEntity[] = [];
 
     for (const chunk of enrichedChunks) {
@@ -213,7 +214,7 @@ export class KGPopulator {
       }
     }
 
-    console.log('🔗 Extracting scored relationships...');
+    console.log(' Extracting scored relationships...');
     const relationships = defaultOptions.useRelationshipScoring
       ? await this.extractScoredRelationships(allEntities, enrichedChunks, defaultOptions.minRelationshipStrength)
       : await this.relationshipExtractor.extract(text);
@@ -230,7 +231,7 @@ export class KGPopulator {
       processingTime: 0
     };
 
-    console.log('➕ Adding entities to KG...');
+    console.log(' Adding entities to KG...');
     for (const entity of allEntities) {
       const nodeId = this.addEntityToKG(entity);
 
@@ -238,18 +239,18 @@ export class KGPopulator {
         stats.addedEntities++;
         stats.byType[entity.type] = (stats.byType[entity.type] || 0) + 1;
         this.entityIdMap.set(this.normalizeLookupName(entity.text), nodeId);
-        console.log(`   ✅ Added: ${entity.text} (${entity.type})`);
+        console.log(`    Added: ${entity.text} (${entity.type})`);
       } else {
         stats.skippedEntities++;
       }
     }
 
     if (defaultOptions.useContextualConvolution && stats.addedEntities > 0) {
-      console.log('🔄 Performing contextual convolution...');
+      console.log(' Performing contextual convolution...');
       await this.performContextualConvolution(allEntities, relationships as ScoredRelationship[]);
     }
 
-    console.log('🔗 Adding relationships to KG...');
+    console.log(' Adding relationships to KG...');
     for (const rel of relationships) {
       const added = this.addRelationshipToKG(rel);
 
@@ -262,7 +263,7 @@ export class KGPopulator {
     }
 
     stats.processingTime = (Date.now() - startTime) / 1000;
-    console.log(`✅ Enhanced population completed in ${stats.processingTime.toFixed(2)}s`);
+    console.log(` Enhanced population completed in ${stats.processingTime.toFixed(2)}s`);
 
     return stats;
   }
@@ -356,14 +357,14 @@ Just provide the factual summary content.`
             content: `Context: ${contextInfo}\n\nText to summarize:\n${text}`
           }
         ],
-        model: 'llama-3.1-8b-instant',
+        model: 'qwen/qwen3.6-27b',
         temperature: 0.2,
         max_tokens: 512
       });
 
       return response.choices[0]?.message?.content || text.substring(0, 500);
     } catch (error) {
-      console.warn('⚠️  Summary generation failed, using original text:', error);
+      console.warn('  Summary generation failed, using original text:', error);
       return text.substring(0, 500);
     }
   }
@@ -375,12 +376,12 @@ Just provide the factual summary content.`
   ): Promise<ScoredRelationship[]> {
     const relationships: ScoredRelationship[] = [];
     const pairs = this.generateCandidatePairs(entities, chunks);
-    
-    const batchSize = 5; 
-    
+
+    const batchSize = 5;
+
     for (let i = 0; i < pairs.length; i += batchSize) {
       const batch = pairs.slice(i, i + batchSize);
-      
+
       const results = await Promise.all(
         batch.map(pair => this.scoreRelationshipWithRetry(pair))
       );
@@ -390,9 +391,9 @@ Just provide the factual summary content.`
       );
 
       console.log(`   Processed ${Math.min(i + batchSize, pairs.length)}/${pairs.length} pairs`);
-      
+
       if (i + batchSize < pairs.length) {
-        await this.delay(100); 
+        await this.delay(100);
       }
     }
 
@@ -459,7 +460,7 @@ Just provide the factual summary content.`
     attempt: number = 0
   ): Promise<ScoredRelationship | null> {
     const maxAttempts = 3;
-    const maxBackoff = 8000; 
+    const maxBackoff = 8000;
 
     try {
       return await this.scoreRelationship(pair);
@@ -468,13 +469,13 @@ Just provide the factual summary content.`
         const retryAfter = error.headers?.['retry-after'];
         const backoffMs = retryAfter ? parseInt(retryAfter) * 1000 : Math.min(1000 * Math.pow(2, attempt), maxBackoff);
 
-        console.warn(`⚠️  Rate limited, retrying in ${backoffMs}ms (attempt ${attempt + 1}/${maxAttempts})`);
+        console.warn(`  Rate limited, retrying in ${backoffMs}ms (attempt ${attempt + 1}/${maxAttempts})`);
         await this.delay(backoffMs);
 
         return this.scoreRelationshipWithRetry(pair, attempt + 1);
       }
 
-      console.error(`❌ Relationship scoring failed for ${pair.entity1.text} -> ${pair.entity2.text}: ${error.message}`);
+      console.error(` Relationship scoring failed for ${pair.entity1.text} -> ${pair.entity2.text}: ${error.message}`);
       return null;
     }
   }
@@ -504,7 +505,7 @@ Entity 2: ${pair.entity2.text}
 Context: ${pair.sharedContext.substring(0, 500)}`
           }
         ],
-        model: 'llama-3.1-8b-instant',
+        model: 'qwen/qwen3.6-27b',
         temperature: 0.1,
         response_format: { type: 'json_object' }
       });
@@ -590,7 +591,7 @@ Neighbors and relationships:
 ${neighbors.slice(0, 5).map(n => `- ${n.relation.relationship} → ${n.entity.text} (${n.entity.type})`).join('\n')}`
             }
           ],
-          model: 'llama-3.1-8b-instant',
+          model: 'qwen/qwen3.6-27b',
           temperature: 0.4,
           max_tokens: 300
         });
@@ -711,19 +712,19 @@ ${neighbors.slice(0, 5).map(n => `- ${n.relation.relationship} → ${n.entity.te
       if (error.message.includes('already exists')) {
         return this.findNodeIdByName(entity.text);
       }
-      console.error(`   ❌ Failed: ${entity.text.substring(0, 50)} (${entity.type}) - ${error.message}`);
+      console.error(`   Failed: ${entity.text.substring(0, 50)} (${entity.type}) - ${error.message}`);
       return null;
     }
   }
 
-  // --- CRITICAL FIX IN ADD RELATIONSHIP ---
+
   private addRelationshipToKG(rel: ExtractedRelationship): boolean {
     try {
       const sourceId = this.findNodeIdByName(rel.source);
       const targetId = this.findNodeIdByName(rel.target);
 
       if (!sourceId || !targetId) {
-        // console.warn(`   Skipping relation: Entity missing`);
+        console.warn(`   Skipping relation: Entity missing — source: "${rel.source}"${sourceId ? '✓' : '✗'}, target: "${rel.target}"${targetId ? '✓' : '✗'}`);
         return false;
       }
 
@@ -749,31 +750,31 @@ ${neighbors.slice(0, 5).map(n => `- ${n.relation.relationship} → ${n.entity.te
             ...rel.properties
           }
         );
-        console.log(`     ✅ ${rel.source} --[${rel.relationship}]--> ${rel.target}`);
+        console.log(`      ${rel.source} --[${rel.relationship}]--> ${rel.target}`);
         return true;
 
       } catch (innerError: any) {
         // 2. Fallback: If "Invalid relation" or similar error, use 'related_to'
         if (innerError.message.includes('Invalid relation') || innerError.message.includes('not allowed')) {
-             console.log(`     ⚠️  Remapping '${rel.relationship}' to 'related_to' for ${rel.source} -> ${rel.target}`);
-             
-             this.kg.addRelationship(
-              'related_to',
-              sourceId,
-              targetId,
-              {
-                confidence: rel.confidence || 0.8,
-                original_type: rel.relationship, // Keep original type in props
-                ...rel.properties
-              }
-            );
-            return true;
+          console.log(`       Remapping '${rel.relationship}' to 'related_to' for ${rel.source} -> ${rel.target}`);
+
+          this.kg.addRelationship(
+            'related_to',
+            sourceId,
+            targetId,
+            {
+              confidence: rel.confidence || 0.8,
+              original_type: rel.relationship, // Keep original type in props
+              ...rel.properties
+            }
+          );
+          return true;
         }
         throw innerError;
       }
 
     } catch (error: any) {
-      console.error(`❌ Error adding relationship: ${error.message}`);
+      console.error(` Error adding relationship: ${error.message}`);
       return false;
     }
   }
@@ -812,17 +813,14 @@ ${neighbors.slice(0, 5).map(n => `- ${n.relation.relationship} → ${n.entity.te
       }
     }
 
-    if (normalizedName.length > 5) {
+    if (normalizedName.length > 3) {
       for (const node of snapshot.nodes) {
         const nodeName = this.normalizeLookupName(String(node.props.name || node.props.text || ''));
 
-        if (nodeName.length < 5) continue;
+        if (nodeName.length < 3) continue;
 
-        const longer = Math.max(nodeName.length, normalizedName.length);
-        const shorter = Math.min(nodeName.length, normalizedName.length);
-        const ratio = shorter / longer;
-
-        if (ratio > 0.7 && (nodeName.includes(normalizedName) || normalizedName.includes(nodeName))) {
+        // Accept if one name fully contains the other (e.g., "Shivam" in "Shivam Kumar")
+        if (nodeName.includes(normalizedName) || normalizedName.includes(nodeName)) {
           this.entityIdMap.set(normalizedLookup, node.id);
           return node.id;
         }

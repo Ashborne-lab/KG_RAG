@@ -3,15 +3,15 @@
 
 // A schema defines: 1. What entity types exist
 //                   2. What relationship types are valid
-//                   3. Temporal properties (NEW!)
+//                   3. Temporal properties 
 
 
 export interface EntityType {
   name: string;
   requiredProps?: string[];
   optionalProps?: string[];
-  
-  supportsTemporal?: boolean; 
+
+  supportsTemporal?: boolean;
 }
 
 
@@ -20,12 +20,12 @@ export interface RelationType {
   fromTypes: string[];
   toTypes: string[];
   bidirectional?: boolean;
- 
+
   supportsTemporal?: boolean;
 }
-export interface ExtractionExample{
-  text:string;
-  output:any[];
+export interface ExtractionExample {
+  text: string;
+  output: any[];
 }
 
 export interface Schema {
@@ -35,7 +35,7 @@ export interface Schema {
   entityTypes: EntityType[];
   relationTypes: RelationType[];
   validationRules?: string;
- extractionExamples?: ExtractionExample[];
+  extractionExamples?: ExtractionExample[];
   temporalConfig?: {
     enabled: boolean;
     timeFormat?: 'timestamp' | 'date' | 'datetime'; // Unix timestamp, YYYY-MM-DD, or ISO datetime
@@ -56,14 +56,14 @@ export interface ValidationResult {
 export interface TemporalProperties {
   timestamp?: number; // Unix timestamp (milliseconds since epoch)
   startDate?: string; // ISO date string or YYYY-MM-DD
-  endDate?: string; 
+  endDate?: string;
   duration?: number; // Duration in milliseconds
 }
 
 
 export class SchemaValidator {
   private schema: Schema;
-  
+
   constructor(schema: Schema) {
     this.schema = schema;
   }
@@ -80,7 +80,7 @@ export class SchemaValidator {
     toEntityType: string
   ): ValidationResult {
     const relation = this.schema.relationTypes.find(rt => rt.name === relationType);
-    
+
     if (!relation) {
       return {
         valid: false,
@@ -88,7 +88,7 @@ export class SchemaValidator {
         warnings: []
       };
     }
-    
+
     const fromValid = relation.fromTypes.includes(fromEntityType);
     const toValid = relation.toTypes.includes(toEntityType);
 
@@ -109,7 +109,7 @@ export class SchemaValidator {
   }
 
 
- 
+
   validateTemporalProperties(
     props: Record<string, unknown>,
     entityOrRelationType: string
@@ -123,35 +123,35 @@ export class SchemaValidator {
     }
 
 
-   
+
     if ('timestamp' in props) {
       const timestamp = props.timestamp as number;
       if (typeof timestamp !== 'number' || timestamp < 0) {
         errors.push(`Invalid timestamp: ${timestamp}`);
       }
-      
-      
+
+
       if (!this.schema.temporalConfig?.allowFuture && timestamp > Date.now()) {
         warnings.push(`Future timestamp detected: ${new Date(timestamp).toISOString()}`);
       }
     }
 
 
-    
+
     if ('startDate' in props && 'endDate' in props) {
       const start = new Date(props.startDate as string);
       const end = new Date(props.endDate as string);
-      
+
       if (start > end) {
         errors.push(`Start date ${props.startDate} is after end date ${props.endDate}`);
       }
     }
 
 
-    return { 
-      valid: errors.length === 0, 
-      errors, 
-      warnings 
+    return {
+      valid: errors.length === 0,
+      errors,
+      warnings
     };
   }
 

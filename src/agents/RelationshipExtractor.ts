@@ -17,7 +17,7 @@ export class RelationshipExtractor {
 
   constructor(apiKeys: string | string[], schema: Schema) {
     const keyArray = typeof apiKeys === 'string' ? [apiKeys] : apiKeys;
-    this.llm = new GroqLLM(keyArray, 'llama-3.1-8b-instant');
+    this.llm = new GroqLLM(keyArray, 'qwen/qwen3.6-27b');
     this.schema = schema;
   }
 
@@ -53,19 +53,31 @@ export class RelationshipExtractor {
       cleaned = cleaned.replace(/```json\s*/g, '');
       cleaned = cleaned.replace(/```\s*/g, '');
 
-      // Extract JSON object
-      const openBrace = cleaned.indexOf('{');
-      const lastBrace = cleaned.lastIndexOf('}');
-      
-      if (openBrace === -1 || lastBrace === -1) {
-        if (cleaned.trim().startsWith('[')) {
-           cleaned = `{ "relationships": ${cleaned} }`;
-        } else {
-           // Fallback: Empty response
-           return []; 
+      // Try to find JSON with "relationships" key anywhere in the response
+      // (LLM sometimes outputs reasoning text before/after the JSON)
+      const relMatch = cleaned.match(/\{[\s\S]*"relationships"\s*:\s*\[/); 
+      if (relMatch) {
+        const startIdx = cleaned.indexOf(relMatch[0]);
+        // Find the matching closing brace from this position
+        const fromStart = cleaned.substring(startIdx);
+        const lastBrace = fromStart.lastIndexOf('}');
+        if (lastBrace !== -1) {
+          cleaned = fromStart.substring(0, lastBrace + 1);
         }
       } else {
-        cleaned = cleaned.substring(openBrace, lastBrace + 1);
+        // Fallback: try basic brace extraction
+        const openBrace = cleaned.indexOf('{');
+        const lastBrace = cleaned.lastIndexOf('}');
+        
+        if (openBrace === -1 || lastBrace === -1) {
+          if (cleaned.trim().startsWith('[')) {
+             cleaned = `{ "relationships": ${cleaned} }`;
+          } else {
+             return []; 
+          }
+        } else {
+          cleaned = cleaned.substring(openBrace, lastBrace + 1);
+        }
       }
 
       const parsed = this.repairJsonObject(cleaned);
@@ -90,10 +102,11 @@ export class RelationshipExtractor {
     }).join('\n');
 
     let examplesSection = "";
-    if (this.schema.extractionExamples && this.schema.extractionExamples.length > 0) {
+    const relExamples = (this.schema as any).relationExtractionExamples || this.schema.extractionExamples;
+    if (relExamples && relExamples.length > 0) {
       examplesSection = `
 FEW-SHOT EXAMPLES:
-${this.schema.extractionExamples.map((ex, i) => `
+${relExamples.map((ex: any, i: number) => `
 Example ${i + 1}:
 Input: "${ex.text}"
 Output:
@@ -143,6 +156,7 @@ ${parentContext}
       : '';
 
     return `Extract ALL relationships from the text below.
+IMPORTANT: Respond with ONLY the JSON object. Do NOT include any reasoning, explanation, or thinking. Start your response with { and end with }.
 
 ${contextSection}CURRENT TEXT:
 ${text}`;

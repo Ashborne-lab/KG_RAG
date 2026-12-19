@@ -9,42 +9,41 @@ import { KGPopulator } from '../agents/KGPopulator.js';
 
 const program = new Command();
 
+const SCHEMA_NAME = process.env.SCHEMA || 'medical';
+
 program
   .name('kg-ingest')
   .description('Ingest documents into the knowledge graph')
-  .version('1.0.0')
-  .option('-s, --schema <name>', 'Schema to use', 'medical');
+  .version('1.0.0');
 
-program.command('text <content>')
+program.command('text <content...>')
   .description('Ingest text directly')
-  .action(async (content: string) => {
-    const options = program.opts();
-    await ingestText(content, options.schema);
+  .action(async (contentParts: string[]) => {
+    const content = contentParts.join(' ');
+    await ingestText(content, SCHEMA_NAME);
   });
 
 program.command('file <path>')
   .description('Ingest from a file')
   .action(async (path: string) => {
-    const options = program.opts();
-    await ingestFile(path, options.schema);
+    await ingestFile(path, SCHEMA_NAME);
   });
 
 program.command('dir <path>')
   .description('Ingest all files from directory')
   .option('-r, --recursive', 'Process subdirectories')
   .action(async (path: string, cmdOptions: any) => {
-    const options = program.opts();
-    await ingestDirectory(path, options.schema, cmdOptions.recursive);
+    await ingestDirectory(path, SCHEMA_NAME, cmdOptions.recursive);
   });
 
 program.command('stats')
   .description('Show graph statistics')
   .action(async () => {
-    const options = program.opts();
-    await showStats(options.schema);
+    await showStats(SCHEMA_NAME);
   });
 
 async function initializeKG(schemaName: string) {
+  console.log(chalk.gray(`Schema: ${schemaName}`));
   const apiKey = process.env.GROQ_API_KEY;
   if (!apiKey) {
     console.error(chalk.red('Error: GROQ_API_KEY not found'));

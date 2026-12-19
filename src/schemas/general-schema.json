@@ -1,0 +1,213 @@
+{
+  "domain": "general",
+  "version": "1.0",
+  "description": "General-purpose Knowledge Graph Schema — works for any domain",
+  "temporalConfig": {
+    "enabled": true,
+    "timeFormat": "timestamp",
+    "allowFuture": true
+  },
+  "entityTypes": [
+    {
+      "name": "Person",
+      "requiredProps": ["name"],
+      "optionalProps": ["age", "occupation", "nationality", "description"],
+      "supportsTemporal": true
+    },
+    {
+      "name": "Organization",
+      "requiredProps": ["name"],
+      "optionalProps": ["type", "location", "founded", "description"],
+      "supportsTemporal": true
+    },
+    {
+      "name": "Place",
+      "requiredProps": ["name"],
+      "optionalProps": ["country", "type", "population", "description"],
+      "supportsTemporal": false
+    },
+    {
+      "name": "Location",
+      "requiredProps": ["name"],
+      "optionalProps": ["country", "type", "description"],
+      "supportsTemporal": false
+    },
+    {
+      "name": "Event",
+      "requiredProps": ["name"],
+      "optionalProps": ["date", "location", "description"],
+      "supportsTemporal": true
+    },
+    {
+      "name": "Concept",
+      "requiredProps": ["name"],
+      "optionalProps": ["category", "description"],
+      "supportsTemporal": false
+    },
+    {
+      "name": "Product",
+      "requiredProps": ["name"],
+      "optionalProps": ["type", "manufacturer", "description"],
+      "supportsTemporal": false
+    },
+    {
+      "name": "Technology",
+      "requiredProps": ["name"],
+      "optionalProps": ["type", "creator", "description"],
+      "supportsTemporal": false
+    },
+    {
+      "name": "Occupation",
+      "requiredProps": ["name"],
+      "optionalProps": ["field", "description"],
+      "supportsTemporal": false
+    },
+    {
+      "name": "Skill",
+      "requiredProps": ["name"],
+      "optionalProps": ["category", "level"],
+      "supportsTemporal": false
+    },
+    {
+      "name": "Fact",
+      "requiredProps": ["text"],
+      "optionalProps": ["source", "confidence"],
+      "supportsTemporal": false
+    }
+  ],
+  "relationTypes": [
+    {
+      "name": "works_at",
+      "fromTypes": ["Person"],
+      "toTypes": ["Organization"],
+      "supportsTemporal": true
+    },
+    {
+      "name": "studies_at",
+      "fromTypes": ["Person"],
+      "toTypes": ["Organization"],
+      "supportsTemporal": true
+    },
+    {
+      "name": "is",
+      "fromTypes": ["Person", "Organization", "Place", "Product", "Technology"],
+      "toTypes": ["Concept", "Occupation", "Skill", "Fact", "Location", "Place"],
+      "supportsTemporal": false
+    },
+    {
+      "name": "has",
+      "fromTypes": ["Person", "Organization", "Place", "Product"],
+      "toTypes": ["Concept", "Skill", "Occupation", "Fact", "Technology"],
+      "supportsTemporal": false
+    },
+    {
+      "name": "located_in",
+      "fromTypes": ["Person", "Organization", "Place", "Location", "Event"],
+      "toTypes": ["Place", "Location"],
+      "supportsTemporal": false
+    },
+    {
+      "name": "founded",
+      "fromTypes": ["Person"],
+      "toTypes": ["Organization"],
+      "supportsTemporal": true
+    },
+    {
+      "name": "created",
+      "fromTypes": ["Person", "Organization"],
+      "toTypes": ["Product", "Concept", "Event", "Technology"],
+      "supportsTemporal": true
+    },
+    {
+      "name": "built",
+      "fromTypes": ["Person", "Organization"],
+      "toTypes": ["Product", "Technology", "Concept"],
+      "supportsTemporal": true
+    },
+    {
+      "name": "uses",
+      "fromTypes": ["Person", "Organization", "Product", "Technology"],
+      "toTypes": ["Technology", "Product", "Concept", "Skill"],
+      "supportsTemporal": false
+    },
+    {
+      "name": "member_of",
+      "fromTypes": ["Person"],
+      "toTypes": ["Organization"],
+      "supportsTemporal": true
+    },
+    {
+      "name": "part_of",
+      "fromTypes": ["Organization", "Place", "Location", "Concept"],
+      "toTypes": ["Organization", "Place", "Location", "Concept"],
+      "supportsTemporal": false
+    },
+    {
+      "name": "knows",
+      "fromTypes": ["Person"],
+      "toTypes": ["Person"],
+      "supportsTemporal": false
+    },
+    {
+      "name": "participated_in",
+      "fromTypes": ["Person", "Organization"],
+      "toTypes": ["Event"],
+      "supportsTemporal": true
+    },
+    {
+      "name": "interviews",
+      "fromTypes": ["Person", "Organization"],
+      "toTypes": ["Person"],
+      "supportsTemporal": true
+    },
+    {
+      "name": "hired_by",
+      "fromTypes": ["Person"],
+      "toTypes": ["Organization"],
+      "supportsTemporal": true
+    },
+    {
+      "name": "related_to",
+      "fromTypes": ["Person", "Organization", "Place", "Location", "Event", "Concept", "Product", "Technology", "Occupation", "Skill", "Fact"],
+      "toTypes": ["Person", "Organization", "Place", "Location", "Event", "Concept", "Product", "Technology", "Occupation", "Skill", "Fact"],
+      "supportsTemporal": false
+    }
+  ],
+  "extractionExamples": [
+    {
+      "text": "Shivam is a 4th year student at Manipal University Jaipur",
+      "output": [
+        { "text": "Shivam", "type": "Person", "properties": { "name": "Shivam", "occupation": "student" } },
+        { "text": "Manipal University Jaipur", "type": "Organization", "properties": { "name": "Manipal University Jaipur", "type": "University" } }
+      ]
+    },
+    {
+      "text": "Elon Musk founded Tesla in 2003. Tesla is headquartered in Austin, Texas.",
+      "output": [
+        { "text": "Elon Musk", "type": "Person", "properties": { "name": "Elon Musk" } },
+        { "text": "Tesla", "type": "Organization", "properties": { "name": "Tesla", "type": "Company" } },
+        { "text": "Austin", "type": "Place", "properties": { "name": "Austin", "country": "United States" } },
+        { "text": "Texas", "type": "Place", "properties": { "name": "Texas", "country": "United States" } }
+      ]
+    }
+  ],
+  "relationExtractionExamples": [
+    {
+      "text": "Elon Musk founded Tesla in 2003. Tesla is headquartered in Austin, Texas.",
+      "output": [
+        { "source": "Elon Musk", "sourceType": "Person", "relationship": "founded", "target": "Tesla", "targetType": "Organization", "confidence": 0.98 },
+        { "source": "Tesla", "sourceType": "Organization", "relationship": "located_in", "target": "Austin", "targetType": "Place", "confidence": 0.95 },
+        { "source": "Austin", "sourceType": "Place", "relationship": "located_in", "target": "Texas", "targetType": "Place", "confidence": 0.95 }
+      ]
+    },
+    {
+      "text": "Shivam is a 4th year student at Manipal University Jaipur. He built a Knowledge Graph RAG system using TypeScript and Groq.",
+      "output": [
+        { "source": "Shivam", "sourceType": "Person", "relationship": "studies_at", "target": "Manipal University Jaipur", "targetType": "Organization", "confidence": 0.95 },
+        { "source": "Shivam", "sourceType": "Person", "relationship": "built", "target": "Knowledge Graph RAG system", "targetType": "Product", "confidence": 0.95 },
+        { "source": "Shivam", "sourceType": "Person", "relationship": "uses", "target": "TypeScript", "targetType": "Technology", "confidence": 0.90 },
+        { "source": "Shivam", "sourceType": "Person", "relationship": "uses", "target": "Groq", "targetType": "Technology", "confidence": 0.90 }
+      ]
+    }
+  ]
+}

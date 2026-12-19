@@ -56,10 +56,10 @@ export class HybridRetriever {
 
     // 1. Run Graph Retrieval (Now with Bridge Boosting)
     const graphResult = this.graphBasedRetrieval(seedNodeIds, opts);
-    
+
     // 2. Run Vector Retrieval
     const vectorResult = await this.vectorBasedRetrieval(query, opts);
-    
+
     // 3. Merge results
     const merged = this.mergeAndRank(graphResult, vectorResult, opts);
 
@@ -74,7 +74,7 @@ export class HybridRetriever {
     seedNodeIds: NodeId[],
     options: Required<HybridRetrievalOptions>
   ): { nodes: Node[]; edges: Edge[]; scores: Map<NodeId, number> } {
-    
+
     // Fetch broad subgraph
     const subgraph = this.graphEngine.subgraph(seedNodeIds, {
       depth: options.graphDepth,
@@ -84,67 +84,67 @@ export class HybridRetriever {
     // --- SUPER-NODE FILTERING ---
     const nodeDegrees = new Map<NodeId, number>();
     for (const edge of subgraph.edges) {
-        nodeDegrees.set(edge.from, (nodeDegrees.get(edge.from) || 0) + 1);
-        nodeDegrees.set(edge.to, (nodeDegrees.get(edge.to) || 0) + 1);
+      nodeDegrees.set(edge.from, (nodeDegrees.get(edge.from) || 0) + 1);
+      nodeDegrees.set(edge.to, (nodeDegrees.get(edge.to) || 0) + 1);
     }
 
-    // --- BRIDGE DETECTION (THE FIX) ---
+
     // We want to find nodes that connect multiple unique seed nodes.
     // These are "Intersection Points" and are critical for multi-hop QA.
     const seedReachable = new Map<NodeId, Set<NodeId>>(); // NodeID -> Set of SeedIDs that can reach it
-    
+
     // Initialize seeds
-    for(const seed of seedNodeIds) {
-        seedReachable.set(seed, new Set([seed]));
+    for (const seed of seedNodeIds) {
+      seedReachable.set(seed, new Set([seed]));
     }
 
-    // Propagate reachability (simplified 1-hop lookahead for speed)
-    for(const edge of subgraph.edges) {
-        const fromSeeds = seedReachable.get(edge.from);
-        const toSeeds = seedReachable.get(edge.to);
 
-        if(fromSeeds && seedNodeIds.includes(edge.from)) {
-            if(!seedReachable.has(edge.to)) seedReachable.set(edge.to, new Set());
-            fromSeeds.forEach(s => seedReachable.get(edge.to)!.add(s));
-        }
-        if(toSeeds && seedNodeIds.includes(edge.to)) {
-            if(!seedReachable.has(edge.from)) seedReachable.set(edge.from, new Set());
-            toSeeds.forEach(s => seedReachable.get(edge.from)!.add(s));
-        }
+    for (const edge of subgraph.edges) {
+      const fromSeeds = seedReachable.get(edge.from);
+      const toSeeds = seedReachable.get(edge.to);
+
+      if (fromSeeds && seedNodeIds.includes(edge.from)) {
+        if (!seedReachable.has(edge.to)) seedReachable.set(edge.to, new Set());
+        fromSeeds.forEach(s => seedReachable.get(edge.to)!.add(s));
+      }
+      if (toSeeds && seedNodeIds.includes(edge.to)) {
+        if (!seedReachable.has(edge.from)) seedReachable.set(edge.from, new Set());
+        toSeeds.forEach(s => seedReachable.get(edge.from)!.add(s));
+      }
     }
 
     const validNodeIds = new Set<NodeId>();
     const filteredNodes: Node[] = [];
 
     for (const node of subgraph.nodes) {
-        const degree = nodeDegrees.get(node.id) || 0;
-        
-        // Filter Supernodes (unless they are seeds)
-        if (degree > options.superNodeThreshold && !seedNodeIds.includes(node.id)) {
-            continue; 
-        }
+      const degree = nodeDegrees.get(node.id) || 0;
 
-        validNodeIds.add(node.id);
-        filteredNodes.push(node);
+      // Filter Supernodes (unless they are seeds)
+      if (degree > options.superNodeThreshold && !seedNodeIds.includes(node.id)) {
+        continue;
+      }
+
+      validNodeIds.add(node.id);
+      filteredNodes.push(node);
     }
 
     const filteredEdges = subgraph.edges.filter(
-        edge => validNodeIds.has(edge.from) && validNodeIds.has(edge.to)
+      edge => validNodeIds.has(edge.from) && validNodeIds.has(edge.to)
     );
 
     // --- SCORING ---
     const scores = new Map<NodeId, number>();
-    
+
     // BFS for basic distance scoring
-    const queue: Array<{ nodeId: NodeId; distance: number }> = 
+    const queue: Array<{ nodeId: NodeId; distance: number }> =
       seedNodeIds.filter(id => validNodeIds.has(id)).map(id => ({ nodeId: id, distance: 0 }));
-    
+
     const visited = new Set<NodeId>(seedNodeIds);
     seedNodeIds.forEach(id => scores.set(id, 1.0));
 
     while (queue.length > 0) {
       const current = queue.shift()!;
-      
+
       // Find neighbors
       const neighbors = filteredEdges
         .filter(e => e.from === current.nodeId || e.to === current.nodeId)
@@ -153,19 +153,19 @@ export class HybridRetriever {
       for (const neighborId of neighbors) {
         if (!visited.has(neighborId) && validNodeIds.has(neighborId)) {
           visited.add(neighborId);
-          
+
           let score = 1.0 / (current.distance + 2); // Decay by distance
 
           // BRIDGE BOOST: If this node connects multiple seeds, Boost it!
           const reachingSeeds = seedReachable.get(neighborId);
-          if(reachingSeeds && reachingSeeds.size > 1) {
-             // 1.5x boost ensures it ranks higher than generic 1-hop neighbors
-             score = score * 1.5; 
-            //  console.log(` 🌉 Bridge Node Detected: ${neighborId} (Connects ${reachingSeeds.size} seeds)`);
+          if (reachingSeeds && reachingSeeds.size > 1) {
+            // 1.5x boost ensures it ranks higher than generic 1-hop neighbors
+            score = score * 1.5;
+            //  console.log(` Bridge Node Detected: ${neighborId} (Connects ${reachingSeeds.size} seeds)`);
           }
 
           scores.set(neighborId, Math.min(score, 1.0));
-          
+
           if (current.distance + 1 < options.graphDepth) {
             queue.push({ nodeId: neighborId, distance: current.distance + 1 });
           }
@@ -216,7 +216,7 @@ export class HybridRetriever {
     vectorResult: { nodes: Node[]; scores: Map<NodeId, number> },
     options: Required<HybridRetrievalOptions>
   ): { nodes: Node[]; edges: Edge[]; scores: Map<NodeId, number> } {
-    
+
     const allNodes = new Map<NodeId, Node>();
     const combinedScores = new Map<NodeId, number>();
 
@@ -229,7 +229,7 @@ export class HybridRetriever {
     // 2. Process Vector Scores
     for (const node of vectorResult.nodes) {
       const vecScore = (vectorResult.scores.get(node.id) || 0) * options.vectorWeight;
-      
+
       if (allNodes.has(node.id)) {
         // Boost significantly if found in both
         const current = combinedScores.get(node.id) || 0;
@@ -246,7 +246,7 @@ export class HybridRetriever {
       .slice(0, options.maxNodes);
 
     const selectedNodeIds = new Set(rankedNodes.map(n => n.id));
-    
+
     // 4. Clean Edges: Only keep edges between selected nodes
     const relevantEdges = graphResult.edges.filter(
       e => selectedNodeIds.has(e.from) && selectedNodeIds.has(e.to)

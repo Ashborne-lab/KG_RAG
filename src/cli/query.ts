@@ -12,12 +12,13 @@ import { readFileSync, existsSync } from 'fs';
 
 const program = new Command();
 
+const SCHEMA_NAME = process.env.SCHEMA || 'medical';
+
 program
   .name('kg-query')
   .description('Query Knowledge Graph with natural language')
   .version('1.0.0')
   .option('-q, --question <text>', 'Single question mode')
-  .option('-s, --schema <name>', 'Schema to use', 'medical')
   .option('--load <path>', 'Load graph from file', './data/kg-state.json')
   .parse(process.argv);
 
@@ -25,9 +26,9 @@ const options = program.opts();
 
 (async () => {
   if (options.question) {
-    await singleQuery(options.question, options.schema, options.load);
+    await singleQuery(options.question, SCHEMA_NAME, options.load);
   } else {
-    await interactiveMode(options.schema, options.load);
+    await interactiveMode(SCHEMA_NAME, options.load);
   }
 })();
 

@@ -23,7 +23,7 @@ export class EntityExtractor {
   ]);
   constructor(apiKeys: string | string[], schema: Schema) {
     const keyArray = typeof apiKeys === 'string' ? [apiKeys] : apiKeys;
-    this.llm = new GroqLLM(keyArray, 'llama-3.1-8b-instant');
+    this.llm = new GroqLLM(keyArray, 'qwen/qwen3.6-27b');
     this.schema = schema;
   }
   async extractSearchTerms(query: string): Promise<string[]> {
@@ -102,35 +102,43 @@ Example: "What science fantasy series has enslaved worlds?" -> ["science fantasy
 
   async extractWithProperties(text: string): Promise<ExtractedEntity[]> {
     const systemPrompt = this.getSystemPrompt();
+    const maxAttempts = 2;
     
-    try {
-      const response = await this.llm.chat([
-        {
-          role: 'system',
-          content: systemPrompt
-        },
-        {
-          role: 'user',
-          content: `Extract entities with ALL their properties from this text:\n\n${text}\n\nReturn JSON array only.`
+    for (let attempt = 0; attempt < maxAttempts; attempt++) {
+      try {
+        const userContent = attempt === 0
+          ? `Extract entities with ALL their properties from this text:\n\n${text}\n\nReturn JSON array only.`
+          : `Extract ALL named entities (people, places, organizations, concepts, etc.) from this text. You MUST return at least one entity if the text mentions any proper nouns or specific things.\n\n${text}\n\nReturn JSON array of objects with "text", "type", and "properties" fields.`;
+
+        const response = await this.llm.chat([
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: userContent }
+        ]);
+
+        const content: string = response.content || '[]';
+        const cleanContent = this.cleanJsonResponse(content);
+        let entities = this.repairJsonArray(cleanContent);
+        entities = this.filterInvalidEntities(entities);
+        const validTypes = new Set(this.schema.entityTypes.map(et => et.name));
+        const validEntities = entities.map(e => {
+    if (validTypes.has(e.type)) return e;
+    return { ...e, type: 'Concept' };
+  });
+
+        const result = this.deduplicateEntities(validEntities);
+        
+        if (result.length > 0 || attempt === maxAttempts - 1) {
+          return result;
         }
-      ]);
-
-      const content: string = response.content || '[]';
-      const cleanContent = this.cleanJsonResponse(content);
-      let entities = this.repairJsonArray(cleanContent);
-      entities = this.filterInvalidEntities(entities);
-      const validTypes = new Set(this.schema.entityTypes.map(et => et.name));
-      const validEntities = entities.map(e => {
-  if (validTypes.has(e.type)) return e;
-  return { ...e, type: 'Concept' };
-});
-
-      return this.deduplicateEntities(validEntities);
-
-    } catch (error) {
-      console.error('Property extraction error:', error);
-      return [];
+        
+        // LLM returned empty — retry with a different prompt
+        console.log('   ⚠️ LLM returned 0 entities, retrying with explicit prompt...');
+      } catch (error) {
+        console.error('Property extraction error:', error);
+        return [];
+      }
     }
+    return [];
   }
 
  private getSystemPrompt(): string {
@@ -207,7 +215,7 @@ Output MUST be a valid JSON array.`;
 
       if (!entity || typeof entity !== 'object') continue;
 
-      // 2. Fix common LLM mistakes (using 'name' instead of 'text')
+      //  common LLM mistakes (using 'name' instead of 'text')
       // @ts-ignore - explicitly handling bad input
       if (!entity.text && entity.name) entity.text = entity.name;
 

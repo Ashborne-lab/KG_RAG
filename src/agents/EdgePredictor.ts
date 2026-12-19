@@ -23,7 +23,7 @@ export class EdgePredictor {
   constructor(kg: GenericKG, apiKey: string) {
     this.kg = kg;
     const apiKeys = apiKey.split(',').map(k => k.trim()).filter(k => k.length > 0);
-    this.llm = new GroqLLM(apiKeys, 'llama-3.1-8b-instant');
+    this.llm = new GroqLLM(apiKeys, 'qwen/qwen3.6-27b');
     this.embeddings = new Map();
   }
 

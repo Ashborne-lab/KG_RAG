@@ -1,0 +1,284 @@
+{
+  "domain": "webnlg",
+  "version": "2.0",
+  "description": "Expanded cross-domain schema for WebNLG dataset covering 15+ domains with 40+ relation types to avoid related_to catch-all.",
+  "entityTypes": [
+    {
+      "name": "Entity",
+      "requiredProps": ["name"],
+      "optionalProps": ["description", "category"]
+    },
+    {
+      "name": "Person",
+      "requiredProps": ["name"],
+      "optionalProps": ["birthDate", "deathDate", "nationality", "occupation"]
+    },
+    {
+      "name": "Place",
+      "requiredProps": ["name"],
+      "optionalProps": ["country", "region", "coordinates", "population", "area"]
+    },
+    {
+      "name": "Organization",
+      "requiredProps": ["name"],
+      "optionalProps": ["founded", "headquarters", "type"]
+    },
+    {
+      "name": "Event",
+      "requiredProps": ["name"],
+      "optionalProps": ["date", "location"]
+    },
+    {
+      "name": "Concept",
+      "requiredProps": ["name"],
+      "optionalProps": ["definition", "category"]
+    },
+    {
+      "name": "Creative_Work",
+      "requiredProps": ["name"],
+      "optionalProps": ["creator", "genre", "year"]
+    }
+  ],
+  "relationTypes": [
+    {
+      "name": "located_in",
+      "fromTypes": ["Entity", "Person", "Place", "Organization", "Event"],
+      "toTypes": ["Place"],
+      "bidirectional": false
+    },
+    {
+      "name": "part_of",
+      "fromTypes": ["Entity", "Person", "Place", "Organization"],
+      "toTypes": ["Place", "Organization", "Concept"],
+      "bidirectional": false
+    },
+    {
+      "name": "country",
+      "fromTypes": ["Entity", "Place", "Organization", "Person"],
+      "toTypes": ["Place"],
+      "bidirectional": false
+    },
+    {
+      "name": "leader",
+      "fromTypes": ["Place", "Organization"],
+      "toTypes": ["Person"],
+      "bidirectional": false
+    },
+    {
+      "name": "birth_place",
+      "fromTypes": ["Person"],
+      "toTypes": ["Place"],
+      "bidirectional": false
+    },
+    {
+      "name": "death_place",
+      "fromTypes": ["Person"],
+      "toTypes": ["Place"],
+      "bidirectional": false
+    },
+    {
+      "name": "birth_date",
+      "fromTypes": ["Person"],
+      "toTypes": ["Event", "Concept"],
+      "bidirectional": false
+    },
+    {
+      "name": "death_date",
+      "fromTypes": ["Person"],
+      "toTypes": ["Event", "Concept"],
+      "bidirectional": false
+    },
+    {
+      "name": "nationality",
+      "fromTypes": ["Person"],
+      "toTypes": ["Place"],
+      "bidirectional": false
+    },
+    {
+      "name": "occupation",
+      "fromTypes": ["Person"],
+      "toTypes": ["Concept", "Entity"],
+      "bidirectional": false
+    },
+    {
+      "name": "alma_mater",
+      "fromTypes": ["Person"],
+      "toTypes": ["Organization"],
+      "bidirectional": false
+    },
+    {
+      "name": "member_of",
+      "fromTypes": ["Person", "Entity"],
+      "toTypes": ["Organization"],
+      "bidirectional": false
+    },
+    {
+      "name": "associated_with",
+      "fromTypes": ["Person", "Entity", "Creative_Work"],
+      "toTypes": ["Person", "Entity", "Organization", "Creative_Work"],
+      "bidirectional": true
+    },
+    {
+      "name": "genre",
+      "fromTypes": ["Person", "Creative_Work"],
+      "toTypes": ["Concept", "Entity"],
+      "bidirectional": false
+    },
+    {
+      "name": "instrument",
+      "fromTypes": ["Person"],
+      "toTypes": ["Concept", "Entity"],
+      "bidirectional": false
+    },
+    {
+      "name": "record_label",
+      "fromTypes": ["Person", "Creative_Work"],
+      "toTypes": ["Organization"],
+      "bidirectional": false
+    },
+    {
+      "name": "founded_by",
+      "fromTypes": ["Organization", "Place"],
+      "toTypes": ["Person"],
+      "bidirectional": false
+    },
+    {
+      "name": "operated_by",
+      "fromTypes": ["Entity", "Organization"],
+      "toTypes": ["Organization", "Person"],
+      "bidirectional": false
+    },
+    {
+      "name": "serves",
+      "fromTypes": ["Entity", "Organization"],
+      "toTypes": ["Place", "Person"],
+      "bidirectional": false
+    },
+    {
+      "name": "language",
+      "fromTypes": ["Place", "Entity", "Person"],
+      "toTypes": ["Concept", "Entity"],
+      "bidirectional": false
+    },
+    {
+      "name": "origin",
+      "fromTypes": ["Person", "Entity", "Creative_Work"],
+      "toTypes": ["Place"],
+      "bidirectional": false
+    },
+    {
+      "name": "architectural_style",
+      "fromTypes": ["Entity", "Place"],
+      "toTypes": ["Concept"],
+      "bidirectional": false
+    },
+    {
+      "name": "created_by",
+      "fromTypes": ["Creative_Work", "Entity"],
+      "toTypes": ["Person", "Organization"],
+      "bidirectional": false
+    },
+    {
+      "name": "discovered_by",
+      "fromTypes": ["Entity"],
+      "toTypes": ["Person", "Organization"],
+      "bidirectional": false
+    },
+    {
+      "name": "runway_length",
+      "fromTypes": ["Entity"],
+      "toTypes": ["Concept"],
+      "bidirectional": false
+    },
+    {
+      "name": "elevation",
+      "fromTypes": ["Entity", "Place"],
+      "toTypes": ["Concept"],
+      "bidirectional": false
+    },
+    {
+      "name": "population",
+      "fromTypes": ["Place"],
+      "toTypes": ["Concept"],
+      "bidirectional": false
+    },
+    {
+      "name": "area",
+      "fromTypes": ["Place"],
+      "toTypes": ["Concept"],
+      "bidirectional": false
+    },
+    {
+      "name": "ground",
+      "fromTypes": ["Organization"],
+      "toTypes": ["Entity", "Place"],
+      "bidirectional": false
+    },
+    {
+      "name": "manager",
+      "fromTypes": ["Organization"],
+      "toTypes": ["Person"],
+      "bidirectional": false
+    },
+    {
+      "name": "league",
+      "fromTypes": ["Organization"],
+      "toTypes": ["Organization", "Entity"],
+      "bidirectional": false
+    },
+    {
+      "name": "year_established",
+      "fromTypes": ["Entity", "Organization", "Place"],
+      "toTypes": ["Event", "Concept"],
+      "bidirectional": false
+    },
+    {
+      "name": "ingredient",
+      "fromTypes": ["Entity"],
+      "toTypes": ["Entity", "Concept"],
+      "bidirectional": false
+    },
+    {
+      "name": "capital",
+      "fromTypes": ["Place"],
+      "toTypes": ["Place"],
+      "bidirectional": false
+    },
+    {
+      "name": "ethnic_group",
+      "fromTypes": ["Place"],
+      "toTypes": ["Concept", "Entity"],
+      "bidirectional": false
+    },
+    {
+      "name": "has_property",
+      "fromTypes": ["Entity", "Person", "Place", "Organization", "Event", "Concept", "Creative_Work"],
+      "toTypes": ["Entity", "Concept"],
+      "bidirectional": false
+    },
+    {
+      "name": "related_to",
+      "fromTypes": ["Entity", "Person", "Place", "Organization", "Event", "Concept", "Creative_Work"],
+      "toTypes": ["Entity", "Person", "Place", "Organization", "Event", "Concept", "Creative_Work"],
+      "bidirectional": true
+    }
+  ],
+  "extractionExamples": [
+    {
+      "text": "Aarhus Airport serves the city of Aarhus, Denmark.",
+      "output": [
+        {"text": "Aarhus Airport", "type": "Entity", "properties": {"name": "Aarhus Airport", "category": "Airport"}},
+        {"text": "Aarhus", "type": "Place", "properties": {"name": "Aarhus", "country": "Denmark"}},
+        {"text": "Denmark", "type": "Place", "properties": {"name": "Denmark"}}
+      ]
+    },
+    {
+      "text": "The Asser Levy Public Baths, built in 1904 in Romanesque Revival style, are located in New York City.",
+      "output": [
+        {"text": "Asser Levy Public Baths", "type": "Entity", "properties": {"name": "Asser Levy Public Baths"}},
+        {"text": "New York City", "type": "Place", "properties": {"name": "New York City"}},
+        {"text": "Romanesque Revival", "type": "Concept", "properties": {"name": "Romanesque Revival", "category": "architectural style"}}
+      ]
+    }
+  ]
+}
