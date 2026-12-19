@@ -78,7 +78,7 @@ const populator = new KGPopulator(apiKey, kg, schema, entityExtractor);
   console.log(`  Avg per question: ${(totalStats.processingTime / subset.length).toFixed(2)}s\n`);
 
 
-  const kgPath = join(process.cwd(), 'data', 'hotpotqa-kg.json');
+  const kgPath = join(process.cwd(), 'data', 'graphs', 'hotpotqa-kg.json');
   const snapshot = kg.toJSON();
   writeFileSync(kgPath, JSON.stringify(snapshot, null, 2));
   console.log(`Knowledge graph saved to: ${kgPath}`);

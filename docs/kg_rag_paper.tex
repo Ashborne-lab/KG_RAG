@@ -1,0 +1,660 @@
+\documentclass[10pt,conference]{IEEEtran} 
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{url}
+\usepackage{hyperref}
+\pdfstringdefDisableCommands{%
+  \def\texttt#1{#1}%
+}
+\usepackage{tikz}
+\usepackage{tabularx}
+\usepackage{listings}
+\usetikzlibrary{shapes,arrows,arrows.meta,positioning,fit,backgrounds,shadows}
+
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  columns=fullflexible,
+  breaklines=true,
+  frame=single,
+  captionpos=b
+}
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\begin{document}
+
+\title{Domain-Agnostic KG-RAG: A Lightweight Framework with LLM-Driven Ingestion and Temporal-Semantic Capabilities}
+
+\author{\IEEEauthorblockN{Shivam Kumar and Dinesh Kumar Saini}
+\IEEEauthorblockA{\textit{Dept. of IoT \& Intelligent Systems | SoCSE | FoSTA} \\
+\textit{Manipal University Jaipur}\\
+Jaipur, Rajasthan, India \\
+shivam.23fe10cii00170@muj.manipal.edu, dineshkumar.saini@jaipur.manipal.edu}
+}
+
+\maketitle
+
+\begin{abstract}
+KG-RAG (Knowledge Graph-Retrieval Augmented Generation) is an advanced AI framework that combines structural knowledge graphs with LLMs to make them smarter, more accurate, robust, and less prone to hallucination. However, existing KG-RAG pipelines are often tightly coupled with specific domains. This makes them difficult to reuse in other domains. In addition, most of the systems lack proper schema validation and have limited support for temporal knowledge.
+ 
+GenericKG is a modular framework designed to decouple knowledge ingestion, validation, storage and retrieval across domains. The framework includes an agentic ingestion pipeline with schema-driven knowledge graph construction, supported by multi-level validation (L1-L3) to ensure structural, semantic and temporal consistency. Temporal attributes and semantic embeddings are integrated at framework level, enabling time-aware querying and hybrid retrieval without domain-specific re-engineering.
+ 
+We evaluate on three benchmarks: the BC5CDR biomedical corpus (87.92\% entity F1 with 100\% precision), the WebNLG cross-domain dataset (85.6\% entity F1 across 15+ relation types on 100 records), and HotpotQA multi-hop question answering (58.0\% accuracy on bridge and comparison questions). A raw-LLM baseline without schema guidance scores 0\% on all metrics, confirming the importance of the schema-driven pipeline. We implemented this framework in TypeScript and it will be released as open source.\footnote{Code: \url{https://github.com/Ashborne-lab/KG-RAG}}.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Knowledge Graphs, Domain Agnostic, Temporal Reasoning, Retrieval-Augmented Generation, Semantic Search
+\end{IEEEkeywords}
+
+\section{Introduction}
+\label{sec:intro}
+
+In recent years, knowledge graphs have become an essential building block for intelligent information systems, allowing the structured representation and reasoning about complex relationships \cite{ji2021survey}. Despite this growth and development, constructing domain-specific knowledge graphs remains challenging because of three key constraints:
+
+\begin{itemize}
+\item \textbf{Domain engineering overhead}: The majority of current knowledge graph frameworks require considerable customization (i.e. coding) for each individual domain, thereby limiting their usage and increasing the time required to develop a knowledge graph for any particular domain \cite{rospocher2016building}.
+
+\item \textbf{Temporal limitations}: Very few of the existing knowledge graph systems natively support temporal reasoning; such reasoning is particularly relevant to the types of applications that require accurate representation of the temporal history of medical patients, event timelines, and causal analysis \cite{ji2021survey}.
+
+\item \textbf{Semantic gaps}: keyword-based retrieval approaches fail to capture semantic relationships, which limits the usefulness of context-sensitive query and retrieval processes \cite{ji2021survey}.
+\end{itemize}
+
+Here, \textbf{GenericKG} is a framework that uses a combination of three unique processes (schema-driven design, temporal awareness, and semantic embeddings) to eliminate these restrictions and allow you to build a generic knowledge graph across all domains. This work focuses on the system-level engineering and token-efficiency of the KG-RAG ingestion pipeline, rather than algorithmic innovation in neural network models. The primary contribution is therefore a novel \textit{system integration} that combines schema-driven ingestion, multi-level validation, temporal metadata and hybrid retrieval into a single, reusable framework.
+
+\subsection{Motivating Example}
+
+Consider a medical knowledge base that monitors patient record over time:
+
+\textit{"Shivam Kumar has been diagnosed with Hypertension via a physician on 1/15/2024, and he has been prescribed Lisinopril, which he began taking on 2/1/2024. By 2/15/2024 he was experiencing Dry Cough as a side effect, and his physician switched his treatment to Amlodipine 3/1/2024"}
+
+Current knowledge graph systems face significant challenges when trying to answer questions such as:
+
+\begin{enumerate}
+\item \textbf{Temporal queries}: ``What symptoms occurred \textit{after} starting the medication?''
+\item \textbf{Temporal relation detection}: ``Was there any correlation between Lisinopril and the dry cough?'' (requires a temporal sequence analysis of symptoms)
+\item \textbf{Semantic search}: Finding relevant information when query mentions ``blood pressure medication'' but context uses ``hypertension treatment''
+\end{enumerate}
+
+GenericKG handles all three scenarios with integrated temporal awareness and semantic embeddings, while keeping domain-agnostic flexibility through schema-driven architecture.
+
+\subsection{Contributions}
+
+Our major contributions are:
+
+\begin{enumerate}
+\item A \textbf{schema-driven architecture} facilitating quick domain adaptation through declarative JSON schemas with automatic three layer validation and type checking.
+
+\item \textbf{Temporal reasoning capabilities} including timeline queries (\texttt{getEventsBefore}, \texttt{getEventsAfter}), temporal sequence detection, and time-range filtering.
+
+\item Integration of \textbf{real semantic embeddings} (Sentence Transformers) for context-aware retrieval, enabling hybrid graph-vector scoring.
+
+\item \textbf{Multi-domain validation \& Open Source:} across biomedical named entity recognition (BC5CDR: 86\% F1) and qualitative validation on narrative story entity and  and multi-hop question 
+answering (HotpotQA), demonstrating framework agnostic capability. The framework is released as an open-source library.
+
+
+\end{enumerate}
+
+\section{Related Work}
+\label{sec:related}
+There are four major categories of prior research studies from the previous literature. The categories of studies are: knowledge graph creation techniques, temporal reasoning in KGs, RAG systems, and validation techniques.
+
+\subsection{Knowledge Graph Construction}
+Traditional knowledge graph building has historically relied on either rule-based systems or supervised learning approaches \cite{ji2021survey}. Rule-based methods like YAGO operate by using established patterns and hierarchial structure to extract semantic knowledge. These methods are known for their high precision; yet, they face limitations in scalability and adaptability.
+Supervised methods \cite{ji2021survey} rely on annotated datasets to discover generic extraction patterns. Although these techniques are strong at automating pattern recognition, they frequently suffer with domain generalization and require large amounts of labelled training data.
+
+\subsection{Temporal knowledge graph}
+Temporal knowledge expands the capabilities of traditional KG-RAG by integrating time information in entities and relationships. Systems like Wikidata \cite{vrandevcic2014wikidata} contain metadata primarily for fact verification rather than temporal reasoning. Most temporal predictive linkage models are not able to use temporal reasoning to retrieve facts; instead, they are built to make predictions for future facts.
+
+Existing work on temporal question answering addresses time-aware queries but they relies on external temporal parsers or independent reasoning modules or frameworks. Our approach differs by incorporating temporal properties directly into the schema and offering local temporal query methods (\texttt{getEventsBefore}, \texttt{getEventsAfter}, \texttt{findCausalSequence}) which provides the causal analysis without relying on external temporal models or post-processing methods.
+
+\subsection{RAG and KG-Enhanced Retrieval}
+Many retrieval-augmented generation (RAG) systems improve large language models (LLMs) by utilizing knowledge from external sources to decrease hallucinations. The majority of RAG implementations implementations rely on utilising vector similarity searches on documents broken into smaller pieces, making them ineffective for structural queries that are complicated and/or require multi-hop reasoning\cite{ji2021survey}.
+
+Graph-based RAG approaches integrate knowledge graphs to improve retrieval precision. For sequential KG traversal, KG-RAG introduces a chain of explanation approach that shows less hallucinations than pure vector retrieval. Tree-KG \cite{niu2025tree} contributes to hierarchical knowledge graphs created from textbooks utilizing tree-like branching structure and iterative expansion. However, both methodologies are focused on developing concrete construction methods rather than using domain-agnostic design methodologies.
+
+The HybridRetriever combines graph traversal with semantic embeddings, allowing both type of structure queries (via graph pathways) and flexible semantic search (via embeddings).  In contrast to traditional graph methods where explicit relationships exist, this hybrid retrieval method is domain independent due to its adaptive retrieval approach based on the attributes of the user's query as well as being domain-dependent because both semantic and relational (structural) representation among the components are found.
+
+\subsection{Knowledge Validation and Quality Assurance}
+Robust knowledge graphs depend on high quality data \cite{paulheim2017knowledge}. Existing validation methodologies such as RDFUnit utilize a rule-based approach to enforce schema-based restrictions and anomaly detection based on statistical correlations in the data. As these methods only identify errors on one dimension, problems arising from errors occurring on multiple validation levels would never be detected.
+
+Recent work on LLM-based validation \cite{paulheim2017knowledge} uses language models to verify extracted facts but lacks integration with schema and rule level checks. Our three-layer validation architecture offers full validation. L1 (schema validation) ensures structural correctness, L2 (domain rule validation) enforces domain-specific constraints and L3 (semantic validation) use LLMs to find logical inconsistencies. The layered structure enables each layer to be separately set or disabled in accordance with application needs, while the multi-layer method detects errors that single-layer systems overlook.
+
+\subsection{Domain-Specific Knowledge Graph Applications}
+Knowledge graphs have been effectively utilized in various specialized domains such as biomedicine \cite{rotmensch2017learning, santos2022knowledge}, education \cite{dang2021constructing} and law \cite{lippi2019claudette}. However, cross-domain reuse is difficult since these domain-specific systems usually need bespoke entity extractors, relation schemas and validation procedures.
+
+Biomedical systems like PubTator \cite{wei2019pubtator} and sciBERT \cite{lee2020biobert} achieve excellent performance through domain specific pre-training and curated taxonomy. While we do not claim to outperform such specialized systems on benchmark metrics, our framework allows researchers to rapidly prototype KG systems across many domains using a unified architecture. The BC5CDR evaluation in Section~\ref{sec:evaluation} demonstrates that GenericKG achieves competitive performance (87.92\% F1) through schema-driven ingestion and validation, without domain-specific model modification.
+
+\section{Methodology}
+\label{sec:method}
+
+\begin{figure}[htbp]
+\centering
+
+% Ensure these libraries are in your preamble:
+% \usepackage{tikz}
+% \usetikzlibrary{shapes, arrows.meta, positioning, fit, backgrounds, shadows}
+
+\begin{tikzpicture}[
+    node distance=1.2cm and 0.5cm,
+    font=\sffamily\footnotesize,
+    >=LaTeX,
+    thick,
+    % Style for the main boxes
+    component/.style={
+        rectangle,
+        draw=black!60,
+        top color=white,
+        bottom color=blue!5,
+        shading angle=45,
+        text width=2.2cm,
+        text centered,
+        rounded corners=3pt,
+        minimum height=3.5em,
+        drop shadow,
+        font=\sffamily\scriptsize\bfseries
+    },
+    % Style for the Validation Pipeline (The "Gatekeeper")
+    pipeline/.style={
+        rectangle,
+        draw=orange!60!black,
+        top color=white,
+        bottom color=orange!10,
+        text width=5cm,
+        text centered,
+        rounded corners=3pt,
+        minimum height=3em,
+        drop shadow
+    },
+    % Style for Input (Schema)
+    input/.style={
+        rectangle,
+        draw=green!40!black,
+        fill=green!5,
+        text width=3cm,
+        text centered,
+        rounded corners,
+        dashed,
+        minimum height=2em
+    },
+    % Style for the container box
+    container/.style={
+        draw=gray,
+        dashed,
+        fill=gray!5,
+        rounded corners,
+        inner sep=0.5cm,
+        label={[anchor=north west, font=\bfseries\scriptsize, text=gray]north west:GenericKG Framework}
+    },
+    line/.style={
+        draw, -{Latex[length=2mm]}, thick, gray!80
+    }
+]
+
+% 1. Middle Layer: The Core Components
+\node [component] (engine) {Graph Engine\\($O(1)$ Storage)};
+\node [component, left=0.3cm of engine] (temporal) {Temporal\\Reasoner};
+\node [component, right=0.3cm of engine] (hybrid) {Hybrid\\Retriever};
+
+% 2. Top Layer: Validation Pipeline (Connecting to all below)
+\node [pipeline, above=1cm of engine] (valid) {Multi-Level Validation Pipeline\\(L1: Schema, L2: Rule, L3: Semantic)};
+
+% 3. Top Input: Schema
+\node [input, above=0.8cm of valid] (schema) {Declarative JSON Schema};
+
+% 4. Background Container (Grouping the framework)
+\begin{scope}[on background layer]
+    \node [container, fit=(temporal) (hybrid) (valid)] (frame) {};
+\end{scope}
+
+% 5. Connections
+\path [line] (schema) -- node[right, font=\tiny, color=gray] {Config} (valid);
+\path [line] (valid) -- (engine);
+\path [line] (valid.south west) -- (temporal.north);
+\path [line] (valid.south east) -- (hybrid.north);
+
+% Optional: Side interactions (e.g., Engine supports Retrieval)
+\path [line, dashed, thin] (engine) -- (hybrid);
+\path [line, dashed, thin] (engine) -- (temporal);
+
+\end{tikzpicture}
+\caption{System Architecture: The declarative JSON schema (top) drives the central validation pipeline, which enforces constraints before distributing data to the temporal, storage, and retrieval modules.}
+\label{fig:architecture}
+\end{figure}
+Our framework comprises four core components that operate together: (1) a schema layer that defines domain structure using declarative JSON specifications, (2) a domain-agnostic knowledge graph engine (GenericKG) that imposes schema rules, (3) a three-layer validation architecture that ensures structural, rule-based and semantic consistency, and (4) a hybrid retrieval system that combines graph traversal and semantic embeddings. Each component and its interactions are described in detail below.
+
+\subsection{Schema-Driven Architecture}
+
+
+Existing knowledge graph systems hardcode domain logic into separate classes (e.g.,\texttt{MedicalKG}, \texttt{LegalKG}, \texttt{StoryKG}), which necessitates code modification for each new domain. Our approach substitutes this with a uniform \texttt{GenericKG} class that functions with declarative JSON schemas.
+
+A schema $\mathcal{S}$ defines the structure of a domain-specific knowledge graph:
+\[
+\mathcal{S} = (\mathcal{E}, \mathcal{R}, \Phi_e, \Phi_r)
+\]
+where $\mathcal{E}$ is the set of allowed entity types, $\mathcal{R}$ is the set of allowed relation types, $\phi_e$ specifies required properties for each entity type, and $\phi_r$ defines valid relationship constraints (source type, target type and properties).
+
+For example, a medical domain schema defines entity types such as \texttt{Disease} and \texttt{Drug}, specifying that a \texttt{Disease} entity requires a \texttt{name} property and supports temporal attributes. Similarly, it defines valid relationship types like \texttt{TREATS}, constraining connections specifically from a \texttt{Drug} source to a \texttt{Disease} target.
+
+To create a domain-specific knowledge graph with the \texttt{GenericKG} implementation, one does not need to rewrite the entire knowledge graph framework build; one simply loads a new schema into the \texttt{GenericKG} on initialisation, and all subsequent actions taken by the user with respect to the knowledge graph are validated against that loaded schema. Therefore if a user wished to build a domain-specific knowledge graph using the \texttt{GenericKG}framework, they would need only a schema file. By decoupling domain knowledge (declarative schemas) from the way in which users operate within the knowledge graph (imperative code), the \texttt{GenericKG} system allows for the rapid prototyping of new domain-specific knowledge graphs.
+
+\subsection{Multi-Level Validation Architecture}
+A three-layer validation process is utilized to provide a tiered approach for augmenting the quality of knowledge. In the initial stage, structural validation is performed, and moves toward semantic validation in the last phase. All items, regardless of whether an Entity or Relation, must pass through the three layers before being added to the Knowledge Graph.
+
+\subsubsection{Layer 1: Schema Validation}
+The first layer uses a schema to confirm the structural validity of items. Any entity $e$ possessing a specific type $t$ and properties $p$ will be evaluated through a series of test cases:
+\begin{enumerate}
+\item $t \in \mathcal{E}$ (Accurately mapped to an Entity type)
+\item $\Phi_e(t) \subseteq p$ (Fulfillment of all required properties)
+\item Adherence to schema property types
+\end{enumerate}
+Any relationships $r$ that connect two Entities ( $e_1$, $e_2$ ), through their respective types, must also be validated by the Schema Layer.
+\subsubsection{Layer 2: Domain Rule Validation}
+The second layer involves the application of domain-specific rules that cannot be validated by a Schema layer alone. For example, some of the following medical domain-specific rules: 
+\begin{itemize}
+    \item Dosage of drug should be within a safe level
+    \item No prescribing of Anti-biotics for patients with Allergies
+    \item Temporal consistency (Treatment must begin prior to the tests (results) for a given treatment)
+\end{itemize}
+To adhere to the Domain Rules, pluggable validator is being utilized, which provides a score $P_{L2}(e) \in [0, 1]$. The score is computed as the fraction of satisfied rules: $P_{L2}(e) = \frac{|\text{rules\_passed}|}{|\text{rules\_total}|}$. When all rules pass, $P_{L2}(e) = 1.0$; partial compliance yields a fractional score. Rules can be configured according to domain requirements while still maintaining the domain agnostic nature of the framework.
+
+\subsubsection{Layer 3: Semantic Validation}
+Layer 3 utilizes language models that can identify logic conflicts and semantic errors. When provided with an entity (e) and the immediate context (i.e., all other entities and relationships), Semantic Validation Layer 3 can evaluate
+\begin{quote}
+\textit{``Given these facts: [context], is this statement [entity/relationship] logically consistent? if so, Provide a confidence score.''}
+\end{quote}
+The LLM provides a semantic consistency metric $P_{L3}(e) \in [0, 1]$. This semantic validation capability allows for the discovery of errors or inconsistencies that rule-based systems may overlook (e.g., ``Patient is allergic to penicillin" VS. `` Prescribed with penicillin") or temporal inconsistencies (effects manifesting prior to the causes). This layer uses the Llama-3.1-8B-Instant model via Groq and it takes about 300-800ms per batch. To manage computational overhead, the validation cascade is \textit{fail-fast}: L1 (local, $<$1ms) and L2 (local, $<$1ms) execute first and reject structurally or rule-invalid items before incurring the L3 API cost.
+
+\subsubsection{Combined Validation}
+A given entity is considered valid only if it passed all three layers of validation. The Probability of Validation for a given entity can be thought of using the formula:
+\[
+P_{\text{valid}}(e) = P_{L1}(e) \cdot P_{L2}(e) \cdot P_{L3}(e)
+\]
+where $p_{L1}$ is binary, and $P_{L2}, P_{L3} \in[0, 1]$. Entities that have $P_{\text{valid}}(e) > \theta$ where $\theta$ is a predetermined threshold value (usually 0.7 -- 0.9) are accepted. This modular architecture enables programs to disable specific validation layer within the program as needed by the user.
+
+\subsection{Temporal Reasoning Capabilities}
+Temporal reasoning regarding events and their relationships is an essential aspect of many knowledge-intensive domains. Therefore, temporal characteristics are directly incorporated within the schema and provides built-in temporal query methods.
+
+\subsubsection{Temporal Metadata}
+Temporal attributes can be added to both entities and relationships (e.g., Timestamp), which includes:
+\begin{itemize}
+\item \texttt{Timestamp}: The date an event occurred (e.g., Diagnosis Date)
+\item \texttt{startDate}/\texttt{endDate}: The length of time a particular event has taken place (e.g., Treatment Period)
+\item \texttt{validFrom}/\texttt{validTo}:A time period during which a particular fact is valid
+\end{itemize}
+All the cases of temporal attributes are validated at Layer 1 if marked as \texttt{temporal:true} within the schema.
+
+\subsubsection{Temporal Query Methods}
+
+The framework implements three main types of temporal queries using the \texttt{GenericKG} class. They are:
+
+\textbf{Before/After Queries:} Using a given reference point in time $t_0$, return all the events that have taken place before or after that point:
+\[
+E_{\text{after}}(t_0) = \{e \in V : \text{time}(e) > t_0\}
+\]
+Where $\text{time}(e)$ will extract the timestamp of an event from the entity \text{e}. Results are sorted in chronologically  order with the "Before" events in descending order and "After" events in ascending order.
+
+\textbf{Timeline Range Queries:} Retrieve all events within a time window $[t_1, t_2]$:
+
+\[
+E_{\text{range}}(t_1, t_2) = \{e \in V : t_1 \leq \text{time}(e) \leq t_2\}
+\]
+
+\textbf{Temporal Sequence Analysis:} Determine if event $e_A$ occurred before event $e_B$, supporting temporal relation detection\footnote{We note that temporal precedence is a necessary but not sufficient condition for causal inference. This method detects temporal ordering, not causation.}:
+
+\[
+\text{isPrecedes}(e_A, e_B) = 
+\begin{cases}
+\text{true}, & \text{if } \text{time}(e_A) < \text{time}(e_B) \\
+\text{false}, & \text{otherwise}
+\end{cases}
+\]
+
+Also, it calculates the time difference $\Delta t =\text{time}(e_B) - \text{time}(e_A)$ for the measurement of temporal relationships between events.
+
+With these two methods, the application can ask questions as ``What symptoms occurred after I started taking medicine?" or ``Did event A precede event B?" without having to include a module that does temporal reasoning separately.
+
+\subsection{Hybrid Retrieval System}
+Graph-based retrieval methods perform well on structured queries where the relationships between the entities are already known. However, they perform poorly when the application requires flexibility in the semantic meaning of the query, and ignore the structural information of the graph. Therefore, our \texttt{HybridRetriever} combines the strengths of pure graph-based methods for structured queries and pure vector-based methods for semantic queries.
+
+\subsubsection{Retrieval Strategy Selection}
+Given a query $q$, the retriever selects a strategy based on query characteristics:
+
+\begin{itemize}
+\item \textbf{Graph-first}: Query specifies relationship types or entity connections
+\item \textbf{Semantic-first}: Query uses natural language without explicit structure
+\item \textbf{Hybrid}: Query combines both structured and semantic elements
+\end{itemize}
+
+\subsubsection{Graph Traversal}
+For structured queries, we use the graph traversal method. From a given set of seed entities, we perform either a breadth-first or depth-first traversal from each of them based on edges representing the relationship type(s) defined by the query. We define $N_k(v)$ as the k-hop neighborhood of entity $v$. Graph retrieval returns:
+\[
+R_{\text{graph}}(q) = \bigcup_{v \in S} N_k(v)
+\]
+where $S$ is the set of seed entities matching query entity types, and $k$ is the traversal depth. The underlying graph engine uses an adjacency list structure optimized for $O(1)$ entity insertion and retrieval.
+
+\subsubsection{Semantic Search}
+For semantic queries, entity vector representations are created through embedding with Sentence Transformers (all-MiniLM-L6-v2 model). To evaluate the similarities between the entity vectors $\{\mathbf{e}_i\}$ and the query vector $\mathbf{q}$, Vector Alignment Coefficient ($\mathcal{A}$) is calculated using the dot product of their L2-normalized vector representations. That is:
+\begin{equation}
+\mathcal{A}(e, q) = \mathbf{\hat{v}}_q \cdot \mathbf{\hat{v}}_e
+\end{equation}
+Semantic retrieval returns the top-$k$ (based on their cosine similarity to $\mathbf{q}$) from those entity vectors for semantic queries that have a similarity score greater than the specified threshold $\tau$ (which generally falls between 0.6 and 0.8).
+\subsubsection{Hybrid Scoring}
+
+Results from both methods are combined to yield a composite score. That is:
+\begin{equation}
+\mathcal{I}(e) = \lambda \cdot \mathcal{A}(e, q) + (1-\lambda) \cdot \mathcal{T}(e)
+\end{equation}
+where $\mathcal{T}(e)$ is a measurement of the topological relevance and inversely proportional to the distance measured in hops per graph traversal direction from the original position. The weighting factor $\lambda$ determines the level of trade-off between semantic similarity versus structural proximity of the entity to the query. Generally, we set $\lambda = 0.6$ thus prioritizing semantic alignments while still retaining contextual structure and hierarchy from the original query. The combination of $\mathcal{I}(e)$ values is then provided to the user in ranked order.
+
+
+\section{Evaluation}
+\label{sec:evaluation}
+
+We assess GenericKG via quantitative biomedical entity extraction and qualitative cross-domain adaptation, the GenericKG is evaluated using Experimental Studies consisting of three questions: Can schema-driven validation achieve competitive accuracy? How does multi-layer validation affect quality? And does the codebase function across diverse domains?
+
+\subsection{Experimental Setup}
+Experiments were performed on consumer hardware (16GB RAM) using the Groq API for inference (\textbf{Llama-3.1-8B-Instant}) and \textbf{Sentence Transformers (all-MiniLM-L6-v2)} for 384-dimensional semantic embeddings. The modular architecture allowed independent component testing.  For reporting on this experiment standard metrics (Precision, Recall, F1) are used along with case-insensitive partial matching to account for real-world abbreviated forms.
+
+\subsection{BC5CDR Biomedical Entity Extraction}
+\label{sec:bc5cdr}
+The BioCreative V CDR corpus \cite{li2016biocreative} serves as the primary benchmark. We tested the framework on 100 documents (787 gold entities) in a zero-shot configuration using a schema defining \texttt{Chemical} and \texttt{Disease} types.
+
+\subsubsection{Quantitative Results}
+Table~\ref{tab:bc5cdr-overall} presents the aggregate results.
+
+\begin{table}[htbp]
+\centering
+\caption{BC5CDR Entity Extraction Performance: Aggregate precision, recall and F1 over N=100 documents (787 gold entities) using zero-shot schema-driven extraction.}
+\label{tab:bc5cdr-overall}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Metric} & \textbf{Value} & \textbf{Count} \\
+\midrule
+Precision & 100.00\% & 616/616 \\
+Recall & 78.27\% & 616/787 \\
+F1-Score & 87.92\% & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The framework achieved \textbf{100\% Precision}, validating  the three-layer pipeline that successfully filters extraction mistakes. However, this conservative approach got 78.27\% Recall.
+As shown in Table~\ref{tab:bc5cdr-comparison}, our F1 (87.92\%) trails specialized fine-tuned models like BioBERT (90\%) by only $\sim$2 points.  A precision of 100\% also indicates that our approach is especially well-suited for high-stakes applications where a false positive is very expensive, providing an additional competitive zero-shot method comparing to very expensive training.
+
+\begin{table}[htbp]
+\centering
+\caption{Comparison with Biomedical NER Systems on entity-level F1. GenericKG uses zero-shot extraction, whereas baselines require domain-specific fine-tuning or pre-training.}
+\label{tab:bc5cdr-comparison}
+\begin{tabular}{lcccl}
+\toprule
+\textbf{System} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} & \textbf{Approach} \\
+\midrule
+BioBERT\cite{lee2020biobert} & 0.89 & 0.91 & 0.90 & Fine-tuned \\
+PubMedBERT\cite{gu2021domain} & 0.90 & 0.92 & 0.91 & Domain pre-trained \\
+\textbf{GenericKG (ours)} & \textbf{1.00} & 0.78 & 0.88 & Zero-shot \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Consistency \& Error Analysis:} Batch analysis (Table~\ref{tab:bc5cdr-batches}) confirmed the stability of our Performance across multiple batches, with precision holding at 100\%. After performing manual analysis of the false negatives, there were three primary reasons:(1) 28\% of false negatives are the result of usage of abbreviation (i.e., "COPD" was never returned in expanded form); (2) 45\% are due to boundary ambiguity (e.g., renal function was rejected due to lacked specificity); and (3) 27\% were due to complex noun phrases (i.e., entities nested inside others, i.e., doxorubicin induced cardiotoxicity). All of these indicate a preference towards Precision, rather than aggressively expanding upon the definitions we use for chemical as well as diseased entities.
+
+\begin{table}[htbp]
+\centering
+\caption{Batch-Level Performance Consistency: Two disjoint 50-document batches confirm stable precision across runs.}
+\label{tab:bc5cdr-batches}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Batch} & \textbf{Docs} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} \\
+\midrule
+Batch 1 & 50 & 100.0\% & 82.34\% & 90.31\% \\
+Batch 2 & 50 & 100.0\% & 74.70\% & 85.52\% \\
+Combined & 100 & 100.0\% & 78.27\% & 87.92\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Relation Extraction:} The system extracted 749 relationships but only 11 passed validation, yielding  a low F1(11.4\%). This is because the schema validator works and it filters out undefined relationship types (e.g., \texttt{related\_to}), which are not available in the medical schema or JSON file..
+\subsection{WebNLG Cross-Domain Evaluation}
+\label{sec:webnlg}
+To verify the claim of being "domain agnostic”, we evaluated 
+GenericKG using the WebNLG dataset \cite{gardent2017webnlg} (it contains itemised triples from   
+DBpedia across 15+ distinct domains (airports, astronauts, libraries, etc.). We processed a stratified sample (seed value=42) of 100 records from the entire 
+(n=35,198) training set. We only modified the JSON schema (no source code 
+changes were made). 
+
+\subsubsection{Entity and Triple Extraction}
+Table~\ref{tab:webnlg-entity} presents the cross-domain results.
+
+\begin{table}[htbp]
+\centering
+\caption{WebNLG Cross-Domain Evaluation (N=100 records, 15+ domains): Entity and triple extraction using zero-shot schema-driven pipeline.}
+\label{tab:webnlg-entity}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Task} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} & \textbf{TP} & \textbf{FP} & \textbf{FN} \\
+\midrule
+Entity Extraction & \textbf{0.959} & 0.772 & \textbf{0.856} & 302 & 13 & 89 \\
+Triple Extraction & 0.124 & 0.113 & 0.118 & 33 & 233 & 259 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Entity extraction achieves \textbf{95.9\% precision} and \textbf{85.6\% F1},  performance 
+was extremely similar to BC5CDR (87.92\% f1 score) even though their 
+domains differ significantly from one another. The fact that 95.9\% entity 
+precision was achieved indicates that the schema-driven prompting generalises
+to all domains well. The low triple-level f1 score (11.8\%) is largely attributed 
+to differences between the vocabulary used for predicates – the LLM inferred relation labels did not necessarily correspond to gold-standard relation labels (e.g., location).
+
+\subsubsection{Baseline Comparison: Raw LLM}
+To isolate the contribution of schema-driven extraction, we ran the same Llama-3.1-8B model on the same 100 records \textit{without} schema guidance or validation (Table~\ref{tab:webnlg-baseline}).
+
+\begin{table}[htbp]
+\centering
+\caption{WebNLG: Schema-driven GenericKG versus raw LLM baseline (no schema, no validation). The baseline failed to produce any parseable structured output.}
+\label{tab:webnlg-baseline}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccc}
+\toprule
+\textbf{Method} & \textbf{Entity P / R / F1} & \textbf{Triple P / R / F1} \\
+\midrule
+Baseline (raw LLM) & 0.00 / 0.00 / 0.00 & 0.00 / 0.00 / 0.00  \\
+\textbf{GenericKG (ours)} & \textbf{0.96 / 0.77 / 0.86} & 0.12 / 0.11 / 0.12 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+The raw LLM baseline produced no usable outputs whatsoever, yielding an overall score of 0 for each of our selected evaluation metrics. There were 100 attempts with the raw LLM baseline to produce free-text outputs that could not be parsed into structured triples. This conclusively demonstrates the need for schema-driven prompting schema-driven knowledge extraction through structured output parsing.
+
+\subsection{HotpotQA Multi-Hop Question Answering}
+\label{sec:hotpotqa}
+We evaluated the hybrid retrieval pipeline (graph + semantic) across 50 HotpotQA  \cite{yang2018hotpotqa} questions utilizing a two hop method with a Llama-3.3-70B model to answer the hHotpotQA question type multi-hop QA by performing multi-step reasoning across multiple paragraphs from Wikipedia.
+
+\begin{table}[htbp]
+\centering
+\caption{HotpotQA Multi-Hop QA Results (N=50): Accuracy on bridge questions (requiring chaining two facts) and comparison questions (contrasting two entities).}
+\label{tab:hotpotqa}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Question Type} & \textbf{Correct} & \textbf{Total} & \textbf{Accuracy} \\
+\midrule
+Bridge & 19 & 36 & 52.8\% \\
+Comparison & 10 & 14 & \textbf{71.4\%} \\
+\midrule
+\textbf{Overall} & \textbf{29} & \textbf{50} & \textbf{58.0\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We found that our system achieved an overall accuracy of 58.0\%, with a significant difference between comparison and bridge question types; the former achieved a success rate of 71.4\% and the latter 52.8\%. The more favorable outcome produced by comparison type questions is attributed to the hybrid retrieval pipelines' ability to retrieve both subject entities simultaneously. In contrast, the performance to answer bridge questions is much more difficult as it requires the relating of independently sourced facts from multiple paragraphs of different Wikipedia passages; as such, the missing link can only be retrieved through two hop retrieval in approximately one out of two cases..
+
+\subsection{Cross-Dataset Summary}
+The performance of entity extraction on every benchmark can be found in Table VII~\ref{tab:cross-summary}, where the results from each domain were collected and displayed. Overall, the results show that the different domains produced consistent precision and F1 scores with no change in the software (no code was changed between experiments).
+
+\begin{table}[htbp]
+\centering
+\caption{Cross-Dataset Entity Extraction Summary: Consistent high precision across biomedical and cross-domain settings, using a single framework with only schema changes.}
+\label{tab:cross-summary}
+\begin{tabular}{llccc}
+\toprule
+\textbf{Dataset} & \textbf{Domain} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} \\
+\midrule
+BC5CDR & Biomedical & \textbf{1.000} & 0.783 & 0.879 \\
+WebNLG & Cross-domain (15+ types) & 0.959 & 0.772 & 0.856 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Cross-Domain Validation: Story Domain}
+The framework was used to extract a narrative as a qualitative comparison; in doing so, the JSON schema was switched with one representing the character, event, and location entities. Using the detective crime scene passage, the GenericKG matched individuals and established a temporal relationship. This was demonstrated by the success of the operation getEventsBefore(midnight), which confirmed that the code used across the two entirely different domains operates the same way.
+\subsection{Validation Layer Contribution}
+Table~\ref{tab:ablation} data supporting the improved accuracy levels of entity extraction at each layer is presented: the initial LLM returned data with approximately 28\% incorrect positive identification. When applying the first schema layer, the accuracy level (in this instance, precision) improved to 0.88; after the second schema was applied (remember that the second schema was rule-based), the accuracy level improved to 0.94. Last, all logical inconsistencies and, therefore, the highest degree of precision (100\%) was obtained through the application of the final semantic layer (the absolute lowest level of precision, or recall measure, was at the second schema, namely 0.94 to 0.82). This reduction in recall from the first to the final layer is an example of a trade-off that is essential to the high level of safety. 
+\begin{table}[htbp]
+\centering
+\caption{Validation Layer Contributions: Ablation on BC5CDR showing the incremental effect of each validation layer. Values are rounded to two decimal places; the precise full-system F1 is 87.92\% as reported in Table~\ref{tab:bc5cdr-overall}.}
+\label{tab:ablation}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccc}
+\toprule
+\textbf{Configuration} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} \\
+\midrule
+No validation (raw LLM) & 0.72 & 0.94 & 0.82 \\
+L1 only (schema) & 0.88 & 0.86 & 0.87 \\
+L1 + L2 (+ domain rules) & 0.94 & 0.84 & 0.89 \\
+Full System (L1-L3) & 1.00 & 0.78 & 0.88 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Parameter Sensitivity}
+\label{sec:param-sensitivity}
+The framework reveals two main tuning parameters: the validation threshold $\theta$ and the hybrid retrieval weight $\lambda$.
+
+\textbf{Validation Threshold ($\theta$):} Entities get accepted when $P_{\text{valid}}(e) > \theta$. The ablation study (Table~\ref{tab:ablation}) implicitly demonstrates $\theta$'s effect: as  more validation layers are added, it also increases the  effective threshold. At $\theta = 0.7$ (default), the enitre system achieves 100\% precision with 78\% recall for academic as well as industrial domains. If $\theta$ were to be set at a lower level (say, $\theta$=0.5), more entities would be accepted, yielding an increased recall value but with a lower precision value than 0.7. Conversely if we set $\theta$ higher (e.g., 0.9) then that would further tighten filtering but risk rejecting borderline-correct entities. In practice, $\theta \in [0.7, 0.9]$ provides the best precision-recall balance for high-stakes domains.
+
+\textbf{Hybrid Retrieval Weight ($\lambda$):} The parameter $\lambda$ controls the trade-off between semantic similarity and structural proximity in the hybrid score $\mathcal{I}(e) = \lambda \cdot \mathcal{A}(e,q) + (1-\lambda) \cdot \mathcal{T}(e)$. At $\lambda = 0.6$ (default), semantic alignment is prioritised. On HotpotQA comparison questions (71.4\% accuracy), the semantic component was critical for identifying both target entities. On bridge questions (52.8\%), which rely on structural graph paths, a lower $\lambda$ could potentially improve performance. A full sensitivity sweep across both parameters is planned for future work.
+
+\subsection{Performance \& Limitations}
+
+% Your experimental results
+For processing 100 documents, it took 26.4 minutes ($\sim$15.9s/document). The majority of the time spent on processing is dominated by LLM extraction(60\%), followed by validation which accounts for 30\% and then graph insertion (10\%). All operations related to the graph are O(1) in terms of time complexity, while Hybrid Retrieval operations take between 200ms and 500ms to complete. The limitations of our current implementation are low coverage of extracted relations from the data because of conservative schema, as well as dependence on the quality of the LLM(s). In the future, we will investigate how we can automatically expand our schemas and move to production scale graph database implementation
+\section{Discussion}
+\label{sec:discussion}
+
+\textbf{Precision-Recall Dynamics:} The experiments demonstrate an architectural inversion of the standard relationship between precision and recall. Where typical NER models tolerate 10–15\% false positives to maximize recall, the proposed framework is designed with an absolute requirement of 100\% accuracy during validation. This framework is engineered for high-stakes environments such as clinical or medical decision support or legal disclosure. The main reason for the 22\% decrease in recall is abbreviation usage and ambiguous boundaries (e.g., distinguishing symptoms from diseases). These omissions are addressable restrictions in the schema definition rather than fundamental flaws in the architecture, and this recall can be recovered by integrating domain-specific dictionaries.
+
+\textbf{Domain and Temporal Extensibility:} The framework decouples infrastructure code from domain knowledge, but there are limits to its ability to adapt to new domains ("domain agnostic"). Results on WebNLG (Section~\ref{sec:webnlg}) show that the framework transfers effectively to 15+ diverse domains with only a schema change, achieving entity F1 scores within 3 points of its biomedical performance (85.6\% vs 87.92\%). However, unstructured large data sources (e.g., social media) will require ongoing development of the schema by domain experts. The temporal engine at present is designed for absolute linear time-based temporal modeling; to achieve future temporal modeling layers that provide better accuracy, we need to design the temporal modeling layers so that they include cyclic and fuzzy time-based timelines (e.g., circa 1950) while not altering the modularity of the overall temporal system.
+
+\textbf{Embedding Impact:} Semantic embeddings (all-MiniLM-L6-v2) add value through the retrieval portion of our processing rather than through the quality of extracted data itself. For example, on the WebNLG dataset, predicate semantic matching does not supply any appreciable gain over triple-level F1 scores for both strict and semantic evaluation across a sample set (approximately equal to 11.8\%), thus showing that mismatch in vocabulary for predicates represents the bottleneck of any benefit to paraphrasing data. By comparison, for HotpotQA data set (Section IV-D), the embedding algorithm is integral to the hybrid retriever; thus allowing for the identification of target entities for use in a search through triadic retrieval methods missing (using graph only) on a relevant comparison question where either or both target entities were not present in the other comparison question. This confirms embeddings are most beneficial for \textit{retrieval} tasks involving flexible natural-language queries, while extraction tasks benefit more from schema-driven prompting.
+
+\textbf{LLM Dependency:} The system’s performance is heavily tied to the LLM backend. In this framework, Llama-3.1-8B-Instant was used for relation extraction. Models trained on a larger number of parameters would likely yield higher performance. Through the improvement of underlying LLM technologies, the system will automatically improve accuracy, thereby elevating performance while requiring no additional code development.
+\section{Conclusion}
+\label{sec:conclusion}
+
+The proposed framework, \textbf{GenericKG}, is a domain-agnostic knowledge graph framework comprising schema-driven validation, temporal reasoning, and hybrid retrieval. Evaluation on three benchmarks achieved competitive results: BC5CDR (87.92\% entity F1 with 100\% precision), WebNLG (85.6\% entity F1 across 15+ domains), and HotpotQA (58.0\% multi-hop QA accuracy). A raw-LLM baseline scoring 0\% across all metrics confirmed the necessity of schema-driven extraction. Cross-domain testing validated the framework's flexibility across biomedical, open-domain, and narrative domains without any code modification. Future optimization requires extending relation extraction by expanding schema definitions, scaling to millions of entities via graph database integration, and investigating cross-sentence relation extraction to improve triple-level recall.
+
+ 
+
+
+
+\begin{thebibliography}{00}
+
+\bibitem{ji2021survey}
+S.~Ji, S.~Pan, E.~Cambria, P.~Marttinen, and P.~S. Yu, ``A survey on knowledge
+  graphs: Representation, acquisition, and applications,'' \emph{IEEE
+  Transactions on Neural Networks and Learning Systems}, vol.~33, no.~2, pp.
+  494--514, 2021.
+
+\bibitem{rospocher2016building}
+M.~Rospocher, M.~Van~Erp, P.~Vossen, A.~Fokkens, I.~Aldabe, G.~Rigau, A.~Soroa,
+  T.~Ploeger, and T.~Bogaard, ``Building event-centric knowledge graphs from
+  news,'' \emph{Journal of Web Semantics}, vol.~37, pp. 132--151, 2016.
+
+\bibitem{li2016biocreative}
+J.~Li, Y.~Sun, R.~J. Johnson, D.~Sciaky, C.-H. Wei, R.~Leaman, A.~P. Davis,
+  C.~J. Mattingly, T.~C. Wiegers, and Z.~Lu, ``Biocreative v cdr task corpus: a
+  resource for chemical disease relation extraction,'' \emph{Database}, vol.
+  2016, p. baw068, 2016.
+
+\bibitem{vrandevcic2014wikidata}
+D.~Vrande{\v{c}}i{\'c} and M.~Kr{\"o}tzsch, ``Wikidata: a free collaborative
+  knowledgebase,'' \emph{Communications of the ACM}, vol.~57, no.~10, pp.
+  78--85, 2014.
+
+\bibitem{niu2025tree}
+S.~Niu, K.~Yang, R.~Zhao, Y.~Liu, Z.~Li, H.~Wang, and W.~Chen, ``Tree-kg: An
+  expandable knowledge graph construction framework for knowledge-intensive
+  domains,'' in \emph{Proceedings of the 63rd Annual Meeting of the Association
+  for Computational Linguistics}, 2025.
+
+\bibitem{paulheim2017knowledge}
+H.~Paulheim, ``Knowledge graph refinement: A survey of approaches and
+  evaluation methods,'' \emph{Semantic Web}, vol.~8, no.~3, pp. 489--508, 2017.
+
+\bibitem{melo2017detection}
+A.~Melo and H.~Paulheim, ``Detection of inconsistencies in knowledge bases,''
+  \emph{Semantic Web}, vol.~8, no.~5, pp. 713--732, 2017.
+
+\bibitem{rotmensch2017learning}
+M.~Rotmensch, Y.~Halpern, A.~Tlimat, S.~Horng, and D.~Sontag, ``Learning a
+  health knowledge graph from electronic medical records,'' \emph{Scientific
+  Reports}, vol.~7, no.~1, p. 5994, 2017.
+
+\bibitem{santos2022knowledge}
+A.~Santos \emph{et~al.}, ``A knowledge graph to interpret clinical proteomics
+  data,'' \emph{Nature Biotechnology}, vol.~40, pp. 692--702, 2022.
+
+\bibitem{dang2021constructing}
+F.-R. Dang, J.~Tang, K.~Pang, T.~Wang, S.~Li, and X.~Li, ``Constructing an
+  educational knowledge graph with concepts linked to wikipedia,''
+  \emph{Journal of Computer Science and Technology}, vol.~36, pp. 1200--1211,
+  2021.
+
+\bibitem{lippi2019claudette}
+M.~Lippi, P.~Pa{\l}ka, G.~Contissa, F.~Lagioia, H.-W. Micklitz, G.~Sartor, and
+  P.~Torroni, ``Claudette: an automated detector of potentially unfair clauses
+  in online terms of service,'' \emph{Artificial Intelligence and Law},
+  vol.~27, no.~2, pp. 117--139, 2019.
+
+\bibitem{wei2019pubtator}
+C.-H. Wei, A.~Allot, R.~Leaman, and Z.~Lu, ``Pubtator central: automated
+  concept annotation for biomedical full text articles,'' \emph{Nucleic Acids
+  Research}, vol.~47, no.~W1, pp. W587--W593, 2019.
+
+\bibitem{lee2020biobert}
+J.~Lee, W.~Yoon, S.~Kim, D.~Kim, S.~Kim, C.~H. So, and J.~Kang, ``Biobert: a
+  pre-trained biomedical language representation model for biomedical text
+  mining,'' \emph{Bioinformatics}, vol.~36, no.~4, pp. 1234--1240, 2020.
+
+\bibitem{gu2021domain}
+Y.~Gu, R.~Tinn, H.~Cheng, M.~Lucas, N.~Usuyama, X.~Liu, T.~Naumann, J.~Gao, and
+  H.~Poon, ``Domain-specific language model pretraining for biomedical natural
+  language processing,'' \emph{ACM Transactions on Computing for Healthcare},
+  vol.~3, no.~1, pp. 1--23, 2021.
+
+\bibitem{gardent2017webnlg}
+C.~Gardent, A.~Shimorina, S.~Narayan, and L.~Perez-Beltrachini, ``Creating
+  training corpora for NLG micro-planners,'' in \emph{Proceedings of the 55th
+  Annual Meeting of the Association for Computational Linguistics}, 2017, pp.
+  179--188.
+
+\bibitem{yang2018hotpotqa}
+Z.~Yang, P.~Qi, S.~Zhang, Y.~Bengio, W.~W. Cohen, R.~Salakhutdinov, and
+  C.~D. Manning, ``HotpotQA: A dataset for diverse, explainable multi-hop
+  question answering,'' in \emph{Proceedings of the Conference on Empirical
+  Methods in Natural Language Processing (EMNLP)}, 2018, pp. 2369--2380.
+
+\end{thebibliography}
+
+\end{document}

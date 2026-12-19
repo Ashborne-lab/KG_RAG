@@ -189,12 +189,12 @@ for (let i = 0; i < subset.length; i++) {
     timestamp: new Date().toISOString()
   };
 
-  const resultsPath = join(process.cwd(), 'data', 'bc5cdr-results.json');
+  const resultsPath = join(process.cwd(), 'data', 'results', 'bc5cdr-results.json');
   writeFileSync(resultsPath, JSON.stringify(results, null, 2));
   console.log(`Results saved to: ${resultsPath}\n`);
 
  
-  const kgPath = join(process.cwd(), 'data', 'bc5cdr-kg.json');
+  const kgPath = join(process.cwd(), 'data', 'graphs', 'bc5cdr-kg.json');
   const snapshot = kg.toJSON();
   writeFileSync(kgPath, JSON.stringify(snapshot, null, 2));
   console.log(`Knowledge graph saved to: ${kgPath}\n`);

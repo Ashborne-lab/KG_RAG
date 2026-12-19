@@ -1,6 +1,6 @@
 /**
  * Quick smoke test: loads schema, creates KG, populates 1 record, extracts triples
- * Run: npx tsx src/examples/test-webnlg-smoke.ts
+ * Run: npx tsx src/tests/test-webnlg-smoke.ts
  */
 import 'dotenv/config';
 import { join } from 'path';

@@ -1,0 +1,3 @@
+Shivam is a 4th year student at Manipal University Jaipur. He built a Knowledge Graph RAG system using TypeScript and Groq.
+Nishant is a CTO at Olbrain Labs who is Interviewing Shivam Kumar for the role of AI Engineer.
+Olbrain is Creating agents that are responsible for their decisions and maintain the state.

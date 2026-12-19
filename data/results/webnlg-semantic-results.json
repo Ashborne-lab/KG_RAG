@@ -1,0 +1,35 @@
+{
+  "experiment": "WebNLG Semantic Re-Evaluation",
+  "model": "llama-3.1-8b-instant (Groq) + all-MiniLM-L6-v2 semantic matching",
+  "sampleSize": 100,
+  "seed": 42,
+  "semanticThreshold": 0.75,
+  "strictTripleMetrics": {
+    "precision": 0.1285140562248996,
+    "recall": 0.1095890410958904,
+    "f1": 0.11829944547134934,
+    "truePositives": 32,
+    "falsePositives": 217,
+    "falseNegatives": 260
+  },
+  "semanticTripleMetrics": {
+    "precision": 0.1285140562248996,
+    "recall": 0.1095890410958904,
+    "f1": 0.11829944547134934,
+    "truePositives": 32,
+    "falsePositives": 217,
+    "falseNegatives": 260
+  },
+  "entityMetrics": {
+    "precision": 0.9491525423728814,
+    "recall": 0.7161125319693095,
+    "f1": 0.8163265306122449,
+    "truePositives": 280,
+    "falsePositives": 15,
+    "falseNegatives": 111
+  },
+  "totalGoldTriples": 292,
+  "totalExtractedTriples": 249,
+  "f1Improvement": 0,
+  "timestamp": "2026-04-07T11:04:05.423Z"
+}

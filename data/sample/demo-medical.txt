@@ -1,0 +1,17 @@
+The BRCA1 gene on chromosome 17 encodes a tumor suppressor protein called BRCA1 protein.
+Mutations in BRCA1 cause breast cancer and ovarian cancer.
+PARP inhibitors like Olaparib treat breast cancer by inhibiting DNA repair in cancer cells.
+Olaparib was approved by the FDA in 2014 for ovarian cancer treatment.
+Common side effects of Olaparib include fatigue, nausea, and anemia.
+
+TP53 gene mutations are associated with lung cancer and colorectal cancer.
+The TP53 protein (also called p53) regulates cell cycle and apoptosis.
+Cisplatin is a chemotherapy drug that treats lung cancer by cross-linking DNA.
+Cisplatin can cause nephrotoxicity and ototoxicity as side effects.
+
+Metformin treats Type 2 Diabetes by reducing hepatic glucose production.
+Insulin resistance is a symptom of Type 2 Diabetes.
+The SLC22A1 gene encodes a protein involved in Metformin transport.
+
+Aspirin treats inflammation and reduces fever by inhibiting COX-2 enzyme.
+Long-term Aspirin use can cause gastrointestinal bleeding.

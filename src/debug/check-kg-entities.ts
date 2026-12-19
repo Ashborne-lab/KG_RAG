@@ -1,7 +1,7 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 
-const kgPath = join(process.cwd(), 'data', 'hotpotqa-kg.json');
+const kgPath = join(process.cwd(), 'data', 'graphs', 'hotpotqa-kg.json');
 const data = JSON.parse(readFileSync(kgPath, 'utf-8'));
 
 const keywords = ['wood', 'scott', 'derrickson', 'stone', 'gap', 'mosque'];

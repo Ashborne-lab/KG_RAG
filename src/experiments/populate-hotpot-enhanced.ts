@@ -11,8 +11,8 @@ import type { GraphSnapshot } from '../types.js';
 const DATASET_PATH = join(process.cwd(), 'data', 'hotpotqa', 'hotpot_dev_distractor_v1.json');
 
 // 1. Define separate paths for Reading and Writing
-const INPUT_KG_PATH = join(process.cwd(), 'data', 'hotpotqa-kg.json');       // Read from here (84k lines)
-const OUTPUT_KG_PATH = join(process.cwd(), 'data', 'hotpotqa-kg-new.json');  // Write to here (New file)
+const INPUT_KG_PATH = join(process.cwd(), 'data', 'graphs', 'hotpotqa-kg.json');       // Read from here (84k lines)
+const OUTPUT_KG_PATH = join(process.cwd(), 'data', 'graphs', 'hotpotqa-kg-new.json');  // Write to here (New file)
 
 const QUESTIONS_TO_PROCESS = 50; 
 

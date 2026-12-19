@@ -1,7 +1,31 @@
-﻿node_modules/
-.env
-.env.local
+﻿# Dependencies & build output
+node_modules/
 dist/
 build/
+*.tsbuildinfo
+
+# Secrets
+.env
+.env.local
+
+# LLM response caches (rebuilt automatically on the next run)
+.groq_cache.json
+llm-cache.json
+
+# Graph state written by `npm run ingest` / read by `npm run query`
+data/kg-state.json
+
+# Scratch output from smoke tests
+data/results/parser-test-output.json
+data/results/webnlg-smoke-test.json
+
+# Personal notes and paper drafts kept local
+docs/IIT_MADRAS_INTERVIEW_PREP.md
+docs/report.tex
+docs/create_presentation.py
+docs/kg_rag_paper_svproc*.tex
+
+# OS / editor noise
 *.log
 .DS_Store
+Thumbs.db

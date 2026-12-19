@@ -3,7 +3,7 @@
  * Sweeps theta (minRelationshipStrength) from 0.5 to 0.9 on 50 WebNLG records.
  * Shows Precision/Recall/F1 trade-off at each threshold.
  * 
- * Usage: npx tsx src/examples/parameter-sensitivity.ts
+ * Usage: npx tsx src/experiments/parameter-sensitivity.ts
  */
 import 'dotenv/config';
 import { join } from 'path';

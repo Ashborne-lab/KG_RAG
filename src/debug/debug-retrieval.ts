@@ -5,7 +5,7 @@ import { GenericKG } from '../wrappers/GenericKG.js';
 import { RealVectorStore } from '../kg-rag/RealVectorStore.js';
 import type { Schema } from '../Schema.js';
 
-const KG_PATH = join(process.cwd(), 'data', 'hotpotqa-kg-new.json');
+const KG_PATH = join(process.cwd(), 'data', 'graphs', 'hotpotqa-kg-new.json');
 
 const OPEN_SCHEMA: Schema = {
   domain: "open_domain",

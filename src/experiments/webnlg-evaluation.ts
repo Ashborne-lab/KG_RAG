@@ -2,7 +2,7 @@
  * WebNLG Cross-Domain Evaluation
  * Tests the GenericKG pipeline on 400 WebNLG records across 15+ domains.
  * 
- * Usage: npx tsx src/examples/webnlg-evaluation.ts
+ * Usage: npx tsx src/experiments/webnlg-evaluation.ts
  */
 import 'dotenv/config';
 import { join } from 'path';

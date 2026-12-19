@@ -2,6 +2,11 @@ import 'dotenv/config';
 import { HybridRetriever } from '../agents/HybridRetriever.js';
 import { MedicalKG } from '../wrappers/medical/MedicalKG.js';
 import { MockVectorStore } from '../kg-rag/MockVectorStore.js';
+import type { RetrievalResult } from '../agents/HybridRetriever.js';
+
+const explain = (r: RetrievalResult): string =>
+  `${r.method}: ${r.nodes.length} nodes, ${r.edges.length} edges (${r.processingTime}ms)\n` +
+  r.nodes.map(n => `  ${(r.scores.get(n.id) ?? 0).toFixed(3)}  [${n.label}] ${String(n.props.name ?? n.id)}`).join('\n');
 
 async function testHybridRetriever() {
   console.log('\n🔍 TESTING HYBRID RETRIEVER\n');
@@ -87,7 +92,7 @@ async function testHybridRetriever() {
     { graphWeight: 1.0, vectorWeight: 0.0, maxNodes: 10 }
   );
   
-  console.log(retriever.explainResults(graphResult));
+  console.log(explain(graphResult));
   console.log('════════════════════════════════════════════════════════════\n');
 
   // TEST 2: Vector-only retrieval
@@ -101,7 +106,7 @@ async function testHybridRetriever() {
     { graphWeight: 0.0, vectorWeight: 1.0, maxNodes: 10 }
   );
   
-  console.log(retriever.explainResults(vectorResult));
+  console.log(explain(vectorResult));
   console.log('════════════════════════════════════════════════════════════\n');
 
   // TEST 3: Hybrid retrieval (THE MAGIC!)
@@ -121,7 +126,7 @@ async function testHybridRetriever() {
     }
   );
   
-  console.log(retriever.explainResults(hybridResult));
+  console.log(explain(hybridResult));
   
   console.log('\n   DETAILED RESULTS:');
   console.log(`      Found: ${hybridResult.nodes.length} nodes, ${hybridResult.edges.length} edges`);

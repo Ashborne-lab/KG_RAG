@@ -5,7 +5,7 @@ import { GenericKG } from '../wrappers/GenericKG.js';
 
 async function main() {
     console.log("🔍 DIAGNOSING KNOWLEDGE GRAPH...");
-    const kgPath = join(process.cwd(), 'data', 'hotpotqa-kg.json');
+    const kgPath = join(process.cwd(), 'data', 'graphs', 'hotpotqa-kg.json');
     
     // 1. Check if file exists and load it
     try {

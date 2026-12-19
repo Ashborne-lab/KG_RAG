@@ -33,7 +33,7 @@ async function verifyAnswerWithLLM(llm: GroqLLM, sysAnswer: string, goldAnswer: 
     }
 }
 // --- CONFIGURATION ---
-const KG_PATH = join(process.cwd(), 'data', 'hotpotqa-kg.json'); 
+const KG_PATH = join(process.cwd(), 'data', 'graphs', 'hotpotqa-kg.json'); 
 const DATASET_PATH = join(process.cwd(), 'data', 'hotpotqa', 'hotpot_dev_distractor_v1.json');
 
 const OPEN_SCHEMA: Schema = {

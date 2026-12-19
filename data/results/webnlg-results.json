@@ -1,0 +1,71 @@
+{
+  "experiment": "WebNLG Cross-Domain Evaluation",
+  "model": "llama-3.1-8b-instant (Groq)",
+  "sampleSize": 100,
+  "seed": 42,
+  "successfulExtractions": 100,
+  "failedExtractions": 0,
+  "tripleMetrics": {
+    "precision": 0.12406015037593984,
+    "recall": 0.11301369863013698,
+    "f1": 0.11827956989247312,
+    "truePositives": 33,
+    "falsePositives": 233,
+    "falseNegatives": 259
+  },
+  "entityMetrics": {
+    "precision": 0.9587301587301588,
+    "recall": 0.7723785166240409,
+    "f1": 0.8555240793201134,
+    "truePositives": 302,
+    "falsePositives": 13,
+    "falseNegatives": 89
+  },
+  "totalGoldTriples": 292,
+  "totalExtractedTriples": 266,
+  "totalTimeSeconds": 1474.553,
+  "avgTimePerRecord": 12.757729999999999,
+  "domainDiversity": [
+    [
+      "location",
+      17
+    ],
+    [
+      "country",
+      17
+    ],
+    [
+      "leader",
+      13
+    ],
+    [
+      "is_part_of",
+      11
+    ],
+    [
+      "birth_place",
+      9
+    ],
+    [
+      "club",
+      8
+    ],
+    [
+      "associated_band_associated_musical_artist",
+      7
+    ],
+    [
+      "genre",
+      5
+    ],
+    [
+      "ground",
+      5
+    ],
+    [
+      "death_place",
+      5
+    ]
+  ],
+  "timestamp": "2026-03-22T05:07:30.216Z"
+}

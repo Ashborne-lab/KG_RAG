@@ -1,0 +1,115 @@
+{
+  "nodes": [
+    {
+      "id": "b8b56b5f-217a-403d-8304-48910bcce6d3",
+      "label": "Entity",
+      "props": {
+        "name": "Asser Levy Public Baths"
+      }
+    },
+    {
+      "id": "93a791d5-5ebc-4302-ac98-07de26baf78c",
+      "label": "Place",
+      "props": {
+        "name": "New York City"
+      }
+    },
+    {
+      "id": "dc1d99b2-9480-4230-9f4f-9446ec502010",
+      "label": "Event",
+      "props": {
+        "name": "1904",
+        "year": "1904"
+      }
+    },
+    {
+      "id": "574768fe-55dd-47c3-8bbe-23a7bd4101a8",
+      "label": "Concept",
+      "props": {
+        "name": "Romanesque Revival architecture",
+        "category": "style"
+      }
+    },
+    {
+      "id": "91c1b660-2902-4342-9e57-26293fb91753",
+      "label": "Organization",
+      "props": {
+        "name": "National Register of Historic Places"
+      }
+    },
+    {
+      "id": "2a5d2f07-4e4f-4e6f-b4af-b3212f1bf5c6",
+      "label": "Event",
+      "props": {
+        "name": "1980-04-23",
+        "date": "1980-04-23"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "geid_224_0",
+      "label": "located_in",
+      "from": "b8b56b5f-217a-403d-8304-48910bcce6d3",
+      "to": "93a791d5-5ebc-4302-ac98-07de26baf78c",
+      "props": {
+        "confidence": 0.95,
+        "sourceType": "Entity",
+        "targetType": "Place",
+        "context": "public baths"
+      }
+    },
+    {
+      "id": "geid_224_1",
+      "label": "related_to",
+      "from": "b8b56b5f-217a-403d-8304-48910bcce6d3",
+      "to": "dc1d99b2-9480-4230-9f4f-9446ec502010",
+      "props": {
+        "confidence": 0.95,
+        "sourceType": "Entity",
+        "targetType": "Event",
+        "context": "year of construction",
+        "original_type": "constructed_in"
+      }
+    },
+    {
+      "id": "geid_224_2",
+      "label": "related_to",
+      "from": "b8b56b5f-217a-403d-8304-48910bcce6d3",
+      "to": "574768fe-55dd-47c3-8bbe-23a7bd4101a8",
+      "props": {
+        "confidence": 0.95,
+        "sourceType": "Entity",
+        "targetType": "Concept",
+        "context": "architectural style",
+        "original_type": "style"
+      }
+    },
+    {
+      "id": "geid_224_3",
+      "label": "related_to",
+      "from": "b8b56b5f-217a-403d-8304-48910bcce6d3",
+      "to": "91c1b660-2902-4342-9e57-26293fb91753",
+      "props": {
+        "confidence": 0.95,
+        "sourceType": "Entity",
+        "targetType": "Organization",
+        "context": "historic places register",
+        "original_type": "added_to"
+      }
+    },
+    {
+      "id": "geid_224_4",
+      "label": "related_to",
+      "from": "b8b56b5f-217a-403d-8304-48910bcce6d3",
+      "to": "2a5d2f07-4e4f-4e6f-b4af-b3212f1bf5c6",
+      "props": {
+        "confidence": 0.95,
+        "sourceType": "Entity",
+        "targetType": "Event",
+        "context": "date of addition",
+        "original_type": "added_on"
+      }
+    }
+  ]
+}

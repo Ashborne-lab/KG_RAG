@@ -1,6 +1,6 @@
 /**
  * Quick test script for WebNLGParser - verifies parsing, dedup, and sampling
- * Run: npx tsx src/examples/test-webnlg-parser.ts
+ * Run: npx tsx src/tests/test-webnlg-parser.ts
  */
 import { join } from 'path';
 import { writeFileSync } from 'fs';

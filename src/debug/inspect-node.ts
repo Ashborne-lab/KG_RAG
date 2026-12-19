@@ -4,7 +4,7 @@ import { readFileSync } from 'fs';
 
 async function main() {
     console.log("🔍 INSPECTING NODE DATA...");
-    const kgPath = join(process.cwd(), 'data', 'hotpotqa-kg.json');
+    const kgPath = join(process.cwd(), 'data', 'graphs', 'hotpotqa-kg.json');
     const rawData = readFileSync(kgPath, 'utf-8');
     const data = JSON.parse(rawData);
 

@@ -2,7 +2,7 @@
  * Token Efficiency & Architectural Defense Analysis
  * Demonstrates the L1→L2→L3 validation layering and its impact on API calls.
  * 
- * Usage: npx tsx src/examples/token-efficiency.ts
+ * Usage: npx tsx src/experiments/token-efficiency.ts
  */
 import 'dotenv/config';
 import { join } from 'path';

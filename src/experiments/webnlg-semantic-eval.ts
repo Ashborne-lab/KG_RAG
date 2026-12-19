@@ -5,7 +5,7 @@
  * but read original_type from edge props for evaluation (gets the LLM's actual predicate).
  * Then compare strict vs semantic matching.
  * 
- * Usage: npx tsx src/examples/webnlg-semantic-eval.ts
+ * Usage: npx tsx src/experiments/webnlg-semantic-eval.ts
  */
 import 'dotenv/config';
 import { join } from 'path';
@@ -14,7 +14,7 @@ import { KGPopulator } from '../agents/KGPopulator.js';
 import { createKG } from '../wrappers/GenericKG.js';
 import { WebNLGParser } from '../datasets/WebNLGParser.js';
 import { WebNLGEvaluator, type ExtractedTriple } from '../datasets/WebNLGEvaluator.js';
-import type { KGSchema } from '../types.js';
+import type { Schema } from '../Schema.js';
 
 const SAMPLE_SIZE = 100;
 const SEED = 42;
@@ -25,7 +25,7 @@ const SNAPSHOTS_PATH = join(process.cwd(), 'data', 'results', 'webnlg-snapshots.
  * Minimal schema that matches the CACHED prompts from the original run
  * (11 relation types, so prompt hashes will match the cache)
  */
-const ORIGINAL_SCHEMA: KGSchema = {
+const ORIGINAL_SCHEMA: Schema = {
   domain: 'webnlg',
   version: '1.0',
   description: 'Cross-domain schema for WebNLG dataset',

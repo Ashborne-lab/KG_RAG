@@ -1,7 +1,7 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 
-const path = join(process.cwd(), 'data', 'hotpotqa-kg-new.json');
+const path = join(process.cwd(), 'data', 'graphs', 'hotpotqa-kg-new.json');
 console.log(`📂 Loading Graph from: ${path}`);
 
 const data = JSON.parse(readFileSync(path, 'utf-8'));

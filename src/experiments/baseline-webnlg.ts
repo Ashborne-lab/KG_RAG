@@ -3,7 +3,7 @@
  * Sends raw text to LLM without schema enforcement or validation layers.
  * Compares against the same gold standard as webnlg-evaluation.ts.
  * 
- * Usage: npx tsx src/examples/baseline-webnlg.ts
+ * Usage: npx tsx src/experiments/baseline-webnlg.ts
  */
 import 'dotenv/config';
 import { join } from 'path';

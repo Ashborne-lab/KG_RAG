@@ -31,14 +31,24 @@
   },
   "scripts": {
     "build": "tsc",
-    "dev": "tsx src/index.ts",
-    "demo": "tsx examples/story-demo.ts",
-    "test": "tsx tests/GraphEngine.test.ts",
+    "typecheck": "tsc --noEmit",
     "ingest": "tsx src/cli/ingest.ts",
     "query": "tsx src/cli/query.ts",
-    "test:entity": "tsx src/examples/test-entity-extraction.ts",
-    "test:relationship": "tsx src/examples/test-relationship-extraction.ts",
-    "test:query": "tsx src/examples/test-query-agent.ts",
-    "test:integration": "tsx src/examples/test-full-kg-population.ts"
+    "demo": "tsx src/examples/story-demo.ts",
+    "demo:medical": "tsx src/examples/medical-demo.ts",
+    "demo:temporal": "tsx src/examples/demo-temporal.ts",
+    "test": "tsx src/tests/test-verify-imports.ts && tsx src/tests/test-generic-kg.ts",
+    "test:generic": "tsx src/tests/test-generic-kg.ts",
+    "test:entity": "tsx src/tests/test-entity-extractor-schema.ts",
+    "test:relationship": "tsx src/tests/test-relationship-extraction.ts",
+    "test:query": "tsx src/tests/test-query-agent.ts",
+    "test:integration": "tsx src/tests/test-full-kg-population.ts",
+    "exp:hotpotqa:build": "tsx src/experiments/hotpotqa-kg-integration.ts",
+    "exp:hotpotqa:eval": "tsx src/experiments/hotpotqa-kg-eval.ts",
+    "exp:hotpotqa:baseline": "tsx src/experiments/baseline-hotpotqa.ts",
+    "exp:bc5cdr": "tsx src/experiments/bc5cdr-integration.ts",
+    "exp:bc5cdr:baseline": "tsx src/experiments/baseline-bc5cdr.ts",
+    "exp:webnlg": "tsx src/experiments/webnlg-evaluation.ts",
+    "exp:webnlg:baseline": "tsx src/experiments/baseline-webnlg.ts"
   }
 }

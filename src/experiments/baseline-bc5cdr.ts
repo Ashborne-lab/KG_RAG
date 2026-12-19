@@ -2,7 +2,7 @@
  * Baseline LLM Comparison for BC5CDR
  * Raw LLM extraction vs GenericKG pipeline on biomedical text.
  * 
- * Usage: npx tsx src/examples/baseline-bc5cdr.ts
+ * Usage: npx tsx src/experiments/baseline-bc5cdr.ts
  */
 import 'dotenv/config';
 import { join } from 'path';
